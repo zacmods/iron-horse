@@ -1,0 +1,555 @@
+"""Pixel-art textures for Iron Horse, drawn procedurally at 16x16."""
+import random
+from PIL import Image
+
+def hexc(h, a=255):
+    h = h.lstrip('#')
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+def new(fill='#000000', size=16):
+    return Image.new('RGBA', (size, size), hexc(fill))
+
+def jitter(img, amount, seed, box=None):
+    """Subtle per-pixel brightness noise so flat areas don't look like plastic."""
+    rnd = random.Random(seed)
+    px = img.load()
+    w, h = img.size
+    x0, y0, x1, y1 = box or (0, 0, w, h)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            d = rnd.randint(-amount, amount)
+            px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)), a)
+    return img
+
+def rect(img, x0, y0, x1, y1, color):
+    px = img.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if 0 <= x < img.width and 0 <= y < img.height:
+                px[x, y] = hexc(color) if isinstance(color, str) else color
+
+def dot(img, x, y, color):
+    rect(img, x, y, x, y, color)
+
+def circle(img, cx, cy, r, color, ring=None):
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if ring is not None:
+                if r - ring <= d <= r:
+                    px[x, y] = hexc(color)
+            elif d <= r:
+                px[x, y] = hexc(color)
+
+# ---------------------------------------------------------------- locomotive
+
+def loco_iron():
+    img = new('#3a3d42')
+    jitter(img, 6, 1)
+    rect(img, 0, 0, 15, 0, '#4a4e55')
+    rect(img, 0, 15, 15, 15, '#25272b')
+    rect(img, 0, 7, 15, 7, '#2c2f33')
+    for x in (2, 6, 10, 14):
+        dot(img, x, 2, '#5d626a'); dot(img, x, 12, '#5d626a')
+        dot(img, x, 3, '#1f2124'); dot(img, x, 13, '#1f2124')
+    return img
+
+def loco_boiler():
+    # Deep Brunswick green, with a highlight band so the square boiler reads as round.
+    img = new('#1f3b2b')
+    rows = ['#12251a', '#183022', '#1f3b2b', '#27493a', '#2f5645', '#356150', '#2f5645', '#27493a',
+            '#1f3b2b', '#1f3b2b', '#183022', '#183022', '#12251a', '#12251a', '#0d1b13', '#0d1b13']
+    for y, c in enumerate(rows):
+        rect(img, 0, y, 15, y, c)
+    jitter(img, 3, 2)
+    rect(img, 0, 0, 15, 0, '#b08d3a')  # brass beading at the seam
+    rect(img, 7, 1, 7, 15, '#14281c')  # plate seam
+    return img
+
+def loco_smokebox():
+    img = new('#1b1c1f')
+    jitter(img, 4, 3)
+    circle(img, 8, 8, 7.2, '#2b2d31')
+    circle(img, 8, 8, 7.2, '#55585e', ring=1.1)
+    circle(img, 8, 8, 2.0, '#6a6e75')
+    rect(img, 3, 8, 12, 8, '#3c3f44')   # door handle bar
+    dot(img, 8, 1, '#8a8f96')
+    rect(img, 6, 14, 10, 14, '#a01d1d') # number plate
+    rect(img, 7, 14, 9, 14, '#e8c15a')
+    return img
+
+def loco_brass():
+    img = new('#b8913b')
+    for y in range(16):
+        shade = ['#e7c66a', '#d9b558', '#c9a44a', '#b8913b', '#a7812f', '#946f25'][min(5, abs(y - 4) // 2)]
+        rect(img, 0, y, 15, y, shade)
+    jitter(img, 5, 4)
+    return img
+
+def loco_red():
+    img = new('#9e1f1f')
+    jitter(img, 6, 5)
+    rect(img, 0, 0, 15, 0, '#c43030')
+    rect(img, 0, 15, 15, 15, '#6a1212')
+    rect(img, 0, 0, 0, 15, '#6a1212'); rect(img, 15, 0, 15, 15, '#6a1212')
+    return img
+
+def loco_wheel():
+    rows = [
+        "......TTTT......",
+        "....TTRRRRTT....",
+        "...TRRrRRrRRT...",
+        "..TRrRRrRRrRRT..",
+        ".TRRRrRrRrRrRRT.",
+        ".TRrrRRrrRRrrRT.",
+        "TRRRRrrHHrrRRRRT",
+        "TRrrrrrHHHrrrrRT",
+        "TRrrrrrHHHrrrrRT",
+        "TRRRRrrHHrrPPRRT",
+        ".TRrrRRrrRRPPRT.",
+        ".TRRRrRrRrRrRRT.",
+        "..TRrRRrRRrRRT..",
+        "...TRRrRRrRRT...",
+        "....TTRRRRTT....",
+        "......TTTT......",
+    ]
+    pal = {'T': '#141518', 'R': '#8e1a1a', 'r': '#c23030', 'H': '#d6d6d6', 'P': '#efe3b0'}
+    img = sprite(rows, pal)
+    bg = new('#24262a')
+    bg.alpha_composite(img)
+    return bg
+
+def loco_cab():
+    img = new('#1f3b2b')
+    jitter(img, 3, 6)
+    rect(img, 0, 0, 15, 0, '#b08d3a')
+    rect(img, 0, 15, 15, 15, '#0d1b13')
+    rect(img, 0, 0, 0, 15, '#12251a'); rect(img, 15, 0, 15, 15, '#12251a')
+    # lining
+    rect(img, 2, 2, 13, 2, '#c9a44a'); rect(img, 2, 13, 13, 13, '#c9a44a')
+    rect(img, 2, 2, 2, 13, '#c9a44a'); rect(img, 13, 2, 13, 13, '#c9a44a')
+    return img
+
+def loco_roof():
+    img = new('#2a2b2e')
+    for x in range(0, 16, 4):
+        rect(img, x, 0, x, 15, '#38393d')
+    jitter(img, 4, 7)
+    return img
+
+def loco_lamp():
+    img = new('#3a3d42')
+    circle(img, 8, 8, 7.6, '#b8913b')
+    circle(img, 8, 8, 6.0, '#fff4c2')
+    circle(img, 8, 8, 4.2, '#fffbe6')
+    circle(img, 7, 7, 1.6, '#ffffff')
+    return img
+
+def loco_dark():
+    img = new('#18191c')
+    jitter(img, 3, 8)
+    return img
+
+# ---------------------------------------------------------------- railway blocks
+
+def buffer_stripes():
+    img = new('#f2f2f2')
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if ((x + y) // 4) % 2 == 0:
+                px[x, y] = hexc('#c62a2a')
+    jitter(img, 4, 9)
+    rect(img, 0, 0, 15, 0, '#2b2b2b'); rect(img, 0, 15, 15, 15, '#2b2b2b')
+    return img
+
+def signal_metal():
+    img = new('#5b5f66')
+    for y in range(16):
+        rect(img, 0, y, 15, y, ['#6c7078', '#5b5f66', '#4e5258', '#5b5f66'][y % 4])
+    jitter(img, 4, 10)
+    return img
+
+def signal_black():
+    img = new('#16171a')
+    jitter(img, 3, 11)
+    rect(img, 0, 0, 15, 0, '#2a2b2f')
+    return img
+
+def lens(on_color, off=False, glow=None):
+    img = new('#16171a')
+    if off:
+        circle(img, 8, 8, 7.0, '#2a2b2f')
+        circle(img, 8, 8, 5.8, on_color)
+        circle(img, 6, 6, 1.2, '#5a5a5a')
+    else:
+        circle(img, 8, 8, 7.0, '#2a2b2f')
+        circle(img, 8, 8, 5.8, on_color)
+        circle(img, 8, 8, 3.8, glow)
+        circle(img, 6.5, 6.5, 1.4, '#ffffff')
+    return img
+
+def crossbuck():
+    img = new('#f4f4f0')
+    jitter(img, 3, 12)
+    rect(img, 0, 0, 15, 0, '#1a1a1a'); rect(img, 0, 15, 15, 15, '#1a1a1a')
+    rect(img, 0, 0, 0, 15, '#1a1a1a'); rect(img, 15, 0, 15, 15, '#1a1a1a')
+    # suggestion of black lettering
+    for x in range(2, 14):
+        if x % 3 != 1:
+            dot(img, x, 7, '#2a2a2a'); dot(img, x, 8, '#2a2a2a')
+    return img
+
+def sleeper():
+    img = new('#4a3423')
+    for y in range(16):
+        rect(img, 0, y, 15, y, ['#4a3423', '#533b28', '#45301f', '#4a3423'][y % 4])
+    jitter(img, 6, 13)
+    for x in (3, 11):
+        dot(img, x, 4, '#2a1c11'); dot(img, x, 11, '#2a1c11')
+    return img
+
+# ---------------------------------------------------------------- items
+
+T = (0, 0, 0, 0)
+
+def sprite(rows, palette):
+    img = Image.new('RGBA', (16, 16), T)
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                px[x, y] = hexc(palette[ch])
+    return img
+
+def item_locomotive():
+    rows = [
+        "................",
+        ".kkkk...........",
+        "..ss......RRRRR.",
+        "..ss......R...R.",
+        "..ss..dd..RwwwR.",
+        ".sGGGGGGGGRwwwR.",
+        "LsGGGGGGGGRRRRR.",
+        "LsgggggggggggggR",
+        ".sgggggggggggggR",
+        "riiiiiiiiiiiiiir",
+        "..WWWW.WWWW..WW.",
+        ".WhhhhWhhhhW.WhW",
+        ".WhccbbbbccbbWhW",
+        ".WhhhhWhhhhW.WhW",
+        "..WWWW.WWWW..WW.",
+        "................",
+    ]
+    pal = {
+        'k': '#6b6b6b', 's': '#2b2d31', 'd': '#e7c66a', 'b': '#b8913b', 'y': '#fff4c2',
+        'L': '#fff4c2', 'G': '#2f5645', 'g': '#1f3b2b', 'R': '#9e1f1f', 'w': '#9fd3e8',
+        'i': '#3a3d42', 'I': '#25272b', 'r': '#c62a2a', 'W': '#141518', 'h': '#b62828',
+        'c': '#d8d8d8',
+    }
+    return sprite(rows, pal)
+
+def item_coupler():
+    rows = [
+        "................",
+        "..........aaa...",
+        ".........a...a..",
+        ".........a...a..",
+        "..........aaa...",
+        ".........bb.....",
+        "........bb......",
+        ".......aaa......",
+        "......a...a.....",
+        "......a...a.....",
+        ".......aaa......",
+        "......bb........",
+        "...HHHb.........",
+        "..H..HH.........",
+        "..HH.H..........",
+        "...HH...........",
+    ]
+    pal = {'a': '#8a9099', 'b': '#5b616b', 'H': '#c62a2a'}
+    return sprite(rows, pal)
+
+def icon(loco):
+    big = Image.new('RGBA', (128, 128), hexc('#7fb2d9'))
+    px = big.load()
+    for y in range(128):
+        t = y / 127
+        c = (int(127 + (230 - 127) * t), int(178 + (196 - 178) * t), int(217 + (140 - 217) * t), 255)
+        for x in range(128):
+            px[x, y] = c
+    for y in range(104, 128):
+        for x in range(128):
+            px[x, y] = hexc('#5a4632') if (x // 8) % 2 == 0 else hexc('#4a3a29')
+    for y in (102, 103):
+        for x in range(128):
+            px[x, y] = hexc('#9aa0a8')
+    scaled = loco.resize((112, 112), Image.NEAREST)
+    big.alpha_composite(scaled, (8, -6))
+    return big
+
+
+# ================================================================ expansion: rolling stock + station
+
+def coach_side():
+    img = new('#6e1a26')  # crimson lake
+    jitter(img, 4, 21)
+    rect(img, 0, 0, 15, 1, '#f0e3c0')    # cream top rail
+    rect(img, 0, 2, 15, 2, '#c9a44a')    # gold lining
+    rect(img, 0, 13, 15, 13, '#c9a44a')
+    rect(img, 0, 14, 15, 15, '#3e0d15')
+    for x in (0, 8):
+        rect(img, x, 3, x, 12, '#55121c')  # panel joins
+    return img
+
+def caboose_side():
+    img = new('#a8322d')
+    for x in range(0, 16, 3):
+        rect(img, x, 0, x, 15, '#8c2723')  # vertical boards
+    jitter(img, 5, 22)
+    rect(img, 0, 0, 15, 0, '#5a1512')
+    rect(img, 0, 15, 15, 15, '#5a1512')
+    rect(img, 0, 7, 15, 8, '#f2efe6')     # white lettering band
+    for x in range(2, 14, 2):
+        dot(img, x, 7, '#a8322d')
+    return img
+
+def wagon_planks():
+    img = new('#6b6258')
+    for y in range(0, 16, 4):
+        rect(img, 0, y, 15, y, '#4f4840')
+    jitter(img, 7, 23)
+    for x in (0, 15):
+        rect(img, x, 0, x, 15, '#26272a')   # iron corner straps
+    rect(img, 7, 0, 8, 15, '#2e3034')        # middle strap
+    for y in (2, 6, 10, 14):
+        dot(img, 7, y, '#55585e'); dot(img, 0, y, '#55585e'); dot(img, 15, y, '#55585e')
+    return img
+
+def wagon_wheel():
+    rows = [
+        "......TTTT......",
+        "....TTSSSSTT....",
+        "...TSSkSSkSST...",
+        "..TSkSSkSSkSST..",
+        ".TSSSkSkSkSkSST.",
+        ".TSkkSSkkSSkkST.",
+        "TSSSSkkHHkkSSSST",
+        "TSkkkkkHHHkkkkST",
+        "TSkkkkkHHHkkkkST",
+        "TSSSSkkHHkkSSSST",
+        ".TSkkSSkkSSkkST.",
+        ".TSSSkSkSkSkSST.",
+        "..TSkSSkSSkSST..",
+        "...TSSkSSkSST...",
+        "....TTSSSSTT....",
+        "......TTTT......",
+    ]
+    pal = {'T': '#0f1012', 'S': '#2b2d31', 'k': '#44474d', 'H': '#9aa0a8'}
+    bg = new('#1b1c1f')
+    bg.alpha_composite(sprite(rows, pal))
+    return bg
+
+def gate_arm():
+    img = new('#f2f2f2')
+    for x in range(16):
+        if (x // 4) % 2 == 0:
+            rect(img, x, 0, x, 15, '#c62a2a')
+    jitter(img, 3, 24)
+    rect(img, 0, 0, 15, 0, '#1a1a1a'); rect(img, 0, 15, 15, 15, '#1a1a1a')
+    return img
+
+def lamp_glass():
+    img = new('#ffd46b')
+    circle(img, 8, 8, 9.5, '#ffe08f')
+    circle(img, 8, 8, 6.0, '#fff0c4')
+    circle(img, 8, 8, 3.0, '#fffbea')
+    rect(img, 7, 0, 8, 15, '#3a2c12')     # glazing bars
+    rect(img, 0, 7, 15, 8, '#3a2c12')
+    return img
+
+def platform_top():
+    img = new('#a9aba8')
+    jitter(img, 6, 25)
+    rect(img, 0, 0, 15, 2, '#f3c623')     # yellow safety line (north edge)
+    rect(img, 0, 3, 15, 3, '#8e908d')
+    for x in range(1, 16, 3):              # tactile paving dots
+        dot(img, x, 5, '#c9cbc7'); dot(img, x + 1 if x + 1 < 16 else x, 7, '#c9cbc7')
+    return img
+
+def platform_side():
+    img = new('#9c9e9b')
+    jitter(img, 6, 26)
+    rect(img, 0, 0, 15, 2, '#6b6d6a')     # overhanging coping
+    rect(img, 0, 3, 15, 3, '#4a4b49')
+    for y in range(6, 16, 5):
+        rect(img, 0, y, 15, y, '#8b8d8a')
+    return img
+
+# ---------------------------------------------------------------- 32x32 signs (lettering needs the extra pixels)
+
+GLYPHS = {
+    'S': ["#####", "#....", "#....", "#####", "....#", "....#", "....#", "#####"],
+    'T': ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    'O': ["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", "#####"],
+    'P': ["#####", "#...#", "#...#", "#####", "#....", "#....", "#....", "#...."],
+    'G': ["#####", "#....", "#....", "#.###", "#...#", "#...#", "#...#", "#####"],
+    'W': ["#.....#", "#.....#", "#..#..#", "#..#..#", ".#.#.#.", ".#.#.#.", "..#.#..", "..#.#.."],
+}
+
+def text(img, word, x, y, color, scale=1):
+    px = img.load()
+    for ch in word:
+        g = GLYPHS[ch]
+        for gy, row in enumerate(g):
+            for gx, c in enumerate(row):
+                if c == '#':
+                    for sy in range(scale):
+                        for sx in range(scale):
+                            px[x + gx * scale + sx, y + gy * scale + sy] = hexc(color)
+        x += (len(g[0]) + 1) * scale
+
+def board(bg, fg, word, scale=1):
+    """32x32 sign. The board shows uv rows 4..12 (pixels 8..23) of the texture."""
+    img = new('#16171a', 32)
+    rect(img, 0, 8, 31, 23, fg)
+    rect(img, 1, 9, 30, 22, bg)
+    w = sum((len(GLYPHS[c][0]) + 1) * scale for c in word) - scale
+    text(img, word, (32 - w) // 2, 12, fg, scale)
+    return img
+
+def whistle_board():
+    img = new('#16171a', 32)
+    rect(img, 6, 8, 25, 23, '#16171a')
+    rect(img, 7, 9, 24, 22, '#f2f2ee')
+    # The 7x8 glyph drawn double-width so it reads at a distance.
+    g = GLYPHS['W']
+    px = img.load()
+    for gy, row in enumerate(g):
+        for gx, c in enumerate(row):
+            if c == '#':
+                for sx in range(2):
+                    px[9 + gx * 2 + sx, 12 + gy] = hexc('#16171a')
+    return img
+
+def clock_face():
+    import math
+    img = new('#16171a', 32)
+    circle(img, 16, 16, 15.5, '#26272b')
+    circle(img, 16, 16, 13.5, '#f4f1e8')
+    px = img.load()
+    for h in range(12):
+        a = h * math.pi / 6
+        for r in ((11.5, 12.5) if h % 3 else (10.0, 12.5)):
+            x = int(round(16 - 0.5 + math.sin(a) * r)); y = int(round(16 - 0.5 - math.cos(a) * r))
+            px[x, y] = hexc('#1a1a1a')
+    def hand(angle, length, color, width=1):
+        for i in range(int(length * 2)):
+            t = i / 2
+            x = 16 - 0.5 + math.sin(angle) * t; y = 16 - 0.5 - math.cos(angle) * t
+            for wx in range(width):
+                px[int(round(x)) + wx, int(round(y))] = hexc(color)
+    hand(math.radians(10 / 12 * 360 + 5), 7, '#1a1a1a', 2)   # hour hand, about ten past ten
+    hand(math.radians(2 / 12 * 360), 10.5, '#1a1a1a', 1)     # minute hand
+    hand(math.radians(250), 10.5, '#c62a2a', 1)              # second hand
+    circle(img, 16, 16, 1.5, '#c62a2a')
+    return img
+
+# ---------------------------------------------------------------- item sprites
+
+def item_passenger_coach():
+    rows = [
+        "................",
+        "................",
+        "...gggggggggg...",
+        "..GGGGGGGGGGGG..",
+        "..p.p..p..p.p...",
+        "..p.p..p..p.p...",
+        "..p.p..p..p.p...",
+        "..cccccccccccc..",
+        "..MMMMMMMMMMMM..",
+        "..MyMMMMMMMMyM..",
+        "..MMMMMMMMMMMM..",
+        "riiiiiiiiiiiiiir",
+        "..WW.WW..WW.WW..",
+        ".WhhWhhW.WhhWhhW",
+        "..WW.WW..WW.WW..",
+        "................",
+    ]
+    pal = {'g': '#55585e', 'G': '#3c3f44', 'p': '#25272b', 'c': '#f0e3c0', 'M': '#6e1a26', 'y': '#c9a44a',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_caboose():
+    rows = [
+        "................",
+        ".....DDDDDD.....",
+        ".....RwwwwR.....",
+        "..DDDDDDDDDDDD..",
+        "..p..........p..",
+        "..p..........p..",
+        "..RRRRRRRRRRRR..",
+        "..RwwRRRRRRwwR..",
+        "..RwwRRRRRRwwR..",
+        "..RRRRRRRRRRRR.L",
+        "..RRRRRRRRRRRR..",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'D': '#3c2a22', 'R': '#a8322d', 'w': '#f2efe6', 'p': '#25272b', 'L': '#ff3b2b',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_coal_wagon():
+    rows = [
+        "................",
+        "................",
+        "................",
+        ".....kkkkkk.....",
+        "...kkKkkkKkkk...",
+        "..PPPPPPPPPPPP..",
+        "..PbPPPPbPPPbP..",
+        "..PPPPPPPPPPPP..",
+        "..BBBBBBBBBBBB..",
+        "..PbPPPPbPPPbP..",
+        "..PPPPPPPPPPPP..",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'k': '#1c1c1e', 'K': '#3a3a3e', 'P': '#6b6258', 'b': '#2e3034', 'B': '#4f4840',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_log_wagon():
+    rows = [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....LLLLLL.....",
+        "....LlllllLo....",
+        ".s..LLLLLLLO..s.",
+        ".sLLLLLLLLLLL.s.",
+        ".sLllllLllllLos.",
+        ".sLLLLLLLLLLLOs.",
+        ".PPPPPPPPPPPPPP.",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'L': '#5a3d24', 'l': '#3f2a17', 'o': '#c8a26a', 'O': '#a8854f', 's': '#26272a',
+           'P': '#7a5a3a', 'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
