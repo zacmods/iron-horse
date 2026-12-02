@@ -1,0 +1,544 @@
+package com.ironhorse.entity;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+import com.ironhorse.registry.ModBlocks;
+import com.ironhorse.registry.ModItems;
+import com.ironhorse.registry.ModSounds;
+import com.ironhorse.block.PoweredFacingBlock;
+import com.ironhorse.train.Couplings;
+
+/**
+ * A rideable minecart with a steam engine in it.
+ *
+ * <p>Controls while riding: W / S step the throttle up and down through notches
+ * (five forward, three reverse, zero in the middle), Space blows the whistle and
+ * Shift gets off as usual. Each notch is a target speed, so the engine works like
+ * cruise control: it accelerates until it reaches the notch's speed, then holds it.
+ * Pulling the throttle against the direction of travel brakes.
+ *
+ * <p>It burns coal, charcoal or coal blocks. Right-click it with fuel, or couple a chest
+ * or hopper minecart directly behind it as a tender and it will shovel fuel from there.
+ */
+public class LocomotiveEntity extends Minecart {
+	public static final int FUEL_PER_COAL = 2400; // 2 minutes of work per coal
+	public static final int FUEL_PER_COAL_BLOCK = FUEL_PER_COAL * 9;
+	public static final int MAX_FUEL = FUEL_PER_COAL * 40;
+
+	public static final int MAX_NOTCH = 5;
+	public static final int MIN_NOTCH = -3;
+
+	/** Vanilla's minecart speed cap in blocks per tick (8 blocks per second). */
+	private static final double TOP_SPEED = 0.4;
+	private static final double ACCELERATION = 0.008;
+	private static final double BRAKING = 0.025;
+
+	private int fuel;
+	private int notch;
+
+	/** Which way the front of the engine points. Unit vector on the horizontal plane. */
+	private double headingX;
+	private double headingZ;
+	private boolean hasHeading;
+
+	// Driver input, sent by the client mod while someone rides the locomotive.
+	private boolean inputForward;
+	private boolean inputBack;
+	private boolean inputWhistle;
+	private boolean lastForward;
+	private boolean lastBack;
+	private boolean lastWhistle;
+
+	private int whistleCooldown;
+	private int chuffTimer;
+	private int smokeTimer;
+	private int hudTimer;
+	private int tenderTimer;
+
+	// Lineside: station stop boards and whistle posts.
+	private static final double STATION_BRAKING = 0.04;
+	private int linesideTimer;
+	private boolean stationBraking;
+	private int atStationTicks;
+	private BlockPos lastStopBoard;
+	private BlockPos lastWhistlePost;
+
+	public LocomotiveEntity(EntityType<?> type, Level level) {
+		super(type, level);
+	}
+
+	// ------------------------------------------------------------------
+	// Looks and drops
+	// ------------------------------------------------------------------
+
+	@Override
+	public BlockState getDefaultDisplayBlockState() {
+		return ModBlocks.LOCOMOTIVE_BODY.defaultBlockState();
+	}
+
+	@Override
+	public Item getDropItem() {
+		return ModItems.LOCOMOTIVE;
+	}
+
+	// ------------------------------------------------------------------
+	// Fuel
+	// ------------------------------------------------------------------
+
+	public static int fuelValue(ItemStack stack) {
+		if (stack.is(Items.COAL_BLOCK)) {
+			return FUEL_PER_COAL_BLOCK;
+		}
+		if (stack.is(Items.COAL) || stack.is(Items.CHARCOAL)) {
+			return FUEL_PER_COAL;
+		}
+		return 0;
+	}
+
+	/** Adds the fuel value of one item from the stack. Returns false if it isn't fuel or won't fit. */
+	public boolean tryAddFuel(ItemStack stack) {
+		int value = fuelValue(stack);
+		if (value <= 0 || this.fuel + value > MAX_FUEL) {
+			return false;
+		}
+		this.fuel += value;
+		return true;
+	}
+
+	public boolean hasRoomFor(int value) {
+		return this.fuel + value <= MAX_FUEL;
+	}
+
+	public void addFuelUnits(int value) {
+		this.fuel = Math.min(MAX_FUEL, this.fuel + value);
+	}
+
+	public int getFuel() {
+		return this.fuel;
+	}
+
+	// ------------------------------------------------------------------
+	// Driving
+	// ------------------------------------------------------------------
+
+	/** Called from the network handler with the driver's current key state. */
+	public void setDriverInput(boolean forward, boolean back, boolean whistle) {
+		this.inputForward = forward;
+		this.inputBack = back;
+		this.inputWhistle = whistle;
+	}
+
+	@Override
+	public void tick() {
+		ServerLevel serverLevel = this.level() instanceof ServerLevel level ? level : null;
+		if (serverLevel != null) {
+			this.serverTick(serverLevel);
+		}
+		super.tick();
+		if (serverLevel != null && this.hasHeading) {
+			this.alignModelWithHeading();
+		}
+	}
+
+	/**
+	 * Vanilla picks a minecart's facing from whichever way it first moves, which would leave
+	 * the engine driving backwards half the time. Point the model's front along our heading.
+	 * The minecart renderer turns by (180 - yaw) and the body model's front is its +Z side.
+	 */
+	private void alignModelWithHeading() {
+		float yaw = (float) (180.0 - Math.toDegrees(Math.atan2(-this.headingZ, this.headingX)));
+		this.setYRot(Mth.wrapDegrees(yaw));
+	}
+
+	private void serverTick(ServerLevel level) {
+		Entity rider = this.getFirstPassenger();
+		ServerPlayer driver = rider instanceof ServerPlayer player ? player : null;
+
+		if (driver == null) {
+			// Dead man's switch: with nobody at the controls the throttle closes.
+			this.inputForward = false;
+			this.inputBack = false;
+			this.inputWhistle = false;
+			this.notch = 0;
+		}
+
+		boolean changed = false;
+		if (this.inputForward && !this.lastForward) {
+			changed |= this.stepNotch(1, driver);
+		}
+		if (this.inputBack && !this.lastBack) {
+			changed |= this.stepNotch(-1, driver);
+		}
+		if (this.inputWhistle && !this.lastWhistle && this.whistleCooldown <= 0) {
+			this.blowWhistle(level);
+		}
+		this.lastForward = this.inputForward;
+		this.lastBack = this.inputBack;
+		this.lastWhistle = this.inputWhistle;
+		if (this.whistleCooldown > 0) {
+			this.whistleCooldown--;
+		}
+
+		if (++this.tenderTimer >= 20) {
+			this.tenderTimer = 0;
+			if (this.hasRoomFor(FUEL_PER_COAL)) {
+				Couplings.shovelFuelFromTender(this);
+			}
+		}
+
+		this.updateHeading(driver);
+
+		if (++this.linesideTimer >= 2) {
+			this.linesideTimer = 0;
+			this.checkLineside(level);
+		}
+		if (this.stationBraking) {
+			this.notch = 0;
+			this.brakeForStation(level, driver);
+		}
+		if (this.atStationTicks > 0) {
+			this.atStationTicks--;
+		}
+
+		boolean working = this.notch != 0 && this.fuel > 0;
+		if (working) {
+			this.fuel--;
+			this.applyTraction(level);
+		}
+
+		this.makeSmokeAndSound(level, working);
+
+		if (driver != null && (changed || ++this.hudTimer >= 10)) {
+			this.hudTimer = 0;
+			driver.sendOverlayMessage(this.buildHud());
+		}
+	}
+
+	/**
+	 * Looks for lineside blocks within two blocks of the engine while it moves. An unpowered
+	 * station stop board makes it brake to a halt; a whistle post makes it whistle. Each block
+	 * only triggers once per pass: it is remembered until the engine is more than 5 blocks away.
+	 */
+	private void checkLineside(ServerLevel level) {
+		BlockPos here = this.blockPosition();
+		if (this.lastStopBoard != null && farApart(here, this.lastStopBoard)) {
+			this.lastStopBoard = null;
+		}
+		if (this.lastWhistlePost != null && farApart(here, this.lastWhistlePost)) {
+			this.lastWhistlePost = null;
+		}
+
+		Vec3 v = this.getDeltaMovement();
+		if (v.x * v.x + v.z * v.z < 0.03 * 0.03) {
+			return;
+		}
+
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				for (int dz = -2; dz <= 2; dz++) {
+					BlockPos pos = new BlockPos(here.getX() + dx, here.getY() + dy, here.getZ() + dz);
+					BlockState state = level.getBlockState(pos);
+					if (state.is(ModBlocks.STATION_STOP_BOARD)) {
+						if (!pos.equals(this.lastStopBoard)) {
+							this.lastStopBoard = pos;
+							// A powered board shows GO: run straight through.
+							if (!state.getValue(PoweredFacingBlock.POWERED)) {
+								this.stationBraking = true;
+							}
+						}
+					} else if (state.is(ModBlocks.WHISTLE_POST) && !pos.equals(this.lastWhistlePost)) {
+						this.lastWhistlePost = pos;
+						if (this.whistleCooldown <= 0) {
+							this.blowWhistle(level);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private static boolean farApart(BlockPos a, BlockPos b) {
+		int dx = a.getX() - b.getX();
+		int dy = a.getY() - b.getY();
+		int dz = a.getZ() - b.getZ();
+		return dx * dx + dy * dy + dz * dz > 25;
+	}
+
+	private void brakeForStation(ServerLevel level, ServerPlayer driver) {
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		if (speed > STATION_BRAKING) {
+			double keep = (speed - STATION_BRAKING) / speed;
+			this.setDeltaMovement(v.x * keep, v.y, v.z * keep);
+			return;
+		}
+
+		this.setDeltaMovement(0.0, v.y, 0.0);
+		this.stationBraking = false;
+		this.atStationTicks = 100;
+		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+				ModSounds.STATION_CHIME, SoundSource.NEUTRAL, 2.0F, 1.0F);
+		if (driver != null) {
+			driver.sendOverlayMessage(Component.translatable("message.ironhorse.arrived").withStyle(ChatFormatting.AQUA));
+			this.hudTimer = -30; // leave the arrival message up for a couple of seconds
+		}
+	}
+
+	private boolean stepNotch(int delta, ServerPlayer driver) {
+		int next = Mth.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
+		if (next == this.notch) {
+			return false;
+		}
+		if (this.notch == 0 && !this.hasHeading && driver != null) {
+			// First time this engine moves: its front is wherever the driver is looking.
+			// Pushing forward means "go that way", pulling back means "back up".
+			Vec3 look = driver.getLookAngle();
+			double len = Math.sqrt(look.x * look.x + look.z * look.z);
+			if (len > 1.0E-4) {
+				this.headingX = look.x / len;
+				this.headingZ = look.z / len;
+				this.hasHeading = true;
+				// Line the front up with the track it stands on.
+				if (this.level() instanceof ServerLevel level) {
+					Direction along = this.findRailExit(level, this.headingX, this.headingZ);
+					if (along != null) {
+						this.headingX = along.getStepX();
+						this.headingZ = along.getStepZ();
+					}
+				}
+			}
+		}
+		this.notch = next;
+		// The driver taking the controls overrides an automatic station stop.
+		this.stationBraking = false;
+		this.atStationTicks = 0;
+		this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+				SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.5F, next == 0 ? 0.6F : 0.9F);
+		return true;
+	}
+
+	/** Keeps the heading lined up with the track as the engine moves, without flipping its front. */
+	private void updateHeading(ServerPlayer driver) {
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		if (speed > 0.02) {
+			double vx = v.x / speed;
+			double vz = v.z / speed;
+			if (!this.hasHeading || vx * this.headingX + vz * this.headingZ >= 0.0) {
+				this.headingX = vx;
+				this.headingZ = vz;
+			} else {
+				this.headingX = -vx;
+				this.headingZ = -vz;
+			}
+			this.hasHeading = true;
+		} else if (!this.hasHeading) {
+			// Fall back on the entity's rotation so there is always some heading.
+			float yaw = this.getYRot() * Mth.DEG_TO_RAD;
+			this.headingX = -Mth.sin(yaw);
+			this.headingZ = Mth.cos(yaw);
+		}
+	}
+
+	private void applyTraction(ServerLevel level) {
+		// Forward notches drive toward the front, reverse notches toward the rear.
+		double sign = this.notch > 0 ? 1.0 : -1.0;
+		Direction exit = this.findRailExit(level, this.headingX * sign, this.headingZ * sign);
+		if (exit == null) {
+			return; // Engines only pull on rails.
+		}
+
+		double dirX = exit.getStepX();
+		double dirZ = exit.getStepZ();
+
+		Vec3 v = this.getDeltaMovement();
+		double along = v.x * dirX + v.z * dirZ;
+		double target = Math.abs(this.notch) / (double) MAX_NOTCH * TOP_SPEED;
+
+		if (along >= target) {
+			return; // At or above this notch's speed: coast.
+		}
+
+		double step = along < 0.0 ? BRAKING : ACCELERATION;
+		double next = Math.min(along + step, target);
+		this.setDeltaMovement(dirX * next, v.y, dirZ * next);
+	}
+
+	/**
+	 * Of the two ends of the rail under the engine, returns the one that points most nearly
+	 * along (wantX, wantZ), or null when the engine isn't on a rail.
+	 */
+	private Direction findRailExit(ServerLevel level, double wantX, double wantZ) {
+		BlockPos pos = BlockPos.containing(this.getX(), this.getY(), this.getZ());
+		BlockState state = level.getBlockState(pos);
+		if (!BaseRailBlock.isRail(state)) {
+			pos = pos.below();
+			state = level.getBlockState(pos);
+			if (!BaseRailBlock.isRail(state)) {
+				return null;
+			}
+		}
+
+		RailShape shape = state.getValue(((BaseRailBlock) state.getBlock()).getShapeProperty());
+		Direction[] exits = exitsOf(shape);
+
+		Direction best = exits[0];
+		double bestDot = -Double.MAX_VALUE;
+		for (Direction d : exits) {
+			double dot = d.getStepX() * wantX + d.getStepZ() * wantZ;
+			if (dot > bestDot) {
+				bestDot = dot;
+				best = d;
+			}
+		}
+		return best;
+	}
+
+	private static Direction[] exitsOf(RailShape shape) {
+		return switch (shape) {
+			case NORTH_SOUTH, ASCENDING_NORTH, ASCENDING_SOUTH -> new Direction[] {Direction.NORTH, Direction.SOUTH};
+			case EAST_WEST, ASCENDING_EAST, ASCENDING_WEST -> new Direction[] {Direction.EAST, Direction.WEST};
+			case SOUTH_EAST -> new Direction[] {Direction.SOUTH, Direction.EAST};
+			case SOUTH_WEST -> new Direction[] {Direction.SOUTH, Direction.WEST};
+			case NORTH_WEST -> new Direction[] {Direction.NORTH, Direction.WEST};
+			case NORTH_EAST -> new Direction[] {Direction.NORTH, Direction.EAST};
+			default -> new Direction[] {Direction.NORTH, Direction.SOUTH};
+		};
+	}
+
+	private void blowWhistle(ServerLevel level) {
+		this.whistleCooldown = 30;
+		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+				ModSounds.LOCOMOTIVE_WHISTLE, SoundSource.NEUTRAL, 4.0F, 1.0F);
+		double[] stack = this.stackPosition();
+		level.sendParticles(ParticleTypes.CLOUD, stack[0], stack[1] - 0.2, stack[2], 6, 0.05, 0.15, 0.05, 0.02);
+	}
+
+	private void makeSmokeAndSound(ServerLevel level, boolean working) {
+		if (this.fuel <= 0) {
+			return;
+		}
+		double[] stack = this.stackPosition();
+
+		if (working) {
+			Vec3 v = this.getDeltaMovement();
+			double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+
+			if (++this.smokeTimer >= 2) {
+				this.smokeTimer = 0;
+				level.sendParticles(ParticleTypes.LARGE_SMOKE, stack[0], stack[1], stack[2], 1, 0.06, 0.02, 0.06, 0.03);
+			}
+
+			// Chuffs come faster as the engine picks up speed.
+			int interval = Mth.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
+			if (--this.chuffTimer <= 0) {
+				this.chuffTimer = interval;
+				float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
+				level.playSound(null, this.getX(), this.getY(), this.getZ(),
+						ModSounds.LOCOMOTIVE_CHUFF, SoundSource.NEUTRAL, 0.7F, pitch);
+				level.sendParticles(ParticleTypes.CLOUD, stack[0], stack[1], stack[2], 2, 0.08, 0.05, 0.08, 0.01);
+			}
+		} else if (++this.smokeTimer >= 15) {
+			// Banked fire: a lazy wisp while it waits.
+			this.smokeTimer = 0;
+			level.sendParticles(ParticleTypes.SMOKE, stack[0], stack[1], stack[2], 1, 0.03, 0.02, 0.03, 0.01);
+		}
+	}
+
+	/** World position of the top of the smokestack. */
+	private double[] stackPosition() {
+		return new double[] {
+				this.getX() + this.headingX * 0.5,
+				this.getY() + 1.4,
+				this.getZ() + this.headingZ * 0.5
+		};
+	}
+
+	private Component buildHud() {
+		MutableComponent bar = Component.literal("");
+		for (int i = MIN_NOTCH; i <= MAX_NOTCH; i++) {
+			if (i == 0) {
+				bar.append(Component.literal(this.notch == 0 ? " ◆ " : " ◇ ")
+						.withStyle(this.notch == 0 ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY));
+				continue;
+			}
+			boolean lit = i > 0 ? this.notch >= i : this.notch <= i;
+			ChatFormatting color = lit ? (i > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD) : ChatFormatting.DARK_GRAY;
+			bar.append(Component.literal(i > 0 ? "▶" : "◀").withStyle(color));
+		}
+
+		Component mode;
+		if (this.notch > 0) {
+			mode = Component.translatable("hud.ironhorse.forward", this.notch).withStyle(ChatFormatting.GREEN);
+		} else if (this.notch < 0) {
+			mode = Component.translatable("hud.ironhorse.reverse", -this.notch).withStyle(ChatFormatting.GOLD);
+		} else if (this.stationBraking) {
+			mode = Component.translatable("hud.ironhorse.station_braking").withStyle(ChatFormatting.AQUA);
+		} else if (this.atStationTicks > 0) {
+			mode = Component.translatable("hud.ironhorse.at_station").withStyle(ChatFormatting.AQUA);
+		} else {
+			mode = Component.translatable("hud.ironhorse.idle").withStyle(ChatFormatting.GRAY);
+		}
+
+		Component fuelText;
+		if (this.fuel <= 0) {
+			fuelText = Component.translatable("hud.ironhorse.no_fuel").withStyle(ChatFormatting.RED);
+		} else {
+			int percent = Mth.ceil(this.fuel * 100.0 / MAX_FUEL);
+			fuelText = Component.translatable("hud.ironhorse.fuel", percent)
+					.withStyle(percent <= 10 ? ChatFormatting.RED : ChatFormatting.YELLOW);
+		}
+
+		return Component.literal("")
+				.append(bar)
+				.append(Component.literal("  "))
+				.append(mode)
+				.append(Component.literal("  |  ").withStyle(ChatFormatting.DARK_GRAY))
+				.append(fuelText);
+	}
+
+	// ------------------------------------------------------------------
+	// Saving
+	// ------------------------------------------------------------------
+
+	@Override
+	public void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putInt("IronHorseFuel", this.fuel);
+		output.putInt("IronHorseHasHeading", this.hasHeading ? 1 : 0);
+		output.putInt("IronHorseHeadingX", (int) Math.round(this.headingX * 10000.0));
+		output.putInt("IronHorseHeadingZ", (int) Math.round(this.headingZ * 10000.0));
+	}
+
+	@Override
+	public void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.fuel = Mth.clamp(input.getIntOr("IronHorseFuel", 0), 0, MAX_FUEL);
+		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
+		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
+		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
+	}
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "M": "minecraft:minecart"
+  },
+  "pattern": [
+    "III",
+    "PMP"
+  ],
+  "result": {
+    "id": "ironhorse:passenger_coach"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "minecraft:red_concrete",
+    "W": "minecraft:white_dye",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "RWR",
+    " S ",
+    " S "
+  ],
+  "result": {
+    "id": "ironhorse:station_stop_board"
+  }
+}

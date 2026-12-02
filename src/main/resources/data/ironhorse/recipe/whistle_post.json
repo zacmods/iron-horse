@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:white_concrete",
+    "B": "minecraft:black_dye",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "WBW",
+    " S ",
+    " S "
+  ],
+  "result": {
+    "id": "ironhorse:whistle_post"
+  }
+}
