@@ -22,6 +22,18 @@ loom {
 	}
 }
 
+// Automated in-game tests (src/gametest). They never ship in the mod jar.
+// Run locally with ./gradlew runClientGameTest; CI runs them via .github/workflows/gametest.yml.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "ironhorse-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true // Setting this to true agrees to the Minecraft EULA, needed to start the test world.
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
