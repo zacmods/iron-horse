@@ -4,6 +4,7 @@
   "item.ironhorse.coupler": "Train Coupler",
   "entity.ironhorse.locomotive": "Steam Locomotive",
   "block.ironhorse.locomotive_body": "Locomotive Body",
+  "block.ironhorse.locomotive_cab_view": "Locomotive Cab View",
   "block.ironhorse.buffer_stop": "Buffer Stop",
   "block.ironhorse.crossing_signal": "Crossing Signal",
   "block.ironhorse.railway_signal": "Railway Signal",
