@@ -1,7 +1,9 @@
 package com.ironhorse.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
@@ -27,8 +29,16 @@ public class IronHorseClient implements ClientModInitializer {
 		// The cast lets the stock minecart renderer (typed for AbstractMinecart) draw our subclasses.
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
 			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
-			EntityRenderers.register(type, RailVehicleRenderer::new);
+			EntityRenderers.register(type, context -> new MinecartRenderer(context, ModelLayers.MINECART));
 		}
+
+		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.
+		LocomotiveEntity.showCabView = engine -> {
+			Minecraft client = Minecraft.getInstance();
+			return client.player != null
+					&& client.player.getVehicle() == engine
+					&& client.options.getCameraType().isFirstPerson();
+		};
 
 		ClientTickEvents.END_CLIENT_TICK.register(this::sendDriverInput);
 	}

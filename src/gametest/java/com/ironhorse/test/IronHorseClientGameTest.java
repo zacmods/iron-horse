@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 import com.ironhorse.entity.LocomotiveEntity;
+import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.train.Couplings;
 
 /**
@@ -177,6 +178,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 						: client.player.getEyeY() - client.player.getVehicle().getY());
 				// Vanilla minecart riders sit with their eyes about 1.2 blocks up; roofs start around 1.6.
 				check(eye > 0.9 && eye < 1.4, "rider eye height in the %s is %.3f (vanilla minecart ~1.21)".formatted(seat, eye));
+				if (seat.equals("locomotive")) {
+					boolean cabView = context.computeOnClient(client -> client.player.getVehicle() instanceof LocomotiveEntity engine
+							&& engine.getDisplayBlockState().is(ModBlocks.LOCOMOTIVE_CAB_VIEW));
+					check(cabView, "driver sees the cab view of the locomotive in first person");
+				}
 				context.takeScreenshot("%02d_first_person_%s".formatted(12 + i, seat));
 			}
 			server.runCommand("ride @p dismount");
