@@ -3,6 +3,15 @@
 Drivable steam locomotives, train couplings and railway decorations for vanilla rails.
 A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 
+![A train at the station platform](docs/screenshots/train-at-platform.jpg)
+
+| | |
+|---|---|
+| ![Driver's view](docs/screenshots/driver-view.jpg) | ![Level crossing](docs/screenshots/level-crossing.jpg) |
+| ![The locomotive](docs/screenshots/locomotive-front.jpg) | ![Station](docs/screenshots/station.jpg) |
+
+*Screenshots from the automated in-game test.*
+
 ## What it adds
 
 | Thing | What it does |
@@ -89,7 +98,7 @@ of the road. Finish each end of the line with a buffer stop.
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
 **Actions** tab and download the `ironhorse-jar` artifact. The file you want is
-`ironhorse-1.1.0+26.3.jar` (not the `-sources` one).
+`ironhorse-1.1.1+26.3.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
@@ -100,24 +109,43 @@ The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with 
 2. Paste `MODRINTH.md` into the description and upload `src/main/resources/assets/ironhorse/icon.png` as the icon.
 3. **Upload a version**: the built jar; loader **Fabric**; game version **26.3**; environment
    **client and server**; add **Fabric API** as a *required* dependency.
-4. Before publishing, change `authors` (and optionally `contact`) in `src/main/resources/fabric.mod.json`.
+4. Add the images in `docs/screenshots` to the project's **Gallery**.
+5. Before publishing, change `authors` (and optionally `contact`) in `src/main/resources/fabric.mod.json`.
 
-## Status and known caveats
+## Automated in-game test
 
-This was written without access to a Minecraft 26.3 jar, so it has not been compiled against the
-real game or play-tested yet. Every Minecraft and Fabric API it uses was checked against Fabric's 26.3
-reference mod, Fabric API, NeoForge's 26.3 patches and other open-source 26.3 minecart mods, and the
-code compiles cleanly against stand-ins for those APIs. If the first real build reports an error, it
-will most likely be a renamed method; the error message points straight at it.
+`src/gametest` holds a Fabric client game test that starts the real game, builds a small railway,
+couples a five-car train, drives it with real key presses and takes screenshots. It checks that:
 
-Things to check on the first run:
+- every mixin applies;
+- the train spawns, couples, and stays coupled while moving;
+- the throttle drives it, and it stops at a station stop board;
+- riders sit at vanilla minecart height in every vehicle, and the driver gets the cab view in first person.
 
-- **Vehicle model orientation.** Each vehicle body is drawn the way vanilla draws the furnace in a
-  furnace minecart. If an engine or wagon looks sideways, open its file in
-  `src/main/resources/assets/ironhorse/blockstates/` (for example `locomotive_body.json` or
-  `passenger_coach_body.json`) and add `"y": 90` (or 180 / 270) next to `"model"`.
-- **Experimental minecart physics.** Built for the default minecart behaviour. The
-  "Minecart Improvements" experiment should mostly work but isn't tuned for.
+It runs on GitHub Actions on pull requests, on pushes to the `gametest` branch, and from the Actions
+tab (**in-game test**, then **Run workflow**). Results print in the log with an `IRONHORSE-TEST`
+prefix, and the screenshots are attached to the run. Locally: `./gradlew runClientGameTest`.
+
+## Regenerating the art
+
+Every texture, block model, sound and data file is produced by the Python scripts in
+`tools/assetgen` (needs Pillow and numpy, plus ffmpeg for sounds). Edit them and run:
+
+```
+cd tools/assetgen
+python3 generate.py ../..
+python3 expansion.py ../..
+python3 sounds.py ../../src/main/resources/assets/ironhorse/sounds
+```
+
+`preview.py` renders block models to PNG without starting the game.
+
+## Known limits
+
+- Built for the default minecart physics. The "Minecart Improvements" experiment should mostly
+  work but isn't tuned for.
+- The crossing gate's arm and the platform bench are decorative: the arm doesn't block the road
+  and you can't sit on the bench.
 
 ## Project layout
 
@@ -134,7 +162,9 @@ src/main/java/com/ironhorse/
   mixin/AbstractMinecartMixin hooks every minecart into couplings
   network/                    driver key input, client to server
   registry/                   blocks, items, entity, sounds, data attachment
-src/client/java/com/ironhorse/client/IronHorseClient   renderer + key forwarding
+src/client/java/com/ironhorse/client/IronHorseClient   renderers, cab view, key forwarding
+src/gametest/                                           automated in-game test
+tools/assetgen/                                         scripts that generate the art and data
 src/main/resources/assets/ironhorse/                    models, textures, sounds, lang
 src/main/resources/data/                                recipes, loot tables, tags
 ```

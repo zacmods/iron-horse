@@ -1,0 +1,52 @@
+# Starts the real game headless, builds a small railway, drives a train and takes screenshots.
+# Run it from the Actions tab ("Run workflow"); it also runs on pull requests.
+
+name: in-game test
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [gametest]
+
+jobs:
+  client-gametest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: install virtual display and graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers imagemagick
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: run client game test
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee gametest-output.txt; exit ${PIPESTATUS[0]}
+      - name: report warnings and errors mentioning the mod
+        if: ${{ !cancelled() }}
+        run: |
+          grep -E "IRONHORSE-TEST" gametest-output.txt || true
+          echo "---- warnings/errors mentioning ironhorse ----"
+          grep -iE "(WARN|ERROR|Exception).*ironhorse|ironhorse.*(missing|unable|failed|couldn't|invalid)" gametest-output.txt | head -100 || true
+      - name: print screenshots into the log
+        if: ${{ !cancelled() }}
+        run: |
+          for f in $(find . -path '*screenshots*' -name '*.png' | sort); do
+            name=$(basename "$f" .png)
+            convert "$f" -resize 1280x -quality 82 "/tmp/$name.jpg"
+            echo "=====BEGIN-SCREENSHOT $name====="
+            base64 -w 4000 "/tmp/$name.jpg"
+            echo "=====END-SCREENSHOT $name====="
+          done
+      - name: upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: gametest-screenshots
+          path: '**/screenshots/*.png'

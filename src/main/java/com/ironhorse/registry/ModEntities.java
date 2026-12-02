@@ -28,7 +28,10 @@ public final class ModEntities {
 	private ModEntities() {
 	}
 
-	/** Same hitbox and tracking settings as vanilla minecarts. */
+	/**
+	 * Same hitbox, rider seat height and tracking settings as vanilla minecarts. Without the
+	 * seat height, riders sit on top of the hitbox: half a block too high, heads in the roof.
+	 */
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.EntityFactory<T> factory) {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, IronHorse.id(name));
 		return Registry.register(
@@ -36,6 +39,7 @@ public final class ModEntities {
 				key,
 				EntityType.Builder.of(factory, MobCategory.MISC)
 						.sized(0.98F, 0.7F)
+						.passengerAttachments(0.1875F)
 						.clientTrackingRange(8)
 						.build(key)
 		);

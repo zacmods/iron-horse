@@ -32,6 +32,14 @@ public class IronHorseClient implements ClientModInitializer {
 			EntityRenderers.register(type, context -> new MinecartRenderer(context, ModelLayers.MINECART));
 		}
 
+		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.
+		LocomotiveEntity.showCabView = engine -> {
+			Minecraft client = Minecraft.getInstance();
+			return client.player != null
+					&& client.player.getVehicle() == engine
+					&& client.options.getCameraType().isFirstPerson();
+		};
+
 		ClientTickEvents.END_CLIENT_TICK.register(this::sendDriverInput);
 	}
 
