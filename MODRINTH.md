@@ -1,0 +1,40 @@
+# Iron Horse
+
+**Minecraft has rails. Now it has trains.**
+
+Iron Horse adds a drivable steam locomotive that runs on the rails you already have. Couple your carts into proper trains, and dress up your lines with buffer stops, flashing crossing signals and lineside signals. It stays vanilla-styled and works with vanilla minecarts.
+
+## Features
+
+### Rolling stock
+
+- **Steam Locomotive**: ride it and drive it. Step the throttle through 5 forward and 3 reverse notches with W/S, blow the whistle with Space. It burns coal, puffs smoke and chuffs faster as it picks up speed.
+- **Train Coupler**: link any minecarts into a train, vanilla chest, hopper and TNT carts included. The train follows the engine, pulling and pushing.
+- **Passenger Coach, Caboose, Coal Wagon and Log Wagon**: rideable rolling stock to make up your trains.
+- **Coal tender**: couple a chest minecart full of coal behind the engine and it refuels itself.
+
+### Lineside
+- **Station Stop Board**: trains brake to a halt beside it with a station chime. Power it to wave trains through.
+- **Whistle Post**: engines passing it whistle automatically.
+- **Crossing Signal and Crossing Gate**: wire them to a detector rail; the lamps flash, the bell rings and the arm comes down.
+- **Railway Signal**: red or green, switched by redstone.
+- **Buffer Stop**: a proper end to the line.
+
+### Station
+- **Platform Edge** with a yellow safety line, **Platform Lamp**, **Platform Bench** and **Station Clock**.
+
+## How to drive
+
+1. Place the locomotive on a rail and right-click it with coal to fuel it.
+2. Climb in, look the way you want to go, and press **W** to open the throttle.
+3. **S** eases off, brakes, then reverses. **Space** whistles. **Shift** gets off.
+
+## How to couple
+
+Use the **Train Coupler** on the front cart, then on the cart that should follow it. Sneak-use it to uncouple.
+
+## Requirements
+
+- Fabric Loader and **Fabric API**
+- Minecraft 26.3
+- Install on both client and server.

@@ -1,0 +1,28 @@
+{
+  "locomotive_whistle": {
+    "subtitle": "subtitles.ironhorse.locomotive_whistle",
+    "sounds": [
+      "ironhorse:locomotive_whistle"
+    ]
+  },
+  "locomotive_chuff": {
+    "subtitle": "subtitles.ironhorse.locomotive_chuff",
+    "sounds": [
+      "ironhorse:locomotive_chuff_1",
+      "ironhorse:locomotive_chuff_2",
+      "ironhorse:locomotive_chuff_3"
+    ]
+  },
+  "crossing_bell": {
+    "subtitle": "subtitles.ironhorse.crossing_bell",
+    "sounds": [
+      "ironhorse:crossing_bell"
+    ]
+  },
+  "station_chime": {
+    "subtitle": "subtitles.ironhorse.station_chime",
+    "sounds": [
+      "ironhorse:station_chime"
+    ]
+  }
+}

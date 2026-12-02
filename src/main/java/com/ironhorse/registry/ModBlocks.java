@@ -1,0 +1,147 @@
+package com.ironhorse.registry;
+
+import java.util.function.Function;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.references.BlockItemId;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+import com.ironhorse.IronHorse;
+import com.ironhorse.block.BufferStopBlock;
+import com.ironhorse.block.CrossingSignalBlock;
+import com.ironhorse.block.DecorativeFacingBlock;
+import com.ironhorse.block.FacingShapes;
+import com.ironhorse.block.LocomotiveBodyBlock;
+import com.ironhorse.block.PoweredFacingBlock;
+
+public final class ModBlocks {
+	// ------------------------------------------------------------------
+	// Display bodies. Not placeable: each one is the model a rail vehicle
+	// shows inside its minecart, the way the furnace minecart shows a furnace.
+	// ------------------------------------------------------------------
+
+	public static final Block LOCOMOTIVE_BODY = body("locomotive_body");
+	public static final Block PASSENGER_COACH_BODY = body("passenger_coach_body");
+	public static final Block CABOOSE_BODY = body("caboose_body");
+	public static final Block COAL_WAGON_BODY = body("coal_wagon_body");
+	public static final Block LOG_WAGON_BODY = body("log_wagon_body");
+
+	// ------------------------------------------------------------------
+	// Track and lineside
+	// ------------------------------------------------------------------
+
+	public static final Block BUFFER_STOP = register(
+			"buffer_stop",
+			BufferStopBlock::new,
+			metal(3.0F)
+	);
+
+	public static final Block CROSSING_SIGNAL = register(
+			"crossing_signal",
+			CrossingSignalBlock::new,
+			metal(2.0F).lightLevel(CrossingSignalBlock::lightLevel)
+	);
+
+	/** Red normally, green while powered. */
+	public static final Block RAILWAY_SIGNAL = register(
+			"railway_signal",
+			props -> new PoweredFacingBlock(props, FacingShapes.of(4.5, 0, 5.5, 11.5, 16, 10.5)),
+			metal(2.0F).lightLevel(state -> 6)
+	);
+
+	/** Arm up normally, lowered across the road while powered. */
+	public static final Block CROSSING_GATE = register(
+			"crossing_gate",
+			props -> new PoweredFacingBlock(props, FacingShapes.of(5, 0, 5, 11, 14, 11)),
+			metal(2.0F)
+	);
+
+	/** Locomotives passing an unpowered stop board brake to a halt beside it. Power it to let trains run through. */
+	public static final Block STATION_STOP_BOARD = register(
+			"station_stop_board",
+			props -> new PoweredFacingBlock(props, FacingShapes.of(0, 0, 6.5, 16, 16, 9.5)),
+			metal(1.5F)
+	);
+
+	/** Locomotives passing it blow their whistle. */
+	public static final Block WHISTLE_POST = register(
+			"whistle_post",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(3, 0, 6.5, 13, 16, 9.5), false),
+			metal(1.5F)
+	);
+
+	// ------------------------------------------------------------------
+	// Station
+	// ------------------------------------------------------------------
+
+	/** Full block with a yellow safety line along the edge you face when placing it. */
+	public static final Block PLATFORM_EDGE = register(
+			"platform_edge",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(0, 0, 0, 16, 16, 16), true),
+			BlockBehaviour.Properties.of().strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()
+	);
+
+	public static final Block PLATFORM_LAMP = register(
+			"platform_lamp",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(4.5, 0, 4.5, 11.5, 16, 11.5), false),
+			metal(1.5F).lightLevel(state -> 15)
+	);
+
+	public static final Block PLATFORM_BENCH = register(
+			"platform_bench",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(0, 0, 5, 16, 14, 13), false),
+			BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion()
+	);
+
+	public static final Block STATION_CLOCK = register(
+			"station_clock",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(3, 0, 6.5, 13, 16, 9.5), false),
+			metal(1.5F)
+	);
+
+	private ModBlocks() {
+	}
+
+	private static BlockBehaviour.Properties metal(float hardness) {
+		return BlockBehaviour.Properties.of()
+				.strength(hardness, 6.0F)
+				.sound(SoundType.METAL)
+				.requiresCorrectToolForDrops()
+				.noOcclusion();
+	}
+
+	private static Block body(String name) {
+		return registerBlockOnly(name, LocomotiveBodyBlock::new,
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
+	}
+
+	private static Block registerBlockOnly(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, IronHorse.id(name));
+		Block block = factory.apply(properties.setId(key));
+		return Registry.register(BuiltInRegistries.BLOCK, key, block);
+	}
+
+	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
+		Identifier id = IronHorse.id(name);
+		BlockItemId ids = BlockItemId.create(id, id);
+
+		Block block = factory.apply(properties.setId(ids.block()));
+		Registry.register(BuiltInRegistries.BLOCK, ids.block(), block);
+
+		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(ids.item()));
+		Registry.register(BuiltInRegistries.ITEM, ids.item(), item);
+
+		return block;
+	}
+
+	public static void init() {
+	}
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "Y": "minecraft:yellow_dye",
+    "S": "minecraft:smooth_stone"
+  },
+  "pattern": [
+    "YYY",
+    "SSS",
+    "SSS"
+  ],
+  "result": {
+    "id": "ironhorse:platform_edge",
+    "count": 6
+  }
+}

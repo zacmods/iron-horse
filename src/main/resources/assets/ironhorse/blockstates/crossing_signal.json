@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,flash=false,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off"
+    },
+    "facing=north,flash=true,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off"
+    },
+    "facing=north,flash=false,powered=true": {
+      "model": "ironhorse:block/crossing_signal_left"
+    },
+    "facing=north,flash=true,powered=true": {
+      "model": "ironhorse:block/crossing_signal_right"
+    },
+    "facing=east,flash=false,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 90
+    },
+    "facing=east,flash=true,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 90
+    },
+    "facing=east,flash=false,powered=true": {
+      "model": "ironhorse:block/crossing_signal_left",
+      "y": 90
+    },
+    "facing=east,flash=true,powered=true": {
+      "model": "ironhorse:block/crossing_signal_right",
+      "y": 90
+    },
+    "facing=south,flash=false,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 180
+    },
+    "facing=south,flash=true,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 180
+    },
+    "facing=south,flash=false,powered=true": {
+      "model": "ironhorse:block/crossing_signal_left",
+      "y": 180
+    },
+    "facing=south,flash=true,powered=true": {
+      "model": "ironhorse:block/crossing_signal_right",
+      "y": 180
+    },
+    "facing=west,flash=false,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 270
+    },
+    "facing=west,flash=true,powered=false": {
+      "model": "ironhorse:block/crossing_signal_off",
+      "y": 270
+    },
+    "facing=west,flash=false,powered=true": {
+      "model": "ironhorse:block/crossing_signal_left",
+      "y": 270
+    },
+    "facing=west,flash=true,powered=true": {
+      "model": "ironhorse:block/crossing_signal_right",
+      "y": 270
+    }
+  }
+}
