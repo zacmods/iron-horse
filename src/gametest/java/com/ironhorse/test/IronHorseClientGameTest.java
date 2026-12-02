@@ -1,0 +1,254 @@
+package com.ironhorse.test;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import org.spongepowered.asm.mixin.MixinEnvironment;
+
+import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import com.ironhorse.entity.LocomotiveEntity;
+import com.ironhorse.train.Couplings;
+
+/**
+ * Starts the real game, builds a small railway, couples a train, drives it with real key
+ * presses and takes screenshots. Results are printed with an "IRONHORSE-TEST" prefix.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class IronHorseClientGameTest implements FabricClientGameTest {
+	private final List<String> failures = new ArrayList<>();
+
+	private static void log(String message) {
+		System.out.println("IRONHORSE-TEST: " + message);
+	}
+
+	private void check(boolean ok, String what) {
+		log((ok ? "PASS " : "FAIL ") + what);
+		if (!ok) {
+			this.failures.add(what);
+		}
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1280, 720);
+
+		try (TestSingleplayerContext singleplayer = context.worldBuilder()
+				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
+				.create()) {
+			TestServerContext server = singleplayer.getServer();
+			singleplayer.getConnection().waitForChunksRender();
+
+			// Forces every mixin to apply now; a missing target method throws here.
+			MixinEnvironment.getCurrentEnvironment().audit();
+			log("PASS mixins applied");
+
+			BlockPos o = context.computeOnClient(client -> client.player.blockPosition());
+			int x = o.getX();
+			int y = o.getY();
+			int z = o.getZ();
+			int track = z + 5;
+			log("origin " + x + " " + y + " " + z);
+
+			buildScene(server, x, y, z, track);
+			context.waitTicks(20);
+			singleplayer.getConnection().waitForChunksRender();
+
+			// ---------------------------------------------------- the train
+			double[] offsets = {0.5, -1.1, -2.7, -4.3, -5.9};
+			String[] types = {"locomotive", "coal_wagon", "passenger_coach", "log_wagon", "caboose"};
+			for (int i = 0; i < types.length; i++) {
+				server.runCommand("summon ironhorse:%s %.2f %d %.2f".formatted(types[i], x + offsets[i], y, track + 0.5));
+			}
+			context.waitTicks(10);
+
+			int coupled = server.computeOnServer(s -> {
+				ServerLevel level = singleplayer.getConnection().getServerLevel();
+				List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class,
+						new AABB(x - 12, y - 2, track - 2, x + 6, y + 3, track + 3), cart -> true);
+				carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
+				for (int i = 1; i < carts.size(); i++) {
+					Couplings.couple(carts.get(i - 1), carts.get(i));
+				}
+				for (AbstractMinecart cart : carts) {
+					if (cart instanceof LocomotiveEntity engine) {
+						engine.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 10);
+					}
+				}
+				return carts.size();
+			});
+			check(coupled == 5, "five rail vehicles spawned and coupled (found " + coupled + ")");
+
+			// Hotbar full of our items, so the screenshot shows every item icon.
+			String[] hotbar = {"locomotive", "passenger_coach", "caboose", "coal_wagon", "log_wagon",
+					"coupler", "station_stop_board", "crossing_gate", "platform_lamp"};
+			for (int i = 0; i < hotbar.length; i++) {
+				server.runCommand("item replace entity @a hotbar.%d with ironhorse:%s".formatted(i, hotbar[i]));
+			}
+
+			// ---------------------------------------------------- still shots
+			shot(context, server, "01_train_side", x - 1, y + 1.5, track - 5, 0, 10);
+			shot(context, server, "02_train_three_quarter", x + 5, y + 3.5, track - 4, 50, 25);
+			shot(context, server, "03_station", x + 18, y + 4, track - 5, -40, 25);
+			shot(context, server, "04_level_crossing", x - 12, y + 4, track - 7, 0, 30);
+			shot(context, server, "05_lineside", x + 7, y + 2, track - 6, 20, 15);
+			context.getInput().pressKey(InputConstants.KEY_F1); // show the HUD again
+			shot(context, server, "06_hotbar_icons", x - 1, y + 1.5, track - 5, 0, 10);
+
+			// ---------------------------------------------------- drive it
+			server.runCommand("tp @a %.1f %d %.1f -90 10".formatted(x + 0.5, y + 1, track + 0.5));
+			context.waitTicks(5);
+			server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1]");
+			context.waitTicks(10);
+			boolean riding = context.computeOnClient(client -> client.player.getVehicle() instanceof LocomotiveEntity);
+			check(riding, "player is riding the locomotive");
+
+			context.getInput().lookAt(-90.0F, 10.0F); // look east, along the track
+			context.waitTicks(5);
+			double startX = engineX(singleplayer);
+			for (int i = 0; i < 3; i++) {
+				context.getInput().holdKeyFor(options -> options.keyUp, 3);
+				context.waitTicks(4);
+			}
+			context.waitTicks(60);
+			double movedX = engineX(singleplayer);
+			check(movedX - startX > 3.0, "throttle moves the train east (moved %.2f blocks)".formatted(movedX - startX));
+			context.takeScreenshot("07_driving_first_person");
+
+			context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(5);
+			context.takeScreenshot("08_driving_third_person");
+
+			checkCouplings(singleplayer);
+
+			// ---------------------------------------------------- station stop
+			try {
+				int waited = server.waitFor(s -> {
+					LocomotiveEntity engine = engine(singleplayer);
+					Vec3 v = engine.getDeltaMovement();
+					return engine.getX() > x + 20 && v.x * v.x + v.z * v.z < 1.0E-6;
+				}, 600);
+				double stopX = engineX(singleplayer);
+				check(stopX > x + 24 && stopX < x + 33, "train stops at the station board near x+28 (stopped at x+%.1f after %d ticks)".formatted(stopX - x, waited));
+			} catch (AssertionError | RuntimeException e) {
+				check(false, "train stops at the station board (" + e.getMessage() + ")");
+			}
+			context.waitTicks(5);
+			context.takeScreenshot("09_arrived_third_person");
+			context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+
+			// Facing: after driving east the engine's yaw should put its front east (yaw 180 in our scheme).
+			float yaw = server.computeOnServer(s -> engine(singleplayer).getYRot());
+			log("engine yaw after driving east: " + yaw);
+
+			// ---------------------------------------------------- the train at the platform, from the side
+			server.runCommand("ride @p dismount");
+			context.waitTicks(5);
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			double ex = engineX(singleplayer);
+			shot(context, server, "10_at_platform_side", ex - 2, y + 2, track - 5, 0, 12);
+			shot(context, server, "11_at_platform_front", ex + 5, y + 2.5, track + 0.5, 90, 15);
+			context.getInput().pressKey(InputConstants.KEY_F1);
+		}
+
+		if (!this.failures.isEmpty()) {
+			throw new AssertionError("Iron Horse checks failed: " + this.failures);
+		}
+		log("ALL CHECKS PASSED");
+	}
+
+	private static void buildScene(TestServerContext server, int x, int y, int z, int track) {
+		server.runCommand("time set noon");
+		// track, ending in a buffer stop
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail".formatted(x - 30, y, track, x + 45, y, track));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 46, y, track));
+
+		// station platform on the south side of the line
+		server.runCommand("fill %d %d %d %d %d %d ironhorse:platform_edge[facing=north]".formatted(x + 20, y, track + 1, x + 34, y, track + 1));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:smooth_stone".formatted(x + 20, y, track + 2, x + 34, y, track + 3));
+		for (int lx : new int[] {x + 21, x + 26, x + 33}) {
+			server.runCommand("setblock %d %d %d ironhorse:platform_lamp".formatted(lx, y + 1, track + 3));
+		}
+		server.runCommand("setblock %d %d %d ironhorse:platform_bench[facing=north]".formatted(x + 23, y + 1, track + 3));
+		server.runCommand("setblock %d %d %d ironhorse:platform_bench[facing=north]".formatted(x + 30, y + 1, track + 3));
+		server.runCommand("setblock %d %d %d ironhorse:station_clock[facing=north]".formatted(x + 28, y + 1, track + 3));
+		server.runCommand("setblock %d %d %d ironhorse:station_stop_board[facing=west]".formatted(x + 28, y + 1, track + 2));
+
+		// lineside on the north side
+		server.runCommand("setblock %d %d %d ironhorse:whistle_post[facing=west]".formatted(x + 10, y, track - 2));
+		server.runCommand("setblock %d %d %d ironhorse:railway_signal[facing=west]".formatted(x + 6, y, track - 2));
+		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x + 6, y - 1, track - 2));
+
+		// level crossing: a road across the line, gates and signals powered from below
+		server.runCommand("fill %d %d %d %d %d %d minecraft:gray_concrete".formatted(x - 13, y - 1, track - 6, x - 11, y - 1, track + 6));
+		server.runCommand("setblock %d %d %d ironhorse:crossing_gate[facing=south]".formatted(x - 14, y, track - 2));
+		server.runCommand("setblock %d %d %d ironhorse:crossing_gate[facing=north]".formatted(x - 10, y, track + 2));
+		server.runCommand("setblock %d %d %d ironhorse:crossing_signal[facing=north]".formatted(x - 14, y, track - 3));
+		server.runCommand("setblock %d %d %d ironhorse:crossing_signal[facing=south]".formatted(x - 10, y, track + 3));
+		for (int[] p : new int[][] {{x - 14, track - 2}, {x - 10, track + 2}, {x - 14, track - 3}, {x - 10, track + 3}}) {
+			server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(p[0], y - 1, p[1]));
+		}
+	}
+
+	/** Moves the player to a spot, waits for the view to settle, hides the HUD the first time, takes a screenshot. */
+	private boolean hudHidden;
+
+	private void shot(ClientGameTestContext context, TestServerContext server, String name, double px, double py, double pz, float yaw, float pitch) {
+		server.runCommand("tp @a %.2f %.2f %.2f %.1f %.1f".formatted(px, py, pz, yaw, pitch));
+		context.waitTicks(15);
+		if (!this.hudHidden && !name.startsWith("06")) {
+			context.getInput().pressKey(InputConstants.KEY_F1);
+			this.hudHidden = true;
+			context.waitTicks(2);
+		}
+		context.takeScreenshot(name);
+	}
+
+	private static LocomotiveEntity engine(TestSingleplayerContext singleplayer) {
+		ServerLevel level = singleplayer.getConnection().getServerLevel();
+		List<LocomotiveEntity> engines = level.getEntitiesOfClass(LocomotiveEntity.class,
+				new AABB(-30_000_000, -64, -30_000_000, 30_000_000, 320, 30_000_000), e -> true);
+		if (engines.isEmpty()) {
+			throw new AssertionError("no locomotive in the world");
+		}
+		return engines.get(0);
+	}
+
+	private static double engineX(TestSingleplayerContext singleplayer) {
+		return singleplayer.getServer().computeOnServer(s -> engine(singleplayer).getX());
+	}
+
+	private void checkCouplings(TestSingleplayerContext singleplayer) {
+		String report = singleplayer.getServer().computeOnServer(s -> {
+			LocomotiveEntity engine = engine(singleplayer);
+			StringBuilder sb = new StringBuilder();
+			AbstractMinecart current = engine;
+			int count = 1;
+			while (true) {
+				AbstractMinecart next = Couplings.followerOf(current);
+				if (next == null) {
+					break;
+				}
+				sb.append("%.2f ".formatted(next.distanceTo(current)));
+				current = next;
+				count++;
+			}
+			return count + " cars, gaps: " + sb;
+		});
+		log("train while moving: " + report);
+		check(report.startsWith("5 cars"), "all five cars still coupled while moving (" + report + ")");
+	}
+}
