@@ -1,5 +1,7 @@
 package com.ironhorse.entity;
 
+import java.util.function.Predicate;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -94,8 +96,19 @@ public class LocomotiveEntity extends Minecart {
 	// Looks and drops
 	// ------------------------------------------------------------------
 
+	/**
+	 * Set by the client half of the mod. True when the local player is driving this engine in
+	 * first person; the engine then shows its cab view so the chimney and dome don't fill the screen.
+	 * Stays false on dedicated servers, which never draw anything.
+	 */
+	public static Predicate<LocomotiveEntity> showCabView = engine -> false;
+
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
+		Level level = this.level();
+		if (level != null && level.isClientSide() && showCabView.test(this)) {
+			return ModBlocks.LOCOMOTIVE_CAB_VIEW.defaultBlockState();
+		}
 		return ModBlocks.LOCOMOTIVE_BODY.defaultBlockState();
 	}
 
