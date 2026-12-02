@@ -29,6 +29,8 @@ public final class ModBlocks {
 	// ------------------------------------------------------------------
 
 	public static final Block LOCOMOTIVE_BODY = body("locomotive_body");
+	/** The locomotive as its driver sees it in first person: no chimney, dome or lamp in the way. */
+	public static final Block LOCOMOTIVE_CAB_VIEW = body("locomotive_cab_view");
 	public static final Block PASSENGER_COACH_BODY = body("passenger_coach_body");
 	public static final Block CABOOSE_BODY = body("caboose_body");
 	public static final Block COAL_WAGON_BODY = body("coal_wagon_body");

@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "ironhorse-test",
+	"version": "1.0.0",
+	"name": "Iron Horse tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.ironhorse.test.IronHorseClientGameTest"
+		]
+	},
+	"depends": {
+		"ironhorse": "*"
+	}
+}
