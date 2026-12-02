@@ -173,9 +173,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				context.waitTicks(10);
 				context.getInput().lookAt(-90.0F, 5.0F);
 				context.waitTicks(5);
-				String eye = context.computeOnClient(client -> client.player.getVehicle() == null ? "not riding"
-						: "%.3f".formatted(client.player.getEyeY() - client.player.getVehicle().getY()));
-				log("eye height above " + seat + " origin: " + eye);
+				double eye = context.computeOnClient(client -> client.player.getVehicle() == null ? -1.0
+						: client.player.getEyeY() - client.player.getVehicle().getY());
+				// Vanilla minecart riders sit with their eyes about 1.2 blocks up; roofs start around 1.6.
+				check(eye > 0.9 && eye < 1.4, "rider eye height in the %s is %.3f (vanilla minecart ~1.21)".formatted(seat, eye));
 				context.takeScreenshot("%02d_first_person_%s".formatted(12 + i, seat));
 			}
 			server.runCommand("ride @p dismount");
