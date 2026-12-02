@@ -162,6 +162,23 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			shot(context, server, "10_at_platform_side", ex - 2, y + 2, track - 5, 0, 12);
 			shot(context, server, "11_at_platform_front", ex + 5, y + 2.5, track + 0.5, 90, 15);
 			context.getInput().pressKey(InputConstants.KEY_F1);
+
+			// ---------------------------------------------------- the view from every vehicle
+			String[] seats = {"locomotive", "coal_wagon", "passenger_coach", "log_wagon", "caboose"};
+			for (int i = 0; i < seats.length; i++) {
+				String seat = seats[i];
+				server.runCommand("ride @p dismount");
+				context.waitTicks(3);
+				server.runCommand("ride @p mount @e[type=ironhorse:%s,limit=1,sort=nearest]".formatted(seat));
+				context.waitTicks(10);
+				context.getInput().lookAt(-90.0F, 5.0F);
+				context.waitTicks(5);
+				String eye = context.computeOnClient(client -> client.player.getVehicle() == null ? "not riding"
+						: "%.3f".formatted(client.player.getEyeY() - client.player.getVehicle().getY()));
+				log("eye height above " + seat + " origin: " + eye);
+				context.takeScreenshot("%02d_first_person_%s".formatted(12 + i, seat));
+			}
+			server.runCommand("ride @p dismount");
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -172,6 +189,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	private static void buildScene(TestServerContext server, int x, int y, int z, int track) {
 		server.runCommand("time set noon");
+		// Keep command feedback out of the screenshots (rule name differs between versions; one will work).
+		server.runCommand("gamerule send_command_feedback false");
+		server.runCommand("gamerule sendCommandFeedback false");
 		// track, ending in a buffer stop
 		server.runCommand("fill %d %d %d %d %d %d minecraft:rail".formatted(x - 30, y, track, x + 45, y, track));
 		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 46, y, track));
