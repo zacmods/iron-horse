@@ -22,7 +22,7 @@ import com.ironhorse.entity.LocomotiveEntity;
  * ways to draw the engine (its direction, or that turned 180 degrees). We pick the one closest
  * to how the engine was drawn last frame, so it can only ever turn smoothly. The engine's own
  * yaw (set on the server from its heading) decides only when there is no recent frame, or when
- * it says the engine was deliberately turned around.
+ * the smooth choice would put the engine more than 135 degrees against it (a turn-around).
  */
 public class RailVehicleRenderer extends MinecartRenderer {
 	/** Last yaw each locomotive was drawn with, by entity id. Read by the in-game test. */
@@ -37,9 +37,7 @@ public class RailVehicleRenderer extends MinecartRenderer {
 
 	private static final class Memory {
 		float drawnYaw;
-		float engineYaw;
 		long time;
-		int disagreeFrames;
 	}
 
 	public RailVehicleRenderer(EntityRendererProvider.Context context) {
@@ -57,28 +55,17 @@ public class RailVehicleRenderer extends MinecartRenderer {
 		float engineYaw = minecart.getYRot();
 		long now = System.nanoTime();
 		Memory memory = MEMORY.get(minecart);
+		boolean fresh = memory == null || now - memory.time > STALE_NANOS;
 
-		float reference;
-		if (memory == null || now - memory.time > STALE_NANOS
-				|| Math.abs(Mth.wrapDegrees(engineYaw - memory.engineYaw)) > 150.0F) {
-			// First sight of this engine, or it was just turned around: trust its yaw.
-			reference = engineYaw;
-		} else {
-			reference = memory.drawnYaw;
-		}
-
+		// Of the two ways the rail offers, take the one closest to last frame's...
+		float reference = fresh ? engineYaw : memory.drawnYaw;
 		boolean turn = Math.abs(Mth.wrapDegrees(railYaw - reference)) > 90.0F;
 		float drawn = turn ? railYaw + 180.0F : railYaw;
-
-		// Safety net: if we've been drawing it against its own yaw for a while, follow the yaw.
-		if (memory != null && Math.abs(Mth.wrapDegrees(drawn - engineYaw)) > 120.0F) {
-			if (++memory.disagreeFrames > 40) {
-				turn = !turn;
-				drawn = turn ? railYaw + 180.0F : railYaw;
-				memory.disagreeFrames = 0;
-			}
-		} else if (memory != null) {
-			memory.disagreeFrames = 0;
+		// ...unless that puts the engine clearly against its own yaw. Coming out of a bend the
+		// synced yaw can lag up to about 90 degrees; only a real turn-around gets past 135.
+		if (Math.abs(Mth.wrapDegrees(drawn - engineYaw)) > 135.0F) {
+			turn = !turn;
+			drawn = turn ? railYaw + 180.0F : railYaw;
 		}
 
 		if (turn) {
@@ -89,13 +76,13 @@ public class RailVehicleRenderer extends MinecartRenderer {
 		if (memory == null) {
 			memory = new Memory();
 			MEMORY.put(minecart, memory);
-		} else if (now - memory.time <= STALE_NANOS
-				&& Math.abs(Mth.wrapDegrees(engineYaw - memory.engineYaw)) <= 150.0F
-				&& Math.abs(Mth.wrapDegrees(drawn - memory.drawnYaw)) > 150.0F) {
+		} else if (!fresh
+				&& Math.abs(Mth.wrapDegrees(drawn - memory.drawnYaw)) > 150.0F
+				&& Math.abs(Mth.wrapDegrees(memory.drawnYaw - engineYaw)) <= 90.0F) {
+			// It jumped end for end although it was already the right way round: a real flicker.
 			suddenFlips++;
 		}
 		memory.drawnYaw = drawn;
-		memory.engineYaw = engineYaw;
 		memory.time = now;
 		RENDERED_LOCOMOTIVE_YAW.put(minecart.getId(), drawn);
 	}

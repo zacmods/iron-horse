@@ -173,7 +173,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				String seat = seats[i];
 				server.runCommand("ride @p dismount");
 				context.waitTicks(3);
-				server.runCommand("ride @p mount @e[type=ironhorse:%s,limit=1,sort=nearest]".formatted(seat));
+				server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:%s,limit=1,sort=nearest]".formatted(seat));
 				context.waitTicks(10);
 				context.getInput().lookAt(-90.0F, 5.0F);
 				context.waitTicks(5);
@@ -246,7 +246,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("tp @a %.1f %d %.1f -90 10".formatted(x + 6.5, y + 1, c + 0.5));
 		context.waitTicks(5);
-		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
 		context.getInput().lookAt(-90.0F, 10.0F);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -348,7 +348,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return engine.turnAround(new Vec3(1, 0, 0));
 		});
 		check(turned, "a stopped engine can be turned around");
-		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
 		context.getInput().holdKeyFor(options -> options.keyUp, 3);
 		context.waitTicks(40);
@@ -406,7 +406,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("tp @a %.1f %d %.1f 90 10".formatted(x + 20.5, y + 1, c + 0.5));
 		context.waitTicks(5);
-		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
 		context.getInput().lookAt(-90.0F, 10.0F);
 		for (int i = 0; i < 3; i++) {
