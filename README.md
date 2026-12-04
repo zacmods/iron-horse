@@ -100,7 +100,7 @@ of the road. Finish each end of the line with a buffer stop.
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
 **Actions** tab and download the `ironhorse-jar` artifact. The file you want is
-`ironhorse-1.1.2+26.3.jar` (not the `-sources` one).
+`ironhorse-1.1.3+26.3.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.

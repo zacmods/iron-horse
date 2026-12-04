@@ -1,20 +1,28 @@
 package com.ironhorse.entity;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,11 +33,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.registry.ModItems;
 import com.ironhorse.registry.ModSounds;
+import com.ironhorse.IronHorse;
 import com.ironhorse.block.PoweredFacingBlock;
 import com.ironhorse.train.Couplings;
 
@@ -105,6 +115,10 @@ public class LocomotiveEntity extends Minecart {
 	 * Stays false on dedicated servers, which never draw anything.
 	 */
 	public static Predicate<LocomotiveEntity> showCabView = engine -> false;
+
+	/** "X was run over by Y": see data/ironhorse/damage_type/train.json. */
+	public static final ResourceKey<DamageType> TRAIN_DAMAGE =
+			ResourceKey.create(Registries.DAMAGE_TYPE, IronHorse.id("train"));
 
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
@@ -239,6 +253,8 @@ public class LocomotiveEntity extends Minecart {
 			this.atStationTicks--;
 		}
 
+		this.clearTheLine(level);
+
 		boolean working = this.notch != 0 && this.fuel > 0;
 		if (working) {
 			this.fuel--;
@@ -320,6 +336,41 @@ public class LocomotiveEntity extends Minecart {
 		if (driver != null) {
 			driver.sendOverlayMessage(Component.translatable("message.ironhorse.arrived").withStyle(ChatFormatting.AQUA));
 			this.hudTimer = -30; // leave the arrival message up for a couple of seconds
+		}
+	}
+
+	/**
+	 * Anything standing on the line in front of a moving engine gets thrown clear to one side.
+	 * Mobs are also hurt, harder the faster the train goes. Players and tamed pets are only
+	 * pushed aside. Riders of any minecart are left alone.
+	 */
+	private void clearTheLine(ServerLevel level) {
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		if (speed < 0.01) {
+			return;
+		}
+		double ux = v.x / speed;
+		double uz = v.z / speed;
+		AABB ahead = this.getBoundingBox().move(ux * 0.7, 0.0, uz * 0.7).inflate(0.15, 0.2, 0.15);
+		List<LivingEntity> inTheWay = level.getEntitiesOfClass(LivingEntity.class, ahead,
+				e -> e.isAlive() && !e.isPassenger() && !(e instanceof Player p && (p.isCreative() || p.isSpectator())));
+		for (LivingEntity victim : inTheWay) {
+			// Throw it off the side it is already nearer to (or a random side if dead centre).
+			double sideways = (victim.getX() - this.getX()) * -uz + (victim.getZ() - this.getZ()) * ux;
+			double side = Math.abs(sideways) > 0.05 ? Math.signum(sideways) : (level.getRandom().nextBoolean() ? 1.0 : -1.0);
+			double fling = 0.35 + speed;
+			victim.push(-uz * side * fling + ux * speed, 0.25 + speed * 0.5, ux * side * fling + uz * speed);
+			victim.hurtMarked = true;
+
+			boolean spare = victim instanceof Player || (victim instanceof TamableAnimal pet && pet.isTame());
+			if (!spare && speed > 0.08) {
+				Entity driver = this.getFirstPassenger();
+				DamageSource source = new DamageSource(
+						level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TRAIN_DAMAGE),
+						this, driver != null ? driver : this);
+				victim.hurtServer(level, source, (float) (speed * 30.0));
+			}
 		}
 	}
 

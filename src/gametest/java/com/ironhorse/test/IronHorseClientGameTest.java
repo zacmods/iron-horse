@@ -10,7 +10,9 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -254,6 +256,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			context.waitTicks(4);
 		}
 
+		context.runOnClient(client -> RailVehicleRenderer.suddenFlips = 0);
 		int samples = 0;
 		int wrongWay = 0;
 		double minSpeed = Double.MAX_VALUE;
@@ -356,7 +359,106 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				"after turning around, W drives the other way (velocity %.3f, %.3f vs old front %.2f, %.2f)".formatted(after.x, after.z, before.x, before.z));
 		context.takeScreenshot("25_turned_around");
 		server.runCommand("ride @p dismount");
+		context.waitTicks(5);
+
+		this.mobOnTheLineTest(context, singleplayer, x, y, a, b, c, d, loop);
+
+		int flips = context.computeOnClient(client -> RailVehicleRenderer.suddenFlips);
+		check(flips == 0, "engine never flips end for end on screen, checked every frame (%d sudden flips)".formatted(flips));
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+	}
+
+	/**
+	 * The reported case: the engine's front faces its train, so it is driven in reverse to pull
+	 * the cars. A cow stands on the curve ahead. The train must not stop, the cow must be hurt
+	 * and thrown clear, and the cars must still be trailing (pulled, not pushed) afterwards.
+	 */
+	private void mobOnTheLineTest(ClientGameTestContext context, TestSingleplayerContext singleplayer,
+			int x, int y, int a, int b, int c, int d, AABB loop) {
+		TestServerContext server = singleplayer.getServer();
+		String box = "x=%d,y=%d,z=%d,dx=%d,dy=5,dz=%d".formatted(a - 3, y - 2, c - 3, b - a + 6, d - c + 6);
+		for (String type : new String[] {"locomotive", "coal_wagon", "passenger_coach", "caboose"}) {
+			server.runCommand("kill @e[type=ironhorse:%s,%s]".formatted(type, box));
+		}
+		server.runCommand("kill @e[type=minecraft:item,%s]".formatted(box));
+		context.waitTicks(5);
+
+		String[] types = {"locomotive", "coal_wagon", "passenger_coach", "caboose"};
+		double[] xs = {x + 20.5, x + 18.9, x + 17.3, x + 15.7};
+		for (int i = 0; i < types.length; i++) {
+			server.runCommand("summon ironhorse:%s %.2f %d %.2f".formatted(types[i], xs[i], y, c + 0.5));
+		}
+		server.runCommand("summon minecraft:cow %d.5 %d %d.5 {NoAI:1b}".formatted(b, y, c));
+		context.waitTicks(10);
+		int cars = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, loop, cart -> true);
+			carts.sort(Comparator.comparingDouble((AbstractMinecart cart) -> cart.getX()).reversed());
+			for (int i = 1; i < carts.size(); i++) {
+				Couplings.couple(carts.get(i - 1), carts.get(i));
+			}
+			LocomotiveEntity engine = (LocomotiveEntity) carts.get(0);
+			engine.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 10);
+			engine.turnAround(new Vec3(-1, 0, 0)); // front faces west, toward its own cars
+			return carts.size();
+		});
+		check(cars == 4, "reverse-running train spawned and coupled (found " + cars + ")");
+
+		server.runCommand("tp @a %.1f %d %.1f 90 10".formatted(x + 20.5, y + 1, c + 0.5));
+		context.waitTicks(5);
+		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		context.waitTicks(10);
+		context.getInput().lookAt(-90.0F, 10.0F);
+		for (int i = 0; i < 3; i++) {
+			context.getInput().holdKeyFor(options -> options.keyDown, 3); // reverse, three notches
+			context.waitTicks(4);
+		}
+
+		double minSpeed = Double.MAX_VALUE;
+		int pushedSamples = 0;
+		int backwardsFront = 0;
+		int samples = 0;
+		for (int i = 0; i < 50; i++) {
+			context.waitTicks(4);
+			double[] sample = server.computeOnServer(s -> {
+				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
+				AbstractMinecart first = Couplings.followerOf(engine);
+				Vec3 v = engine.getDeltaMovement();
+				double yaw = Math.toRadians(engine.getYRot());
+				return new double[] {v.x, v.z, first == null ? 0 : first.getX() - engine.getX(), first == null ? 0 : first.getZ() - engine.getZ(),
+						-Math.cos(yaw), -Math.sin(yaw), first == null ? 0 : 1};
+			});
+			double speed = Math.sqrt(sample[0] * sample[0] + sample[1] * sample[1]);
+			if (i >= 12) {
+				minSpeed = Math.min(minSpeed, speed);
+			}
+			if (speed > 0.05) {
+				samples++;
+				if (sample[6] > 0 && sample[2] * sample[0] + sample[3] * sample[1] > 0) {
+					pushedSamples++; // first car is ahead of the engine in the direction of travel
+				}
+				if (sample[4] * sample[0] + sample[5] * sample[1] > 0) {
+					backwardsFront++; // in reverse, the front should face away from the motion
+				}
+			}
+			if (i == 20) {
+				context.takeScreenshot("26_reverse_through_curve");
+			}
+		}
+		float cowHealth = server.computeOnServer(s -> {
+			List<LivingEntity> cows = singleplayer.getConnection().getServerLevel()
+					.getEntitiesOfClass(LivingEntity.class, new AABB(b - 12, y - 2, c - 12, b + 12, y + 6, c + 12),
+							e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("cow"));
+			return cows.isEmpty() ? 0.0F : cows.get(0).getHealth();
+		});
+		log("reverse run: %d moving samples, min speed %.3f, pushed %d, front wrong %d, cow health %.1f".formatted(
+				samples, minSpeed, pushedSamples, backwardsFront, cowHealth));
+		check(minSpeed > 0.1, "a cow on the line doesn't stop the train (slowest %.3f blocks/tick)".formatted(minSpeed));
+		check(cowHealth < 10.0F, "the cow was hit (health %.1f of 10)".formatted(cowHealth));
+		check(samples > 20 && pushedSamples == 0, "cars stay trailing behind the engine, pulled not pushed (%d of %d samples wrong)".formatted(pushedSamples, samples));
+		check(backwardsFront == 0, "engine keeps its front through the curve in reverse (%d samples wrong)".formatted(backwardsFront));
+		server.runCommand("ride @p dismount");
 	}
 
 	private static void buildScene(TestServerContext server, int x, int y, int z, int track) {
