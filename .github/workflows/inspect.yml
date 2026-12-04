@@ -1,6 +1,9 @@
 # Temporary: disassemble vanilla classes from the game jar. Delete after use.
 name: inspect (temporary)
-on: workflow_dispatch
+on:
+  push:
+    branches: [fix/mobs-and-bends]
+    paths: [.github/workflows/inspect.yml]
 jobs:
   inspect:
     runs-on: ubuntu-24.04
