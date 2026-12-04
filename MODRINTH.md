@@ -28,6 +28,7 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 1. Place the locomotive on a rail and right-click it with coal to fuel it.
 2. Climb in, look the way you want to go, and press **W** to open the throttle.
 3. **S** eases off, brakes, then reverses. **Space** whistles. **Shift** gets off.
+4. To turn a stopped engine around, get off and sneak + right-click it with an empty hand.
 
 ## How to couple
 

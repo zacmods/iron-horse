@@ -52,11 +52,13 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 
 Right-click the locomotive with an empty hand to climb aboard, then:
 
-- **W / S**: step the throttle through notches: 5 forward, 3 reverse, idle in the middle. Each notch is a target speed (cruise control). Pulling against your direction of travel brakes.
+- **W / S**: step the throttle through notches: 5 forward, 3 reverse, idle in the middle. Forward always means smokestack-first. Each notch is a target speed (cruise control). Pulling against your direction of travel brakes.
 - **Space**: whistle.
 - **Shift**: get off. Nobody at the controls closes the throttle (dead man's switch).
 
-The first time an engine moves, its front is wherever you are looking. After that it keeps its front: forward always means smokestack-first.
+The first time you open the throttle, the engine's front becomes wherever you are looking. After that
+it keeps its front. To send it the other way, either use reverse, or turn it around: stop it, get
+off, and **sneak + right-click it with an empty hand**.
 The action bar shows the throttle and fuel gauge.
 
 ### Coupling
@@ -98,7 +100,7 @@ of the road. Finish each end of the line with a buffer stop.
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
 **Actions** tab and download the `ironhorse-jar` artifact. The file you want is
-`ironhorse-1.1.1+26.3.jar` (not the `-sources` one).
+`ironhorse-1.1.2+26.3.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
