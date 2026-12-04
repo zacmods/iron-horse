@@ -259,6 +259,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> RailVehicleRenderer.suddenFlips = 0);
 		int samples = 0;
 		int wrongWay = 0;
+		int loopFrontWrong = 0;
 		double minSpeed = Double.MAX_VALUE;
 		double curveSpeedSum = 0;
 		int curveSamples = 0;
@@ -281,7 +282,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 					current = next;
 					count++;
 				}
-				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count};
+				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count, engine.getYRot()};
 			});
 			Float drawnYaw = context.computeOnClient(client -> RailVehicleRenderer.RENDERED_LOCOMOTIVE_YAW.get((int) sample[0]));
 			String clientView = context.computeOnClient(client -> {
@@ -297,6 +298,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				double frontX = -Math.cos(Math.toRadians(drawnYaw));
 				double frontZ = -Math.sin(Math.toRadians(drawnYaw));
 				samples++;
+				double realX = -Math.cos(Math.toRadians(sample[7]));
+				double realZ = -Math.sin(Math.toRadians(sample[7]));
+				if (frontX * realX + frontZ * realZ < -0.5) {
+					loopFrontWrong++;
+				}
 				// Backwards means more than 120 degrees off. Near 90 degrees is just the client's
 				// view lagging a tick behind the server going round a corner.
 				if ((frontX * sample[3] + frontZ * sample[4]) / speed < -0.5) {
@@ -327,6 +333,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				minSpeed, straightSpeedSum / Math.max(1, straightSamples), straightSamples,
 				curveSpeedSum / Math.max(1, curveSamples), curveSamples, maxGap, minCars));
 		check(samples > 50 && wrongWay == 0, "engine drawn front-first all the way round the loop (%d of %d samples backwards)".formatted(wrongWay, samples));
+		check(loopFrontWrong == 0, "drawn front matches the engine's real front round the loop (%d of %d samples wrong)".formatted(loopFrontWrong, samples));
 		check(minSpeed > 0.2, "train keeps its speed through curves (slowest %.3f blocks/tick, full speed 0.36)".formatted(minSpeed));
 		check(minCars == 4 && maxGap < 3.0, "loop train stays coupled (min cars %d, widest gap %.2f)".formatted(minCars, maxGap));
 
