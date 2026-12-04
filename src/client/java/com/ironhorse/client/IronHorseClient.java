@@ -1,9 +1,7 @@
 package com.ironhorse.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
@@ -24,12 +22,12 @@ public class IronHorseClient implements ClientModInitializer {
 	@Override
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	public void onInitializeClient() {
-		// Every rail vehicle is drawn as a regular minecart carrying its body as a display
-		// block, the same way vanilla draws the furnace minecart.
+		// Every rail vehicle is drawn as a minecart carrying its body as a display block, the
+		// same way vanilla draws the furnace minecart; RailVehicleRenderer keeps engines front-first.
 		// The cast lets the stock minecart renderer (typed for AbstractMinecart) draw our subclasses.
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
 			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
-			EntityRenderers.register(type, context -> new MinecartRenderer(context, ModelLayers.MINECART));
+			EntityRenderers.register(type, RailVehicleRenderer::new);
 		}
 
 		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.

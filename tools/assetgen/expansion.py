@@ -258,6 +258,8 @@ def main():
         'hud.ironhorse.at_station': 'At station',
         'message.ironhorse.arrived': 'Arrived at the station. Press W to depart.',
         'subtitles.ironhorse.station_chime': 'Station chime',
+        'message.ironhorse.turned_around': 'Engine turned around: forward now drives the other way.',
+        'message.ironhorse.stop_to_turn': 'Stop the engine and close the throttle before turning it around.',
     })
 
     # ---------------- recipes
