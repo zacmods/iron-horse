@@ -42,6 +42,9 @@ public final class TrainInteractions {
 			if (cart instanceof LocomotiveEntity engine && LocomotiveEntity.fuelValue(stack) > 0) {
 				return fuel(player, level, hand, engine, stack);
 			}
+			if (cart instanceof LocomotiveEntity engine && stack.isEmpty() && player.isShiftKeyDown()) {
+				return turnAround(player, level, engine);
+			}
 			return InteractionResult.PASS;
 		});
 	}
@@ -56,6 +59,20 @@ public final class TrainInteractions {
 					SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.35F, 1.6F);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.ironhorse.fuel_full").withStyle(ChatFormatting.YELLOW));
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Sneak-use with an empty hand turns a stopped engine end for end. */
+	private static InteractionResult turnAround(Player player, Level level, LocomotiveEntity engine) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		if (engine.turnAround(player.getLookAngle())) {
+			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 0.7F);
+			say(player, "message.ironhorse.turned_around", ChatFormatting.GREEN);
+		} else {
+			say(player, "message.ironhorse.stop_to_turn", ChatFormatting.YELLOW);
 		}
 		return InteractionResult.SUCCESS;
 	}

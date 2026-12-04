@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import com.ironhorse.client.RailVehicleRenderer;
 import com.ironhorse.entity.LocomotiveEntity;
 import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.train.Couplings;
@@ -186,12 +187,168 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				context.takeScreenshot("%02d_first_person_%s".formatted(12 + i, seat));
 			}
 			server.runCommand("ride @p dismount");
+			context.waitTicks(5);
+
+			this.loopTest(context, singleplayer, x, y, z);
 		}
 
 		if (!this.failures.isEmpty()) {
 			throw new AssertionError("Iron Horse checks failed: " + this.failures);
 		}
 		log("ALL CHECKS PASSED");
+	}
+
+	/**
+	 * An oval with four curves. A four-car train laps it at full throttle while we sample:
+	 * the engine must always be drawn front-first, keep its speed through curves, and stay
+	 * coupled. Then the engine is turned around and must drive the other way.
+	 */
+	private void loopTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int z) {
+		TestServerContext server = singleplayer.getServer();
+		int a = x - 10;
+		int b = x + 30;
+		int c = z + 20;
+		int d = z + 36;
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(a + 1, y, c, b - 1, y, c));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(a + 1, y, d, b - 1, y, d));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=north_south]".formatted(a, y, c + 1, a, y, d - 1));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=north_south]".formatted(b, y, c + 1, b, y, d - 1));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=south_east]".formatted(a, y, c));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=south_west]".formatted(b, y, c));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=north_west]".formatted(b, y, d));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=north_east]".formatted(a, y, d));
+		context.waitTicks(5);
+
+		String[] types = {"locomotive", "coal_wagon", "passenger_coach", "caboose"};
+		double[] xs = {x + 6.5, x + 4.9, x + 3.3, x + 1.7};
+		for (int i = 0; i < types.length; i++) {
+			server.runCommand("summon ironhorse:%s %.2f %d %.2f".formatted(types[i], xs[i], y, c + 0.5));
+		}
+		context.waitTicks(10);
+		AABB loop = new AABB(a - 2, y - 2, c - 2, b + 2, y + 3, d + 2);
+		int cars = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, loop, cart -> true);
+			carts.sort(Comparator.comparingDouble((AbstractMinecart cart) -> cart.getX()).reversed());
+			for (int i = 1; i < carts.size(); i++) {
+				Couplings.couple(carts.get(i - 1), carts.get(i));
+			}
+			for (AbstractMinecart cart : carts) {
+				if (cart instanceof LocomotiveEntity engine) {
+					engine.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 10);
+				}
+			}
+			return carts.size();
+		});
+		check(cars == 4, "loop train spawned and coupled (found " + cars + ")");
+
+		server.runCommand("tp @a %.1f %d %.1f -90 10".formatted(x + 6.5, y + 1, c + 0.5));
+		context.waitTicks(5);
+		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		context.waitTicks(10);
+		context.getInput().lookAt(-90.0F, 10.0F);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(5);
+		for (int i = 0; i < 5; i++) {
+			context.getInput().holdKeyFor(options -> options.keyUp, 3);
+			context.waitTicks(4);
+		}
+
+		int samples = 0;
+		int wrongWay = 0;
+		double minSpeed = Double.MAX_VALUE;
+		double curveSpeedSum = 0;
+		int curveSamples = 0;
+		double straightSpeedSum = 0;
+		int straightSamples = 0;
+		double maxGap = 0;
+		int minCars = Integer.MAX_VALUE;
+		for (int i = 0; i < 160; i++) {
+			context.waitTicks(5);
+			double[] sample = server.computeOnServer(s -> {
+				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
+				Vec3 v = engine.getDeltaMovement();
+				double gap = 0;
+				int count = 1;
+				AbstractMinecart current = engine;
+				AbstractMinecart next;
+				while ((next = Couplings.followerOf(current)) != null && count < 10) {
+					gap = Math.max(gap, next.distanceTo(current));
+					current = next;
+					count++;
+				}
+				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count};
+			});
+			Float drawnYaw = context.computeOnClient(client -> RailVehicleRenderer.RENDERED_LOCOMOTIVE_YAW.get((int) sample[0]));
+			double speed = Math.sqrt(sample[3] * sample[3] + sample[4] * sample[4]);
+			maxGap = Math.max(maxGap, sample[5]);
+			minCars = Math.min(minCars, (int) sample[6]);
+
+			if (drawnYaw != null && speed > 0.05) {
+				// The model's front points along (-cos yaw, -sin yaw); it must lead the motion.
+				double frontX = -Math.cos(Math.toRadians(drawnYaw));
+				double frontZ = -Math.sin(Math.toRadians(drawnYaw));
+				samples++;
+				if (frontX * sample[3] + frontZ * sample[4] < 0) {
+					wrongWay++;
+				}
+			}
+			if (i >= 30) { // after the run-up to full speed
+				minSpeed = Math.min(minSpeed, speed);
+				int bx = (int) Math.floor(sample[1]);
+				int bz = (int) Math.floor(sample[2]);
+				boolean nearCurve = (Math.abs(bx - a) <= 1 || Math.abs(bx - b) <= 1) && (Math.abs(bz - c) <= 1 || Math.abs(bz - d) <= 1);
+				if (nearCurve) {
+					curveSpeedSum += speed;
+					curveSamples++;
+				} else {
+					straightSpeedSum += speed;
+					straightSamples++;
+				}
+			}
+			if (i == 45 || i == 75 || i == 105 || i == 135) {
+				context.takeScreenshot("%02d_loop_%d".formatted(20 + i / 30, i));
+			}
+		}
+		log("loop: %d moving samples, %d drawn backwards".formatted(samples, wrongWay));
+		log("loop: min speed %.3f, avg on straights %.3f (%d), avg near curves %.3f (%d), max gap %.2f, min cars %d".formatted(
+				minSpeed, straightSpeedSum / Math.max(1, straightSamples), straightSamples,
+				curveSpeedSum / Math.max(1, curveSamples), curveSamples, maxGap, minCars));
+		check(samples > 50 && wrongWay == 0, "engine drawn front-first all the way round the loop (%d of %d samples backwards)".formatted(wrongWay, samples));
+		check(minSpeed > 0.2, "train keeps its speed through curves (slowest %.3f blocks/tick, full speed 0.36)".formatted(minSpeed));
+		check(minCars == 4 && maxGap < 3.0, "loop train stays coupled (min cars %d, widest gap %.2f)".formatted(minCars, maxGap));
+
+		// ---- turn the engine around, then W must drive the other way
+		server.runCommand("ride @p dismount"); // dead man's switch closes the throttle
+		context.waitTicks(5);
+		Vec3 before = server.computeOnServer(s -> {
+			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
+			Vec3 v = engine.getDeltaMovement();
+			engine.setDeltaMovement(0.0, v.y, 0.0);
+			return new Vec3(-Math.cos(Math.toRadians(engine.getYRot())), 0, -Math.sin(Math.toRadians(engine.getYRot())));
+		});
+		context.waitTicks(2);
+		boolean turned = server.computeOnServer(s -> {
+			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
+			engine.setDeltaMovement(0.0, engine.getDeltaMovement().y, 0.0);
+			return engine.turnAround(new Vec3(1, 0, 0));
+		});
+		check(turned, "a stopped engine can be turned around");
+		server.runCommand("ride @p mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		context.waitTicks(10);
+		context.getInput().holdKeyFor(options -> options.keyUp, 3);
+		context.waitTicks(40);
+		Vec3 after = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+				.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0).getDeltaMovement());
+		double reverseDot = after.x * before.x + after.z * before.z;
+		check(after.horizontalDistance() > 0.01 && reverseDot < 0,
+				"after turning around, W drives the other way (velocity %.3f, %.3f vs old front %.2f, %.2f)".formatted(after.x, after.z, before.x, before.z));
+		context.takeScreenshot("25_turned_around");
+		server.runCommand("ride @p dismount");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 	}
 
 	private static void buildScene(TestServerContext server, int x, int y, int z, int track) {

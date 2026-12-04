@@ -122,12 +122,35 @@ public final class Couplings {
 			return;
 		}
 
-		Vec3 dir = toLeader.scale(1.0 / distance);
-		double leaderSpeed = leader.getDeltaMovement().dot(dir);
+		double chordLength = Math.sqrt(toLeader.x * toLeader.x + toLeader.z * toLeader.z);
+		if (chordLength < 1.0E-4) {
+			return;
+		}
+		double towardX = toLeader.x / chordLength;
+		double towardZ = toLeader.z / chordLength;
+
+		// The leader's speed, counted positive when it is pulling away from us.
+		Vec3 lv = leader.getDeltaMovement();
+		double leaderSpeed = Math.sqrt(lv.x * lv.x + lv.z * lv.z);
+		if (lv.x * towardX + lv.z * towardZ < 0.0) {
+			leaderSpeed = -leaderSpeed;
+		}
 		double desired = Mth.clamp(leaderSpeed + (distance - SPACING) * SPRING, -MAX_FOLLOW_SPEED, MAX_FOLLOW_SPEED);
 
+		// Move along our own track direction when we have one (so curves don't cost speed),
+		// otherwise straight toward the leader.
 		Vec3 current = cart.getDeltaMovement();
-		cart.setDeltaMovement(dir.x * desired, current.y, dir.z * desired);
+		double speed = Math.sqrt(current.x * current.x + current.z * current.z);
+		double moveX = towardX;
+		double moveZ = towardZ;
+		if (speed > 1.0E-3) {
+			double ux = current.x / speed;
+			double uz = current.z / speed;
+			double s = ux * towardX + uz * towardZ >= 0.0 ? 1.0 : -1.0;
+			moveX = ux * s;
+			moveZ = uz * s;
+		}
+		cart.setDeltaMovement(moveX * desired, current.y, moveZ * desired);
 	}
 
 	/** Takes one piece of fuel from a chest or hopper minecart coupled directly behind the engine. */
