@@ -12,6 +12,7 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 - **Train Coupler**: link any minecarts into a train, vanilla chest, hopper and TNT carts included. The train follows the engine, pulling and pushing.
 - **Passenger Coach, Caboose, Coal Wagon and Log Wagon**: rideable rolling stock to make up your trains.
 - **Coal tender**: couple a chest minecart full of coal behind the engine and it refuels itself.
+- **Clears the line**: mobs on the rails are thrown aside and hurt instead of stopping your train. Players and tamed pets only get a shove.
 
 ### Lineside
 - **Station Stop Board**: trains brake to a halt beside it with a station chime. Power it to wave trains through.
