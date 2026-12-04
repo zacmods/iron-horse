@@ -53,8 +53,11 @@ public class LocomotiveEntity extends Minecart {
 	public static final int MAX_NOTCH = 5;
 	public static final int MIN_NOTCH = -3;
 
-	/** Vanilla's minecart speed cap in blocks per tick (8 blocks per second). */
-	private static final double TOP_SPEED = 0.4;
+	/**
+	 * Full-throttle speed in blocks per tick (7.2 blocks per second). Kept a little under vanilla's
+	 * 0.4 cap so coupled wagons always have some speed in hand to close up after a curve.
+	 */
+	private static final double TOP_SPEED = 0.36;
 	private static final double ACCELERATION = 0.008;
 	private static final double BRAKING = 0.025;
 
@@ -353,51 +356,103 @@ public class LocomotiveEntity extends Minecart {
 		return true;
 	}
 
-	/** Keeps the heading lined up with the track as the engine moves, without flipping its front. */
+	/**
+	 * Keeps the heading lined up with the track as the engine moves, without ever flipping its front.
+	 * The front itself is only chosen deliberately: by the first driver's look direction, or by
+	 * turning the engine around. Being pushed or rolling never picks it.
+	 */
 	private void updateHeading(ServerPlayer driver) {
 		Vec3 v = this.getDeltaMovement();
 		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
-		if (speed > 0.02) {
+		if (this.hasHeading && speed > 0.02) {
 			double vx = v.x / speed;
 			double vz = v.z / speed;
-			if (!this.hasHeading || vx * this.headingX + vz * this.headingZ >= 0.0) {
+			if (vx * this.headingX + vz * this.headingZ >= 0.0) {
 				this.headingX = vx;
 				this.headingZ = vz;
 			} else {
 				this.headingX = -vx;
 				this.headingZ = -vz;
 			}
-			this.hasHeading = true;
 		} else if (!this.hasHeading) {
-			// Fall back on the entity's rotation so there is always some heading.
+			// Fall back on the entity's rotation so smoke has somewhere to come from.
 			float yaw = this.getYRot() * Mth.DEG_TO_RAD;
 			this.headingX = -Mth.sin(yaw);
 			this.headingZ = Mth.cos(yaw);
 		}
 	}
 
+	/**
+	 * Turns a stopped engine end for end, so its front points the other way. Returns false if
+	 * it is moving or the throttle is open.
+	 */
+	public boolean turnAround(Vec3 playerLook) {
+		Vec3 v = this.getDeltaMovement();
+		if (this.notch != 0 || v.x * v.x + v.z * v.z > 0.01 * 0.01) {
+			return false;
+		}
+		if (this.hasHeading) {
+			this.headingX = -this.headingX;
+			this.headingZ = -this.headingZ;
+		} else {
+			// No front yet: point it where the player is looking.
+			double len = Math.sqrt(playerLook.x * playerLook.x + playerLook.z * playerLook.z);
+			if (len < 1.0E-4) {
+				return false;
+			}
+			this.headingX = playerLook.x / len;
+			this.headingZ = playerLook.z / len;
+			this.hasHeading = true;
+		}
+		if (this.level() instanceof ServerLevel level) {
+			Direction along = this.findRailExit(level, this.headingX, this.headingZ);
+			if (along != null) {
+				this.headingX = along.getStepX();
+				this.headingZ = along.getStepZ();
+			}
+		}
+		this.alignModelWithHeading();
+		return true;
+	}
+
+	/**
+	 * Pushes the engine toward this notch's target speed. Once it is rolling, speed is added along
+	 * whatever direction the track is already carrying it, so curves don't bleed speed away.
+	 */
 	private void applyTraction(ServerLevel level) {
 		// Forward notches drive toward the front, reverse notches toward the rear.
 		double sign = this.notch > 0 ? 1.0 : -1.0;
-		Direction exit = this.findRailExit(level, this.headingX * sign, this.headingZ * sign);
+		double wantX = this.headingX * sign;
+		double wantZ = this.headingZ * sign;
+
+		Direction exit = this.findRailExit(level, wantX, wantZ);
 		if (exit == null) {
 			return; // Engines only pull on rails.
 		}
 
-		double dirX = exit.getStepX();
-		double dirZ = exit.getStepZ();
-
-		Vec3 v = this.getDeltaMovement();
-		double along = v.x * dirX + v.z * dirZ;
 		double target = Math.abs(this.notch) / (double) MAX_NOTCH * TOP_SPEED;
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
 
-		if (along >= target) {
-			return; // At or above this notch's speed: coast.
+		if (speed < 1.0E-3) {
+			// Standing start: push out along the rail toward the way we want to go.
+			this.setDeltaMovement(exit.getStepX() * ACCELERATION, v.y, exit.getStepZ() * ACCELERATION);
+			return;
 		}
 
-		double step = along < 0.0 ? BRAKING : ACCELERATION;
-		double next = Math.min(along + step, target);
-		this.setDeltaMovement(dirX * next, v.y, dirZ * next);
+		double ux = v.x / speed;
+		double uz = v.z / speed;
+		if (ux * wantX + uz * wantZ > 0.0) {
+			if (speed >= target) {
+				return; // At or above this notch's speed: coast.
+			}
+			double next = Math.min(speed + ACCELERATION, target);
+			this.setDeltaMovement(ux * next, v.y, uz * next);
+		} else {
+			// Rolling the wrong way for this notch: brake. Traction takes over once stopped.
+			double next = Math.max(0.0, speed - BRAKING);
+			this.setDeltaMovement(ux * next, v.y, uz * next);
+		}
 	}
 
 	/**
