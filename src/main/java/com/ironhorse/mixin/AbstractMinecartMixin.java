@@ -20,10 +20,16 @@ public abstract class AbstractMinecartMixin {
 		Couplings.tick((AbstractMinecart) (Object) this);
 	}
 
-	/** Coupled carts don't bump into each other; the coupling keeps them apart. */
+	/**
+	 * Coupled carts don't bump into each other; the coupling keeps them apart. And trains aren't
+	 * stopped dead by a mob standing on the line (vanilla treats pushable mobs as solid for a
+	 * minecart): they pass through, and the engine throws the mob clear.
+	 */
 	@Inject(method = "canCollideWith", at = @At("HEAD"), cancellable = true)
-	private void ironhorse$ignoreCoupledCollision(Entity other, CallbackInfoReturnable<Boolean> cir) {
-		if (Couplings.areCoupled((AbstractMinecart) (Object) this, other)) {
+	private void ironhorse$trainCollision(Entity other, CallbackInfoReturnable<Boolean> cir) {
+		AbstractMinecart self = (AbstractMinecart) (Object) this;
+		if (Couplings.areCoupled(self, other)
+				|| (other instanceof LivingEntity && Couplings.isInTrain(self))) {
 			cir.setReturnValue(false);
 		}
 	}
