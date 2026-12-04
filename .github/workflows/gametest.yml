@@ -26,6 +26,14 @@ jobs:
           sudo apt-get install -y xvfb mesa-vulkan-drivers imagemagick
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: list minecart methods (temporary)
+        continue-on-error: true
+        run: |
+          ./gradlew compileJava -q || true
+          JAR=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "vehicle/minecart/AbstractMinecart.class" && echo "{}"' | head -1)
+          for c in net.minecraft.world.entity.vehicle.minecart.AbstractMinecart net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior; do
+            echo "=====JAVAP $c"; javap -p -cp "$JAR" $c | grep -iE "push|collid|pickup|class" || true
+          done
       - name: run client game test
         run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee gametest-output.txt; exit ${PIPESTATUS[0]}
       - name: report warnings and errors mentioning the mod
