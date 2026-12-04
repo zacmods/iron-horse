@@ -47,12 +47,14 @@ public class RailVehicleRenderer extends MinecartRenderer {
 	@Override
 	public void extractRenderState(AbstractMinecart minecart, MinecartRenderState state, float partialTick) {
 		super.extractRenderState(minecart, state, partialTick);
-		if (!(minecart instanceof LocomotiveEntity)) {
+		if (!(minecart instanceof LocomotiveEntity engine)) {
 			return;
 		}
 
 		float railYaw = state.yRot;
-		float engineYaw = minecart.getYRot();
+		// The engine's real front, synced by the server (the minecart's own yaw follows its motion).
+		float frontYaw = engine.getFrontYaw();
+		float engineYaw = Float.isNaN(frontYaw) ? minecart.getYRot() : frontYaw;
 		long now = System.nanoTime();
 		Memory memory = MEMORY.get(minecart);
 		boolean fresh = memory == null || now - memory.time > STALE_NANOS;
