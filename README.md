@@ -69,6 +69,12 @@ The action bar shows the throttle and fuel gauge.
 
 Couplings snap if two carts end up more than 6 blocks apart (derailment, for instance).
 
+### Mobs on the line
+
+A moving train isn't stopped by a mob on the rails. The engine throws whatever is in its path
+clear to one side, and mobs are hurt, harder the faster the train is going. Players and tamed
+pets are only pushed aside, never hurt. Train cars also don't scoop up mobs as passengers.
+
 ### Building a line
 
 A typical setup: a locomotive, a chest minecart as tender, a couple of passenger coaches and a caboose,
