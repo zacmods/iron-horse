@@ -294,7 +294,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				double frontX = -Math.cos(Math.toRadians(drawnYaw));
 				double frontZ = -Math.sin(Math.toRadians(drawnYaw));
 				samples++;
-				if (frontX * sample[3] + frontZ * sample[4] < 0) {
+				// Backwards means more than 120 degrees off. Near 90 degrees is just the client's
+				// view lagging a tick behind the server going round a corner.
+				if ((frontX * sample[3] + frontZ * sample[4]) / speed < -0.5) {
 					wrongWay++;
 					log("drawn backwards at sample %d: serverPos=%.2f,%.2f vel=%.3f,%.3f drawnYaw=%.1f %s".formatted(
 							i, sample[1], sample[2], sample[3], sample[4], drawnYaw, clientView));
