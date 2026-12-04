@@ -1,0 +1,18 @@
+# Temporary: disassemble vanilla classes from the game jar. Delete after use.
+name: inspect (temporary)
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew && ./gradlew compileJava -q || true
+      - run: |
+          JAR=$(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "renderer/entity/AbstractMinecartRenderer.class" && echo "{}"' | head -1)
+          echo "JAR=$JAR"
+          echo "=====FIELDS MinecartRenderState"; javap -p -cp "$JAR" net.minecraft.client.renderer.entity.state.MinecartRenderState
+          echo "=====CODE AbstractMinecartRenderer"; javap -p -c -cp "$JAR" net.minecraft.client.renderer.entity.AbstractMinecartRenderer | grep -E "^  [a-z].*\(|Field|Method|getfield|putfield|invoke" | grep -vE "^\s*$"
