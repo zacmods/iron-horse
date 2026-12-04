@@ -361,7 +361,6 @@ public class LocomotiveEntity extends Minecart {
 			double side = Math.abs(sideways) > 0.05 ? Math.signum(sideways) : (level.getRandom().nextBoolean() ? 1.0 : -1.0);
 			double fling = 0.35 + speed;
 			victim.push(-uz * side * fling + ux * speed, 0.25 + speed * 0.5, ux * side * fling + uz * speed);
-			victim.hurtMarked = true;
 
 			boolean spare = victim instanceof Player || (victim instanceof TamableAnimal pet && pet.isTame());
 			if (!spare && speed > 0.08) {
