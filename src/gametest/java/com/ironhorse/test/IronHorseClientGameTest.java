@@ -281,6 +281,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count};
 			});
 			Float drawnYaw = context.computeOnClient(client -> RailVehicleRenderer.RENDERED_LOCOMOTIVE_YAW.get((int) sample[0]));
+			String clientView = context.computeOnClient(client -> {
+				var entity = client.level.getEntity((int) sample[0]);
+				return entity == null ? "?" : "clientYaw=%.1f clientPos=%.2f,%.2f".formatted(entity.getYRot(), entity.getX(), entity.getZ());
+			});
 			double speed = Math.sqrt(sample[3] * sample[3] + sample[4] * sample[4]);
 			maxGap = Math.max(maxGap, sample[5]);
 			minCars = Math.min(minCars, (int) sample[6]);
@@ -292,6 +296,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				samples++;
 				if (frontX * sample[3] + frontZ * sample[4] < 0) {
 					wrongWay++;
+					log("drawn backwards at sample %d: serverPos=%.2f,%.2f vel=%.3f,%.3f drawnYaw=%.1f %s".formatted(
+							i, sample[1], sample[2], sample[3], sample[4], drawnYaw, clientView));
 				}
 			}
 			if (i >= 30) { // after the run-up to full speed
