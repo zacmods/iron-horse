@@ -418,6 +418,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int pushedSamples = 0;
 		int backwardsFront = 0;
 		int samples = 0;
+		int drawnSamples = 0;
+		int drawnWrong = 0;
 		for (int i = 0; i < 50; i++) {
 			context.waitTicks(4);
 			double[] sample = server.computeOnServer(s -> {
@@ -427,8 +429,17 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				Vec3 v = engine.getDeltaMovement();
 				double yaw = Math.toRadians(engine.getYRot());
 				return new double[] {v.x, v.z, first == null ? 0 : first.getX() - engine.getX(), first == null ? 0 : first.getZ() - engine.getZ(),
-						-Math.cos(yaw), -Math.sin(yaw), first == null ? 0 : 1};
+						-Math.cos(yaw), -Math.sin(yaw), first == null ? 0 : 1, engine.getId()};
 			});
+			Float drawn = context.computeOnClient(client -> RailVehicleRenderer.RENDERED_LOCOMOTIVE_YAW.get((int) sample[7]));
+			if (drawn != null) {
+				drawnSamples++;
+				double dx = -Math.cos(Math.toRadians(drawn));
+				double dz = -Math.sin(Math.toRadians(drawn));
+				if (dx * sample[4] + dz * sample[5] < -0.5) {
+					drawnWrong++; // drawn more than 120 degrees away from the engine's real front
+				}
+			}
 			double speed = Math.sqrt(sample[0] * sample[0] + sample[1] * sample[1]);
 			if (i >= 12) {
 				minSpeed = Math.min(minSpeed, speed);
@@ -458,6 +469,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(cowHealth < 10.0F, "the cow was hit (health %.1f of 10)".formatted(cowHealth));
 		check(samples > 20 && pushedSamples == 0, "cars stay trailing behind the engine, pulled not pushed (%d of %d samples wrong)".formatted(pushedSamples, samples));
 		check(backwardsFront == 0, "engine keeps its front through the curve in reverse (%d samples wrong)".formatted(backwardsFront));
+		check(drawnSamples > 20 && drawnWrong == 0, "in reverse, the engine is drawn with its front facing its cars (%d of %d samples drawn backwards)".formatted(drawnWrong, drawnSamples));
 		server.runCommand("ride @p dismount");
 	}
 

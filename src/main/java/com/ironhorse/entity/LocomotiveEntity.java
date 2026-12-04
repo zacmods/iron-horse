@@ -9,6 +9,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -116,6 +119,9 @@ public class LocomotiveEntity extends Minecart {
 	 */
 	public static Predicate<LocomotiveEntity> showCabView = engine -> false;
 
+	private static final EntityDataAccessor<Float> DATA_FRONT_YAW =
+			SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.FLOAT);
+
 	/** "X was run over by Y": see data/ironhorse/damage_type/train.json. */
 	public static final ResourceKey<DamageType> TRAIN_DAMAGE =
 			ResourceKey.create(Registries.DAMAGE_TYPE, IronHorse.id("train"));
@@ -199,8 +205,25 @@ public class LocomotiveEntity extends Minecart {
 	 * The minecart renderer turns by (180 - yaw) and the body model's front is its +Z side.
 	 */
 	private void alignModelWithHeading() {
-		float yaw = (float) (180.0 - Math.toDegrees(Math.atan2(-this.headingZ, this.headingX)));
-		this.setYRot(Mth.wrapDegrees(yaw));
+		float yaw = Mth.wrapDegrees((float) (180.0 - Math.toDegrees(Math.atan2(-this.headingZ, this.headingX))));
+		this.setYRot(yaw);
+		// Clients recompute a minecart's yaw from its motion, which is backwards when reversing,
+		// so the real front travels separately in synced entity data.
+		this.entityData.set(DATA_FRONT_YAW, yaw);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(DATA_FRONT_YAW, Float.NaN);
+	}
+
+	/**
+	 * The yaw that points the model's front (chimney end) forward, as last set by the server,
+	 * or NaN if the engine has no front yet. Same convention as entity yaw.
+	 */
+	public float getFrontYaw() {
+		return this.entityData.get(DATA_FRONT_YAW);
 	}
 
 	private void serverTick(ServerLevel level) {
