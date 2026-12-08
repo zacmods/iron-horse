@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
 import com.ironhorse.train.Couplings;
@@ -19,18 +20,30 @@ public abstract class AbstractMinecartMixin {
 		Couplings.tick((AbstractMinecart) (Object) this);
 	}
 
-	/** Coupled carts don't bump into each other; the coupling keeps them apart. */
+	/**
+	 * Coupled carts don't bump into each other; the coupling keeps them apart. And trains aren't
+	 * stopped dead by a mob standing on the line (vanilla treats pushable mobs as solid for a
+	 * minecart): they pass through, and the engine throws the mob clear.
+	 */
 	@Inject(method = "canCollideWith", at = @At("HEAD"), cancellable = true)
-	private void ironhorse$ignoreCoupledCollision(Entity other, CallbackInfoReturnable<Boolean> cir) {
-		if (Couplings.areCoupled((AbstractMinecart) (Object) this, other)) {
+	private void ironhorse$trainCollision(Entity other, CallbackInfoReturnable<Boolean> cir) {
+		AbstractMinecart self = (AbstractMinecart) (Object) this;
+		if (Couplings.areCoupled(self, other)
+				|| (other instanceof LivingEntity && Couplings.isInTrain(self))) {
 			cir.setReturnValue(false);
 		}
 	}
 
-	/** Optional: skip the cart-on-cart shove between coupled neighbours, if this method exists. */
-	@Inject(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true, require = 0)
-	private void ironhorse$ignoreCoupledPush(Entity other, CallbackInfo ci) {
-		if (Couplings.areCoupled((AbstractMinecart) (Object) this, other)) {
+	/**
+	 * Vanilla minecarts bounce back off whatever they touch and scoop up mobs as passengers.
+	 * Coupled neighbours shouldn't shove each other, and trains (engines and coupled cars)
+	 * shouldn't be stopped or boarded by a mob on the line: the engine clears it instead.
+	 */
+	@Inject(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
+	private void ironhorse$trainPush(Entity other, CallbackInfo ci) {
+		AbstractMinecart self = (AbstractMinecart) (Object) this;
+		if (Couplings.areCoupled(self, other)
+				|| (other instanceof LivingEntity && Couplings.isInTrain(self))) {
 			ci.cancel();
 		}
 	}

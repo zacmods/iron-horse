@@ -258,6 +258,9 @@ def main():
         'hud.ironhorse.at_station': 'At station',
         'message.ironhorse.arrived': 'Arrived at the station. Press W to depart.',
         'subtitles.ironhorse.station_chime': 'Station chime',
+        'death.attack.ironhorse.train': '%1$s was run over by %2$s',
+        'death.attack.ironhorse.train.item': '%1$s was run over by %2$s',
+        'death.attack.ironhorse.train.player': '%1$s was run over by a train while fighting %2$s',
         'message.ironhorse.turned_around': 'Engine turned around: forward now drives the other way.',
         'message.ironhorse.stop_to_turn': 'Stop the engine and close the throttle before turning it around.',
     })

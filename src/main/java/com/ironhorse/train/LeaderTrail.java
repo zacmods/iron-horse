@@ -1,0 +1,85 @@
+package com.ironhorse.train;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The path a coupled cart's leader has travelled: its recent positions, oldest first. When the
+ * leader backs up over its own path, the points it backs over are dropped, so the trail always
+ * runs from where the leader is now back the way it came. A follower steers for the point a
+ * fixed distance back along this trail, which keeps it on the leader's own track and makes it
+ * impossible to slip past the leader, even on a bend where the straight line between the two
+ * cuts across the curve.
+ */
+final class LeaderTrail {
+	private static final double MIN_STEP = 0.05;
+	private static final int MAX_POINTS = 96;
+
+	final UUID leader;
+	private final List<Vec3> points = new ArrayList<>();
+
+	LeaderTrail(UUID leader) {
+		this.leader = leader;
+	}
+
+	/** Adds the leader's current position, trimming anything it has backed over. */
+	void record(Vec3 position, double keepLength) {
+		// Backing up: the new point is nearer the second-newest point than the newest is.
+		while (this.points.size() >= 2) {
+			Vec3 newest = this.points.get(this.points.size() - 1);
+			Vec3 before = this.points.get(this.points.size() - 2);
+			if (position.distanceToSqr(before) <= newest.distanceToSqr(before)) {
+				this.points.remove(this.points.size() - 1);
+			} else {
+				break;
+			}
+		}
+		if (this.points.isEmpty() || position.distanceToSqr(this.points.get(this.points.size() - 1)) >= MIN_STEP * MIN_STEP) {
+			this.points.add(position);
+		} else {
+			this.points.set(this.points.size() - 1, position);
+		}
+
+		// Forget the far end once the trail is comfortably longer than we need.
+		double length = 0;
+		for (int i = this.points.size() - 1; i > 0; i--) {
+			length += this.points.get(i).distanceTo(this.points.get(i - 1));
+			if (length > keepLength) {
+				this.points.subList(0, i - 1).clear();
+				break;
+			}
+		}
+		while (this.points.size() > MAX_POINTS) {
+			this.points.remove(0);
+		}
+	}
+
+	/**
+	 * The point {@code distance} back along the trail from the leader. If the trail is shorter
+	 * than that (fresh coupling, or the leader backed up), it carries on to the follower's own
+	 * position and, if need be, straight on past it.
+	 */
+	Vec3 pointBehind(double distance, Vec3 follower) {
+		double left = distance;
+		Vec3 from = this.points.get(this.points.size() - 1);
+		for (int i = this.points.size() - 2; i >= -1; i--) {
+			Vec3 to = i >= 0 ? this.points.get(i) : follower;
+			double step = from.distanceTo(to);
+			if (step >= left && step > 1.0E-6) {
+				return from.add(to.subtract(from).scale(left / step));
+			}
+			left -= step;
+			if (i >= 0) {
+				from = to;
+			} else {
+				// Past the follower: keep going in the same direction.
+				Vec3 dir = step > 1.0E-6 ? to.subtract(from).scale(1.0 / step) : Vec3.ZERO;
+				return to.add(dir.scale(left));
+			}
+		}
+		return follower;
+	}
+}
