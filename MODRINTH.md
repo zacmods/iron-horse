@@ -37,5 +37,5 @@ Use the **Train Coupler** on the front cart, then on the cart that should follow
 ## Requirements
 
 - Fabric Loader and **Fabric API**
-- Minecraft 26.3
+- Minecraft 26.4
 - Install on both client and server.
