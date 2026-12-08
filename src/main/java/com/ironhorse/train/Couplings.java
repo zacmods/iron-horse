@@ -115,7 +115,7 @@ public final class Couplings {
 		if (distance > BREAK_DISTANCE) {
 			cart.removeAttached(ModAttachments.LEADER);
 			level.playSound(null, cart.getX(), cart.getY(), cart.getZ(),
-					SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 1.0F, 0.6F);
+					SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
 			return;
 		}
 		if (distance < 1.0E-4) {
@@ -135,7 +135,7 @@ public final class Couplings {
 		if (lv.x * towardX + lv.z * towardZ < 0.0) {
 			leaderSpeed = -leaderSpeed;
 		}
-		double desired = Mth.clamp(leaderSpeed + (distance - SPACING) * SPRING, -MAX_FOLLOW_SPEED, MAX_FOLLOW_SPEED);
+		double desired = Math.clamp(leaderSpeed + (distance - SPACING) * SPRING, -MAX_FOLLOW_SPEED, MAX_FOLLOW_SPEED);
 
 		// Move along our own track direction when we have one (so curves don't cost speed),
 		// otherwise straight toward the leader.

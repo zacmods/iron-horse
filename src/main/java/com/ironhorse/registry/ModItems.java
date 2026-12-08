@@ -20,31 +20,31 @@ public final class ModItems {
 	/** Placed on rails like any minecart item; spawns a locomotive. */
 	public static final Item LOCOMOTIVE = register(
 			"locomotive",
-			props -> new MinecartItem(ModEntities.LOCOMOTIVE, props),
+			props -> new MinecartItem(props.spawns(ModEntities.LOCOMOTIVE)),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item PASSENGER_COACH = register(
 			"passenger_coach",
-			props -> new MinecartItem(ModEntities.PASSENGER_COACH, props),
+			props -> new MinecartItem(props.spawns(ModEntities.PASSENGER_COACH)),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item CABOOSE = register(
 			"caboose",
-			props -> new MinecartItem(ModEntities.CABOOSE, props),
+			props -> new MinecartItem(props.spawns(ModEntities.CABOOSE)),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item COAL_WAGON = register(
 			"coal_wagon",
-			props -> new MinecartItem(ModEntities.COAL_WAGON, props),
+			props -> new MinecartItem(props.spawns(ModEntities.COAL_WAGON)),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item LOG_WAGON = register(
 			"log_wagon",
-			props -> new MinecartItem(ModEntities.LOG_WAGON, props),
+			props -> new MinecartItem(props.spawns(ModEntities.LOG_WAGON)),
 			new Item.Properties().stacksTo(1)
 	);
 

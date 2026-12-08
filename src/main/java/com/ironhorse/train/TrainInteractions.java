@@ -69,7 +69,7 @@ public final class TrainInteractions {
 			return InteractionResult.SUCCESS;
 		}
 		if (engine.turnAround(player.getLookAngle())) {
-			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 0.7F);
+			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F, 0.7F);
 			say(player, "message.ironhorse.turned_around", ChatFormatting.GREEN);
 		} else {
 			say(player, "message.ironhorse.stop_to_turn", ChatFormatting.YELLOW);
@@ -85,7 +85,7 @@ public final class TrainInteractions {
 		if (player.isShiftKeyDown()) {
 			PENDING.remove(player.getUUID());
 			if (Couplings.uncoupleAll(cart)) {
-				level.playSound(null, cart.getX(), cart.getY(), cart.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 1.0F, 0.8F);
+				level.playSound(null, cart.getX(), cart.getY(), cart.getZ(), SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F, 0.8F);
 				say(player, "message.ironhorse.uncoupled", ChatFormatting.YELLOW);
 			} else {
 				say(player, "message.ironhorse.not_coupled", ChatFormatting.GRAY);
@@ -99,7 +99,7 @@ public final class TrainInteractions {
 		if (!(first instanceof AbstractMinecart leader) || leader.isRemoved() || leader == cart) {
 			// Start a new coupling: this cart will be the one in front.
 			PENDING.put(player.getUUID(), cart.getUUID());
-			level.playSound(null, cart.getX(), cart.getY(), cart.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.8F, 1.3F);
+			level.playSound(null, cart.getX(), cart.getY(), cart.getZ(), SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.NEUTRAL, 0.8F, 1.3F);
 			say(player, "message.ironhorse.selected", ChatFormatting.AQUA);
 			return InteractionResult.SUCCESS;
 		}
@@ -117,7 +117,7 @@ public final class TrainInteractions {
 			say(player, "message.ironhorse.loop", ChatFormatting.RED);
 		} else {
 			Couplings.couple(leader, follower);
-			level.playSound(null, follower.getX(), follower.getY(), follower.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+			level.playSound(null, follower.getX(), follower.getY(), follower.getZ(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
 			say(player, "message.ironhorse.coupled", ChatFormatting.GREEN);
 		}
 		return InteractionResult.SUCCESS;

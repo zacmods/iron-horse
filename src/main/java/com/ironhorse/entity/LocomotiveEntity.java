@@ -324,7 +324,7 @@ public class LocomotiveEntity extends Minecart {
 	}
 
 	private boolean stepNotch(int delta, ServerPlayer driver) {
-		int next = Mth.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
+		int next = Math.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
 		if (next == this.notch) {
 			return false;
 		}
@@ -521,7 +521,7 @@ public class LocomotiveEntity extends Minecart {
 			}
 
 			// Chuffs come faster as the engine picks up speed.
-			int interval = Mth.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
+			int interval = Math.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
 			if (--this.chuffTimer <= 0) {
 				this.chuffTimer = interval;
 				float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
@@ -604,7 +604,7 @@ public class LocomotiveEntity extends Minecart {
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.fuel = Mth.clamp(input.getIntOr("IronHorseFuel", 0), 0, MAX_FUEL);
+		this.fuel = Math.clamp(input.getIntOr("IronHorseFuel", 0), 0, MAX_FUEL);
 		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
 		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
