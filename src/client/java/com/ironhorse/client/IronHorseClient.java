@@ -2,6 +2,8 @@ package com.ironhorse.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -28,7 +30,9 @@ public class IronHorseClient implements ClientModInitializer {
 		// The cast lets the stock minecart renderer (typed for AbstractMinecart) draw our subclasses.
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
 			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
-			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, RailVehicleRenderer::new);
+			// Since 26.4 renderers live in a registry that refuses the same provider object twice. A method
+			// reference like RailVehicleRenderer::new is one shared object, so each type gets its own provider.
+			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, new RailVehicleProvider(vehicle));
 		}
 
 		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.
@@ -63,5 +67,13 @@ public class IronHorseClient implements ClientModInitializer {
 		this.lastBack = back;
 		this.lastWhistle = whistle;
 		this.wasDriving = driving;
+	}
+
+	/** Builds a {@link RailVehicleRenderer}; one per entity type (see onInitializeClient). */
+	private record RailVehicleProvider(EntityType<?> type) implements EntityRendererProvider<AbstractMinecart> {
+		@Override
+		public EntityRenderer<AbstractMinecart, ?> create(EntityRendererProvider.Context context) {
+			return new RailVehicleRenderer(context);
+		}
 	}
 }
