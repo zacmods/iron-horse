@@ -1,8 +1,9 @@
 package com.ironhorse.client;
 
+import java.util.Objects;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
@@ -31,8 +32,14 @@ public class IronHorseClient implements ClientModInitializer {
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
 			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
 			// Since 26.4 renderers live in a registry that refuses the same provider object twice. A method
-			// reference like RailVehicleRenderer::new is one shared object, so each type gets its own provider.
-			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, new RailVehicleProvider(vehicle));
+			// reference (or a lambda that captures nothing) is one shared object, so this lambda captures the
+			// vehicle type to make a separate provider for each type.
+			EntityType<?> owner = vehicle;
+			EntityRendererProvider<AbstractMinecart> provider = context -> {
+				Objects.requireNonNull(owner);
+				return new RailVehicleRenderer(context);
+			};
+			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider);
 		}
 
 		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.
@@ -67,13 +74,5 @@ public class IronHorseClient implements ClientModInitializer {
 		this.lastBack = back;
 		this.lastWhistle = whistle;
 		this.wasDriving = driving;
-	}
-
-	/** Builds a {@link RailVehicleRenderer}; one per entity type (see onInitializeClient). */
-	private record RailVehicleProvider(EntityType<?> type) implements EntityRendererProvider<AbstractMinecart> {
-		@Override
-		public EntityRenderer<AbstractMinecart, ?> create(EntityRendererProvider.Context context) {
-			return new RailVehicleRenderer(context);
-		}
 	}
 }
