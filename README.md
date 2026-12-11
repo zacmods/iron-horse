@@ -12,6 +12,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | ![Held at a red signal](docs/screenshots/held-at-red-signal.jpg) | ![Points lever switched to the branch](docs/screenshots/points-lever.jpg) |
 | ![Goods train loading at a station](docs/screenshots/goods-train-loading.jpg) | ![Open goods wagons from empty to full](docs/screenshots/freight-lineup.jpg) |
 | ![Diesel, electric and the new coaches](docs/screenshots/new-rolling-stock.jpg) | ![Engines and coaches repainted with dye](docs/screenshots/painted-stock.jpg) |
+| ![Girder bridge, pier and tunnel portal](docs/screenshots/bridge-and-tunnel.jpg) | ![Departure board: next train due in 5 seconds](docs/screenshots/departure-board.jpg) |
 
 *Screenshots from the automated in-game test.*
 
