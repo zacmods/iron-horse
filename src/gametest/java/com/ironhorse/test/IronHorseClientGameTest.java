@@ -1052,7 +1052,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		}
 		context.waitTicks(5);
 		AABB paintBox = new AABB(x - 3, y - 1, line + 3, x + 31, y + 2, line + 6);
-		Item[] dyes = {Items.BLUE_DYE, Items.RED_DYE, Items.YELLOW_DYE, Items.LIGHT_BLUE_DYE, Items.PURPLE_DYE, Items.RED_DYE};
+		Item[] dyes = {Items.DYE.blue(), Items.DYE.red(), Items.DYE.yellow(), Items.DYE.lightBlue(), Items.DYE.purple(), Items.DYE.red()};
 		int[][] result = server.computeOnServer(s -> {
 			ServerLevel level = singleplayer.getConnection().getServerLevel();
 			ServerPlayer player = level.players().get(0);
