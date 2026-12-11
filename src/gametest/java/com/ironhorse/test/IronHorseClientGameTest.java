@@ -737,6 +737,14 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		return found.get(0);
 	}
 
+	/** A screenshot without the hand and HUD in the way, for the docs. */
+	private static void cleanScreenshot(ClientGameTestContext context, String name) {
+		context.runOnClient(client -> client.options.hideGui = true);
+		context.waitTicks(2);
+		context.takeScreenshot(name);
+		context.runOnClient(client -> client.options.hideGui = false);
+	}
+
 	private static int clientLoad(ClientGameTestContext context, int entityId) {
 		return context.computeOnClient(client -> client.level.getEntity(entityId) instanceof FreightWagonEntity wagon ? wagon.getLoad() : -1);
 	}
@@ -775,10 +783,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		context.waitTicks(40);
 		int doorsWhileWorking = clientLoad(context, ids[2]);
-		server.runCommand("tp @a %.1f %d %.1f 180 25".formatted(x + 6.5, y + 3, line + 7.0));
+		server.runCommand("tp @a %.1f %.1f %.1f 0 18".formatted(x + 6.5, y + 2.4, line - 5.5));
 		// The container flat takes longest: 1280 logs at 4 a tick is 320 ticks.
 		context.waitTicks(340);
-		context.takeScreenshot("31_goods_loaders");
+		cleanScreenshot(context, "31_goods_loaders");
 
 		int[] counts = server.computeOnServer(s -> {
 			ServerLevel level = singleplayer.getConnection().getServerLevel();
@@ -836,9 +844,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			right &= load == k;
 		}
 		check(right, "open wagons holding 0, 3, 10, 17 and 27 stacks show load levels 0 to 4 (saw %s)".formatted(seen.toString().trim()));
-		server.runCommand("tp @a %.1f %.1f %.1f 180 22".formatted(x + 9.5, y + 2.6, line + 6.5));
+		server.runCommand("tp @a %.1f %.1f %.1f 0 15".formatted(x + 9.5, y + 2.2, line - 6.0));
 		context.waitTicks(10);
-		context.takeScreenshot("32_freight_lineup");
+		cleanScreenshot(context, "32_freight_lineup");
 	}
 
 	/**
@@ -901,9 +909,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			}
 			if (stationStopped >= 0 && !screenshot && tick - stationStopped >= 100) {
 				screenshot = true;
-				server.runCommand("tp @a %.1f %.1f %.1f 160 20".formatted(x + 9.5, y + 2.5, line + 5.5));
+				server.runCommand("tp @a %.1f %.1f %.1f 20 18".formatted(x + 14.0, y + 2.4, line - 4.5));
 				context.waitTicks(5);
-				context.takeScreenshot("33_goods_train_loading");
+				cleanScreenshot(context, "33_goods_train_loading");
 				server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
 			}
 			if (endLeft >= 0) {
