@@ -135,7 +135,7 @@ public final class ModBlocks {
 
 	/** Two blocks high; pours water into a steam engine stopped under its spout. */
 	// A piston breaks it, as it would a door, rather than splitting the two halves.
-	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F).pushReaction(PushReaction.DESTROY));
+	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F).pushReaction(PushReaction.POPPED));
 
 	/** Fuels a steam or diesel engine stopped under its chute from the container behind it. */
 	public static final Block COALING_STAGE = register(
