@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
 import com.ironhorse.IronHorse;
+import com.ironhorse.entity.FreightWagonEntity;
 import com.ironhorse.entity.LocomotiveEntity;
 import com.ironhorse.entity.WagonEntity;
 
@@ -22,8 +23,13 @@ public final class ModEntities {
 	public static final EntityType<WagonEntity> COAL_WAGON = register("coal_wagon", WagonEntity::new);
 	public static final EntityType<WagonEntity> LOG_WAGON = register("log_wagon", WagonEntity::new);
 
+	public static final EntityType<FreightWagonEntity> GOODS_WAGON = register("goods_wagon", FreightWagonEntity::new);
+	public static final EntityType<FreightWagonEntity> CONTAINER_FLAT = register("container_flat", FreightWagonEntity::new);
+	public static final EntityType<FreightWagonEntity> BOX_VAN = register("box_van", FreightWagonEntity::new);
+
 	/** Every rail vehicle this mod adds, for renderer registration. */
-	public static final List<EntityType<?>> ALL_RAIL_VEHICLES = List.of(LOCOMOTIVE, PASSENGER_COACH, CABOOSE, COAL_WAGON, LOG_WAGON);
+	public static final List<EntityType<?>> ALL_RAIL_VEHICLES = List.of(LOCOMOTIVE, PASSENGER_COACH, CABOOSE, COAL_WAGON, LOG_WAGON,
+			GOODS_WAGON, CONTAINER_FLAT, BOX_VAN);
 
 	private ModEntities() {
 	}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:blue_dye",
+    "H": "minecraft:hopper"
+  },
+  "pattern": [
+    "IBI",
+    "IHI"
+  ],
+  "result": {
+    "id": "ironhorse:goods_unloader"
+  }
+}
