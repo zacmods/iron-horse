@@ -165,7 +165,7 @@ public final class Couplings {
 			trail = new LeaderTrail(leader.getUUID());
 			TRAILS.put(cart, trail);
 		}
-		trail.record(leader.position(), SPACING + 3.0);
+		trail.record(leader.position(), SPACING + 3.0, cart.position());
 		Vec3 target = trail.pointBehind(SPACING, cart.position());
 
 		// Close the gap to the target, plus keep pace with the leader.
