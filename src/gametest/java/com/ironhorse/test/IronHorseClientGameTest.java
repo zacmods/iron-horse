@@ -272,8 +272,29 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		double maxGap = 0;
 		double closestOnStraight = Double.MAX_VALUE;
 		int minCars = Integer.MAX_VALUE;
+		boolean dumped = false;
 		for (int i = 0; i < 160; i++) {
 			context.waitTicks(5);
+			double engineXNow = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0).getX());
+			if (!dumped && engineXNow > b - 4) {
+				dumped = true;
+				for (int t = 0; t < 40; t++) {
+					String line = server.computeOnServer(s -> {
+						LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+								.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
+						StringBuilder sb = new StringBuilder();
+						AbstractMinecart cart = engine;
+						for (int k = 0; k < 4 && cart != null; k++) {
+							sb.append("%.3f,%.3f(%+.3f,%+.3f) ".formatted(cart.getX() - x, cart.getZ() - z, cart.getX() - cart.xo, cart.getZ() - cart.zo));
+							cart = Couplings.followerOf(cart);
+						}
+						return sb.toString();
+					});
+					log("corner tick " + t + ": " + line);
+					context.waitTicks(1);
+				}
+			}
 			double[] sample = server.computeOnServer(s -> {
 				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
 						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
