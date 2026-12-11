@@ -33,6 +33,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import com.ironhorse.registry.ModEntities;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.ValueInput;
@@ -49,7 +53,7 @@ import com.ironhorse.train.Couplings;
 import com.ironhorse.train.FreightActivity;
 
 /**
- * A rideable minecart with a steam engine in it.
+ * A rideable minecart with an engine in it: steam, diesel or electric (see {@link Kind}).
  *
  * <p>Controls while riding: W / S step the throttle up and down through notches
  * (five forward, three reverse, zero in the middle), Space blows the whistle and
@@ -57,13 +61,39 @@ import com.ironhorse.train.FreightActivity;
  * cruise control: it accelerates until it reaches the notch's speed, then holds it.
  * Pulling the throttle against the direction of travel brakes.
  *
- * <p>It burns coal, charcoal or coal blocks. Right-click it with fuel, or couple a chest
- * or hopper minecart directly behind it as a tender and it will shovel fuel from there.
+ * <p>The steam engine burns coal, charcoal or coal blocks; the diesel shunter anything a furnace
+ * burns. Right-click it with fuel, or couple a chest or hopper minecart directly behind it as a
+ * tender and it will shovel fuel from there. The electric engine charges whenever it is on a
+ * powered rail that is switched on.
  */
-public class LocomotiveEntity extends Minecart {
+public class LocomotiveEntity extends PaintableMinecart {
+	/** What drives an engine: sets its speed, fuel, body, smoke and sounds. */
+	public enum Kind {
+		/** Burns coal; chuffs and smokes. */
+		STEAM(0.36, 0.008, 0.025, FUEL_PER_COAL * 40),
+		/** Burns anything a furnace does; slower but pulls away quicker, little smoke, a horn. */
+		DIESEL(0.30, 0.012, 0.03, FUEL_PER_COAL * 40),
+		/** No fuel: charges from powered rails. Fastest, silent apart from a hum. */
+		ELECTRIC(0.40, 0.010, 0.03, 6000);
+
+		final double topSpeed;
+		final double acceleration;
+		final double braking;
+		final int maxFuel;
+
+		Kind(double topSpeed, double acceleration, double braking, int maxFuel) {
+			this.topSpeed = topSpeed;
+			this.acceleration = acceleration;
+			this.braking = braking;
+			this.maxFuel = maxFuel;
+		}
+	}
+
+	/** Charge an electric engine takes each tick it's on a powered rail: full in 60 ticks. */
+	private static final int CHARGE_PER_TICK = 100;
+
 	public static final int FUEL_PER_COAL = 2400; // 2 minutes of work per coal
 	public static final int FUEL_PER_COAL_BLOCK = FUEL_PER_COAL * 9;
-	public static final int MAX_FUEL = FUEL_PER_COAL * 40;
 
 	public static final int MAX_NOTCH = 5;
 	public static final int MIN_NOTCH = -3;
@@ -72,11 +102,11 @@ public class LocomotiveEntity extends Minecart {
 	 * Full-throttle speed in blocks per tick (7.2 blocks per second). Kept a little under vanilla's
 	 * 0.4 cap so coupled wagons always have some speed in hand to close up after a curve.
 	 */
-	private static final double TOP_SPEED = 0.36;
-	private static final double ACCELERATION = 0.008;
-	private static final double BRAKING = 0.025;
 
 	private int fuel;
+	private final Kind kind;
+	/** Electric engines: true on ticks spent charging on a powered rail. */
+	private boolean charging;
 	private int notch;
 
 	/** Which way the front of the engine points. Unit vector on the horizontal plane. */
@@ -130,6 +160,9 @@ public class LocomotiveEntity extends Minecart {
 
 	public LocomotiveEntity(EntityType<?> type, Level level) {
 		super(type, level);
+		this.kind = type == ModEntities.DIESEL_SHUNTER ? Kind.DIESEL
+				: type == ModEntities.ELECTRIC_LOCOMOTIVE ? Kind.ELECTRIC
+				: Kind.STEAM;
 	}
 
 	// ------------------------------------------------------------------
@@ -153,22 +186,55 @@ public class LocomotiveEntity extends Minecart {
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		Level level = this.level();
-		if (level != null && level.isClientSide() && showCabView.test(this)) {
-			return ModBlocks.LOCOMOTIVE_CAB_VIEW.defaultBlockState();
-		}
-		return ModBlocks.LOCOMOTIVE_BODY.defaultBlockState();
+		boolean cab = level != null && level.isClientSide() && showCabView.test(this);
+		Block body = switch (this.kind) {
+			case DIESEL -> cab ? ModBlocks.DIESEL_SHUNTER_CAB_VIEW : ModBlocks.DIESEL_SHUNTER_BODY;
+			case ELECTRIC -> cab ? ModBlocks.ELECTRIC_LOCOMOTIVE_CAB_VIEW : ModBlocks.ELECTRIC_LOCOMOTIVE_BODY;
+			default -> cab ? ModBlocks.LOCOMOTIVE_CAB_VIEW : ModBlocks.LOCOMOTIVE_BODY;
+		};
+		return this.painted(body.defaultBlockState());
 	}
 
 	@Override
 	public Item getDropItem() {
-		return ModItems.LOCOMOTIVE;
+		return switch (this.kind) {
+			case DIESEL -> ModItems.DIESEL_SHUNTER;
+			case ELECTRIC -> ModItems.ELECTRIC_LOCOMOTIVE;
+			default -> ModItems.LOCOMOTIVE;
+		};
+	}
+
+	public Kind getKind() {
+		return this.kind;
+	}
+
+	public int getMaxFuel() {
+		return this.kind.maxFuel;
 	}
 
 	// ------------------------------------------------------------------
 	// Fuel
 	// ------------------------------------------------------------------
 
-	public static int fuelValue(ItemStack stack) {
+	/**
+	 * Fuel units one item of the stack is worth to this engine (0 if it can't burn it): steam
+	 * engines take coal, charcoal and coal blocks; diesels anything a furnace burns, at the same
+	 * rate per burn time as coal (buckets of lava excepted, so the bucket isn't lost); electric
+	 * engines take no fuel at all.
+	 */
+	public int fuelValue(ItemStack stack) {
+		return switch (this.kind) {
+			case STEAM -> coalValue(stack);
+			case DIESEL -> stack.isEmpty() || stack.is(Items.LAVA_BUCKET) ? 0
+					: (int) ((long) this.level().fuelValues().burnDuration(stack) * FUEL_PER_COAL / COAL_BURN_TICKS);
+			case ELECTRIC -> 0;
+		};
+	}
+
+	/** Furnace burn time of one coal. */
+	private static final int COAL_BURN_TICKS = 1600;
+
+	private static int coalValue(ItemStack stack) {
 		if (stack.is(Items.COAL_BLOCK)) {
 			return FUEL_PER_COAL_BLOCK;
 		}
@@ -181,7 +247,7 @@ public class LocomotiveEntity extends Minecart {
 	/** Adds the fuel value of one item from the stack. Returns false if it isn't fuel or won't fit. */
 	public boolean tryAddFuel(ItemStack stack) {
 		int value = fuelValue(stack);
-		if (value <= 0 || this.fuel + value > MAX_FUEL) {
+		if (value <= 0 || this.fuel + value > this.kind.maxFuel) {
 			return false;
 		}
 		this.fuel += value;
@@ -189,11 +255,11 @@ public class LocomotiveEntity extends Minecart {
 	}
 
 	public boolean hasRoomFor(int value) {
-		return this.fuel + value <= MAX_FUEL;
+		return this.fuel + value <= this.kind.maxFuel;
 	}
 
 	public void addFuelUnits(int value) {
-		this.fuel = Math.min(MAX_FUEL, this.fuel + value);
+		this.fuel = Math.min(this.kind.maxFuel, this.fuel + value);
 	}
 
 	public int getFuel() {
@@ -290,7 +356,7 @@ public class LocomotiveEntity extends Minecart {
 
 		if (++this.tenderTimer >= 20) {
 			this.tenderTimer = 0;
-			if (this.hasRoomFor(FUEL_PER_COAL)) {
+			if (this.kind != Kind.ELECTRIC && this.hasRoomFor(FUEL_PER_COAL)) {
 				Couplings.shovelFuelFromTender(this);
 			}
 		}
@@ -316,6 +382,15 @@ public class LocomotiveEntity extends Minecart {
 		}
 
 		this.clearTheLine(level);
+
+		this.charging = false;
+		if (this.kind == Kind.ELECTRIC) {
+			BlockState rail = level.getBlockState(this.blockPosition());
+			if (rail.is(Blocks.POWERED_RAIL) && rail.getValue(PoweredRailBlock.POWERED)) {
+				this.charging = true;
+				this.fuel = Math.min(this.kind.maxFuel, this.fuel + CHARGE_PER_TICK);
+			}
+		}
 
 		boolean working = this.notch != 0 && this.fuel > 0;
 		if (working) {
@@ -722,13 +797,13 @@ public class LocomotiveEntity extends Minecart {
 			return; // Engines only pull on rails.
 		}
 
-		double target = Math.abs(this.notch) / (double) MAX_NOTCH * TOP_SPEED;
+		double target = Math.abs(this.notch) / (double) MAX_NOTCH * this.kind.topSpeed;
 		Vec3 v = this.getDeltaMovement();
 		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
 
 		if (speed < 1.0E-3) {
 			// Standing start: push out along the rail toward the way we want to go.
-			this.setDeltaMovement(exit.getStepX() * ACCELERATION, v.y, exit.getStepZ() * ACCELERATION);
+			this.setDeltaMovement(exit.getStepX() * this.kind.acceleration, v.y, exit.getStepZ() * this.kind.acceleration);
 			return;
 		}
 
@@ -738,11 +813,11 @@ public class LocomotiveEntity extends Minecart {
 			if (speed >= target) {
 				return; // At or above this notch's speed: coast.
 			}
-			double next = Math.min(speed + ACCELERATION, target);
+			double next = Math.min(speed + this.kind.acceleration, target);
 			this.setDeltaMovement(ux * next, v.y, uz * next);
 		} else {
 			// Rolling the wrong way for this notch: brake. Traction takes over once stopped.
-			double next = Math.max(0.0, speed - BRAKING);
+			double next = Math.max(0.0, speed - this.kind.braking);
 			this.setDeltaMovement(ux * next, v.y, uz * next);
 		}
 	}
@@ -791,6 +866,12 @@ public class LocomotiveEntity extends Minecart {
 
 	private void blowWhistle(ServerLevel level) {
 		this.whistleCooldown = 30;
+		if (this.kind != Kind.STEAM) {
+			// Diesels and electrics sound a horn; the electric's is pitched a little higher.
+			level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
+					ModSounds.DIESEL_HORN, SoundSource.NEUTRAL, 4.0F, this.kind == Kind.ELECTRIC ? 1.2F : 1.0F);
+			return;
+		}
 		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
 				ModSounds.LOCOMOTIVE_WHISTLE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 		double[] stack = this.stackPosition();
@@ -798,6 +879,14 @@ public class LocomotiveEntity extends Minecart {
 	}
 
 	private void makeSmokeAndSound(ServerLevel level, boolean working) {
+		if (this.kind == Kind.DIESEL) {
+			this.dieselExhaust(level, working);
+			return;
+		}
+		if (this.kind == Kind.ELECTRIC) {
+			this.electricSparksAndHum(level, working);
+			return;
+		}
 		if (this.fuel <= 0) {
 			return;
 		}
@@ -828,12 +917,65 @@ public class LocomotiveEntity extends Minecart {
 		}
 	}
 
-	/** World position just above the top of the chimney, clear of the driver's eye line. */
+	/** A diesel puffs a little exhaust, more while it's pulling away, and its engine thrums. */
+	private void dieselExhaust(ServerLevel level, boolean working) {
+		if (this.fuel <= 0) {
+			return;
+		}
+		double[] stack = this.stackPosition();
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		double target = Math.abs(this.notch) / (double) MAX_NOTCH * this.kind.topSpeed;
+		boolean pulling = working && speed < target - 0.02;
+		if (++this.smokeTimer >= (working ? 4 : 20)) {
+			this.smokeTimer = 0;
+			level.sendParticles(pulling ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+					stack[0], stack[1], stack[2], 1, 0.03, 0.02, 0.03, pulling ? 0.04 : 0.01);
+		}
+		if (--this.chuffTimer <= 0) {
+			this.chuffTimer = 20;
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.DIESEL_ENGINE, SoundSource.NEUTRAL,
+					working ? 0.6F : 0.25F, working ? 0.8F + (float) speed : 0.7F);
+		}
+	}
+
+	/** An electric hums while it works and throws sparks from its pantograph while charging. */
+	private void electricSparksAndHum(ServerLevel level, boolean working) {
+		double[] top = this.stackPosition();
+		if (this.charging && ++this.smokeTimer >= 3) {
+			this.smokeTimer = 0;
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, top[0], top[1], top[2], 3, 0.15, 0.05, 0.15, 0.05);
+		} else if (working && level.getRandom().nextInt(40) == 0) {
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, top[0], top[1], top[2], 2, 0.1, 0.03, 0.1, 0.03);
+		}
+		if (working && --this.chuffTimer <= 0) {
+			this.chuffTimer = 20;
+			Vec3 v = this.getDeltaMovement();
+			double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.ELECTRIC_HUM, SoundSource.NEUTRAL,
+					0.5F, 0.8F + (float) speed * 1.5F);
+		}
+	}
+
+	/**
+	 * Where smoke and sparks come from: just above the steam engine's chimney (clear of the
+	 * driver's eye line), the diesel's exhaust stack, or the top of the electric's pantograph.
+	 */
 	private double[] stackPosition() {
+		double along = switch (this.kind) {
+			case DIESEL -> 0.47;
+			case ELECTRIC -> 0.0;
+			default -> 0.46;
+		};
+		double up = switch (this.kind) {
+			case DIESEL -> 1.3;
+			case ELECTRIC -> 1.8;
+			default -> 1.6;
+		};
 		return new double[] {
-				this.getX() + this.headingX * 0.46,
-				this.getY() + 1.6,
-				this.getZ() + this.headingZ * 0.46
+				this.getX() + this.headingX * along,
+				this.getY() + up,
+				this.getZ() + this.headingZ * along
 		};
 	}
 
@@ -872,12 +1014,14 @@ public class LocomotiveEntity extends Minecart {
 		}
 
 		Component fuelText;
+		boolean electric = this.kind == Kind.ELECTRIC;
 		if (this.fuel <= 0) {
-			fuelText = Component.translatable("hud.ironhorse.no_fuel").withStyle(ChatFormatting.RED);
+			fuelText = Component.translatable(electric ? "hud.ironhorse.no_charge" : "hud.ironhorse.no_fuel").withStyle(ChatFormatting.RED);
 		} else {
-			int percent = Mth.ceil(this.fuel * 100.0 / MAX_FUEL);
-			fuelText = Component.translatable("hud.ironhorse.fuel", percent)
-					.withStyle(percent <= 10 ? ChatFormatting.RED : ChatFormatting.YELLOW);
+			int percent = Mth.ceil(this.fuel * 100.0 / this.kind.maxFuel);
+			String key = electric ? (this.charging ? "hud.ironhorse.charging" : "hud.ironhorse.charge") : "hud.ironhorse.fuel";
+			fuelText = Component.translatable(key, percent)
+					.withStyle(percent <= 10 ? ChatFormatting.RED : electric ? ChatFormatting.AQUA : ChatFormatting.YELLOW);
 		}
 
 		return Component.literal("")
@@ -908,7 +1052,7 @@ public class LocomotiveEntity extends Minecart {
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.fuel = Mth.clamp(input.getIntOr("IronHorseFuel", 0), 0, MAX_FUEL);
+		this.fuel = Mth.clamp(input.getIntOr("IronHorseFuel", 0), 0, this.kind.maxFuel);
 		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
 		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;

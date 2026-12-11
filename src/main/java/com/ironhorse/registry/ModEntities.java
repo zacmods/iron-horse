@@ -26,10 +26,17 @@ public final class ModEntities {
 	public static final EntityType<FreightWagonEntity> GOODS_WAGON = register("goods_wagon", FreightWagonEntity::new);
 	public static final EntityType<FreightWagonEntity> CONTAINER_FLAT = register("container_flat", FreightWagonEntity::new);
 	public static final EntityType<FreightWagonEntity> BOX_VAN = register("box_van", FreightWagonEntity::new);
+	public static final EntityType<FreightWagonEntity> MAIL_VAN = register("mail_van", FreightWagonEntity::new);
+	public static final EntityType<LocomotiveEntity> DIESEL_SHUNTER = register("diesel_shunter", LocomotiveEntity::new);
+	public static final EntityType<LocomotiveEntity> ELECTRIC_LOCOMOTIVE = register("electric_locomotive", LocomotiveEntity::new);
+	public static final EntityType<WagonEntity> DINING_CAR = register("dining_car", WagonEntity::new);
+	public static final EntityType<WagonEntity> SLEEPING_CAR = register("sleeping_car", WagonEntity::new);
+	public static final EntityType<WagonEntity> OBSERVATION_CAR = register("observation_car", WagonEntity::new);
 
 	/** Every rail vehicle this mod adds, for renderer registration. */
 	public static final List<EntityType<?>> ALL_RAIL_VEHICLES = List.of(LOCOMOTIVE, PASSENGER_COACH, CABOOSE, COAL_WAGON, LOG_WAGON,
-			GOODS_WAGON, CONTAINER_FLAT, BOX_VAN);
+			GOODS_WAGON, CONTAINER_FLAT, BOX_VAN, MAIL_VAN, DIESEL_SHUNTER, ELECTRIC_LOCOMOTIVE,
+			DINING_CAR, SLEEPING_CAR, OBSERVATION_CAR);
 
 	private ModEntities() {
 	}

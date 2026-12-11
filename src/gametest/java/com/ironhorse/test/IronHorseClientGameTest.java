@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +33,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import com.ironhorse.client.RailVehicleRenderer;
 import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.entity.FreightWagonEntity;
+import com.ironhorse.block.PaintableBodyBlock;
 import com.ironhorse.entity.LocomotiveEntity;
+import com.ironhorse.entity.PaintableMinecart;
+import com.ironhorse.train.TrainInteractions;
 import com.ironhorse.registry.ModEntities;
 import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.train.Couplings;
@@ -208,6 +212,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.freightLoaderTest(context, singleplayer, x, y, z + 74);
 			this.freightLineupTest(context, singleplayer, x, y, z + 80);
 			this.freightRunTest(context, singleplayer, x, y, z + 86);
+			this.engineKindsTest(context, singleplayer, x, y, z + 94);
+			this.paintAndCoachesTest(context, singleplayer, x, y, z + 102);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -930,6 +936,188 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(endLeft - endStopped >= 300 && delivered == 1280,
 				"automatic goods train waits at the end of the line until it's unloaded (%d ticks, %d of 1280 delivered)".formatted(endLeft - endStopped, delivered));
 		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+	}
+
+
+	// ---------------------------------------------------------------- engines and coaches
+
+	private static LocomotiveEntity engineOfType(ServerLevel level, EntityType<?> type, AABB box) {
+		List<LocomotiveEntity> found = level.getEntitiesOfClass(LocomotiveEntity.class, box, e -> e.getType() == type);
+		if (found.isEmpty()) {
+			throw new AssertionError("no " + type + " in " + box);
+		}
+		return found.get(0);
+	}
+
+	/**
+	 * Diesel and electric engines: what each will burn, a diesel running on its own, and an
+	 * electric that only goes once a powered rail has charged it.
+	 */
+	private void engineKindsTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		int dieselLine = line;
+		int electricLine = line + 3;
+		int flatLine = line + 6;
+		for (int l : new int[] {dieselLine, electricLine, flatLine}) {
+			server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 5, y, l, x + 45, y, l));
+		}
+		// a charging strip of three powered rails, switched on by redstone blocks underneath
+		server.runCommand("fill %d %d %d %d %d %d minecraft:redstone_block".formatted(x, y - 1, electricLine, x + 2, y - 1, electricLine));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:powered_rail[shape=east_west]".formatted(x, y, electricLine, x + 2, y, electricLine));
+		server.runCommand("summon ironhorse:diesel_shunter %.1f %d %.1f".formatted(x + 1.5, y, dieselLine + 0.5));
+		server.runCommand("summon ironhorse:electric_locomotive %.1f %d %.1f".formatted(x + 1.5, y, electricLine + 0.5));
+		server.runCommand("summon ironhorse:electric_locomotive %.1f %d %.1f".formatted(x + 1.5, y, flatLine + 0.5));
+		server.runCommand("summon ironhorse:locomotive %.1f %d %.1f".formatted(x + 10.5, y, flatLine + 0.5));
+		AABB dieselBox = new AABB(x - 6, y - 1, dieselLine - 1, x + 47, y + 2, dieselLine + 2);
+		AABB electricBox = new AABB(x - 6, y - 1, electricLine - 1, x + 47, y + 2, electricLine + 2);
+		AABB flatBox = new AABB(x - 6, y - 1, flatLine - 1, x + 47, y + 2, flatLine + 2);
+		context.waitTicks(5);
+
+		int[] values = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			LocomotiveEntity diesel = engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox);
+			LocomotiveEntity electric = engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox);
+			LocomotiveEntity steam = engineOfType(level, ModEntities.LOCOMOTIVE, flatBox);
+			boolean fuelled = diesel.tryAddFuel(new ItemStack(Items.OAK_LOG)) && diesel.tryAddFuel(new ItemStack(Items.COAL));
+			return new int[] {
+					diesel.fuelValue(new ItemStack(Items.OAK_PLANKS)), diesel.fuelValue(new ItemStack(Items.COAL)),
+					steam.fuelValue(new ItemStack(Items.OAK_PLANKS)), steam.fuelValue(new ItemStack(Items.COAL)),
+					electric.fuelValue(new ItemStack(Items.COAL)), fuelled ? 1 : 0};
+		});
+		log("fuel values: diesel planks %d coal %d, steam planks %d coal %d, electric coal %d".formatted(
+				values[0], values[1], values[2], values[3], values[4]));
+		check(values[0] > 0 && values[1] == LocomotiveEntity.FUEL_PER_COAL && values[5] == 1,
+				"the diesel shunter burns anything a furnace does (planks %d, coal %d)".formatted(values[0], values[1]));
+		check(values[2] == 0 && values[3] == LocomotiveEntity.FUEL_PER_COAL && values[4] == 0,
+				"the steam engine takes only coal, and the electric takes no fuel (%d, %d, %d)".formatted(values[2], values[3], values[4]));
+
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).toggleAutomatic(new Vec3(1, 0, 0));
+			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).toggleAutomatic(new Vec3(1, 0, 0));
+			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox).toggleAutomatic(new Vec3(1, 0, 0));
+			return true;
+		});
+		context.waitTicks(10);
+		int charge = server.computeOnServer(s -> engineOfType(singleplayer.getConnection().getServerLevel(), ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).getFuel());
+		double maxDieselSpeed = 0;
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(10);
+			double v = server.computeOnServer(s -> {
+				Vec3 m = engineOfType(singleplayer.getConnection().getServerLevel(), ModEntities.DIESEL_SHUNTER, dieselBox).getDeltaMovement();
+				return Math.sqrt(m.x * m.x + m.z * m.z);
+			});
+			maxDieselSpeed = Math.max(maxDieselSpeed, v);
+			if (i == 4) {
+				server.runCommand("tp @a %.1f %.1f %.1f 0 20".formatted(x + 9.0, y + 2.5, line - 5.0));
+				context.waitTicks(1);
+				cleanScreenshot(context, "34_diesel_and_electric");
+			}
+		}
+		double[] moved = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			LocomotiveEntity electric = engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox);
+			return new double[] {
+					engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).getX() - (x + 1.5),
+					electric.getX() - (x + 1.5),
+					engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox).getX() - (x + 1.5),
+					electric.getFuel(), electric.getMaxFuel()};
+		});
+		log("engines: diesel moved %.1f (top %.3f), electric charged to %d, moved %.1f, %d/%d left; uncharged electric moved %.2f".formatted(
+				moved[0], maxDieselSpeed, charge, moved[1], (int) moved[3], (int) moved[4], moved[2]));
+		check(moved[0] > 10 && maxDieselSpeed < 0.305, "a diesel shunter runs on its own fuel, a little slower than steam (moved %.1f, top %.3f)".formatted(moved[0], maxDieselSpeed));
+		check(charge > 0 && moved[1] > 10, "an electric engine charges on a powered rail and runs off it (charge %d, moved %.1f)".formatted(charge, moved[1]));
+		check(Math.abs(moved[2]) < 0.1, "an electric engine with no charge stays put on plain rails (moved %.2f)".formatted(moved[2]));
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).toggleAutomatic(new Vec3(1, 0, 0));
+			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).toggleAutomatic(new Vec3(1, 0, 0));
+			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox).toggleAutomatic(new Vec3(1, 0, 0));
+			return true;
+		});
+	}
+
+	/** Dye repaints engines and coaches (and water washes them); the new coaches can be ridden. */
+	private void paintAndCoachesTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line, x + 30, y, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line + 4, x + 30, y, line + 4));
+		String[] stock = {"diesel_shunter", "electric_locomotive", "dining_car", "sleeping_car", "observation_car", "mail_van"};
+		for (int k = 0; k < stock.length; k++) {
+			server.runCommand("summon ironhorse:%s %.1f %d %.1f".formatted(stock[k], x + k * 2.5 + 0.5, y, line + 0.5));
+		}
+		String[] painted = {"locomotive", "passenger_coach", "passenger_coach", "passenger_coach", "caboose", "coal_wagon"};
+		for (int k = 0; k < painted.length; k++) {
+			server.runCommand("summon ironhorse:%s %.1f %d %.1f".formatted(painted[k], x + k * 2.5 + 0.5, y, line + 4.5));
+		}
+		context.waitTicks(5);
+		AABB paintBox = new AABB(x - 3, y - 1, line + 3, x + 31, y + 2, line + 6);
+		Item[] dyes = {Items.BLUE_DYE, Items.RED_DYE, Items.YELLOW_DYE, Items.LIGHT_BLUE_DYE, Items.PURPLE_DYE, Items.RED_DYE};
+		int[][] result = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerPlayer player = level.players().get(0);
+			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, paintBox, c -> true);
+			carts.sort(Comparator.comparingDouble(AbstractMinecart::getX));
+			int[] paints = new int[carts.size()];
+			int[] ids = new int[carts.size()];
+			for (int k = 0; k < carts.size(); k++) {
+				AbstractMinecart cart = carts.get(k);
+				ids[k] = cart.getId();
+				if (cart instanceof PaintableMinecart vehicle && vehicle.canBePainted()) {
+					TrainInteractions.paint(player, level, vehicle, new ItemStack(dyes[k]));
+					paints[k] = vehicle.getPaint();
+				} else {
+					paints[k] = -1;
+				}
+			}
+			return new int[][] {paints, ids};
+		});
+		context.waitTicks(5);
+		int[] clientPaints = new int[result[1].length];
+		for (int k = 0; k < clientPaints.length; k++) {
+			int id = result[1][k];
+			clientPaints[k] = context.computeOnClient(client -> client.level.getEntity(id) instanceof AbstractMinecart cart
+					&& cart.getDisplayBlockState().hasProperty(PaintableBodyBlock.PAINT)
+					? cart.getDisplayBlockState().getValue(PaintableBodyBlock.PAINT) : -1);
+		}
+		log("paint: server %s, client sees %s".formatted(java.util.Arrays.toString(result[0]), java.util.Arrays.toString(clientPaints)));
+		// blue 12, red 15, yellow 5, light blue 4, purple 11; the coal wagon can't be painted
+		check(java.util.Arrays.equals(result[0], new int[] {12, 15, 5, 4, 11, -1}) && java.util.Arrays.equals(clientPaints, result[0]),
+				"dye repaints engines and coaches, and every player sees the new colour (coal wagons stay as they are)");
+		server.runCommand("tp @a %.1f %.1f %.1f 0 20".formatted(x + 6.5, y + 2.6, line - 4.5));
+		context.waitTicks(1);
+		cleanScreenshot(context, "35_new_rolling_stock");
+		server.runCommand("tp @a %.1f %.1f %.1f 180 20".formatted(x + 6.5, y + 2.6, line + 9.5));
+		context.waitTicks(1);
+		cleanScreenshot(context, "36_painted");
+
+		int washed = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			PaintableMinecart coach = (PaintableMinecart) level.getEntity(result[1][1]);
+			TrainInteractions.paint(level.players().get(0), level, coach, new ItemStack(Items.WATER_BUCKET));
+			return coach.getPaint();
+		});
+		check(washed == 0, "a water bucket washes the paint off (paint now %d)".formatted(washed));
+
+		// the new coaches can be ridden; the mail van is a container
+		String[] coaches = {"dining_car", "sleeping_car", "observation_car"};
+		for (String coach : coaches) {
+			server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:%s,limit=1,sort=nearest]".formatted(coach));
+			context.waitTicks(3);
+			String riding = server.computeOnServer(s -> {
+				ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+				return player.getVehicle() == null ? "nothing" : EntityType.getKey(player.getVehicle().getType()).getPath();
+			});
+			check(riding.equals(coach), "you can ride the %s (riding %s)".formatted(coach.replace('_', ' '), riding));
+			server.runCommand("ride @p dismount");
+			context.waitTicks(3);
+		}
+		int mailSlots = server.computeOnServer(s -> {
+			List<FreightWagonEntity> vans = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(FreightWagonEntity.class,
+					new AABB(x - 3, y - 1, line - 1, x + 31, y + 2, line + 2), e -> e.getType() == ModEntities.MAIL_VAN);
+			return vans.isEmpty() ? -1 : vans.get(0).getContainerSize();
+		});
+		check(mailSlots == 27, "the mail van holds 27 stacks of goods (%d)".formatted(mailSlots));
 	}
 
 
