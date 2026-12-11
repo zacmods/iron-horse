@@ -20,6 +20,8 @@ import com.ironhorse.block.CrossingSignalBlock;
 import com.ironhorse.block.DecorativeFacingBlock;
 import com.ironhorse.block.FacingShapes;
 import com.ironhorse.block.LocomotiveBodyBlock;
+import com.ironhorse.block.FreightBodyBlock;
+import com.ironhorse.block.GoodsTransferBlock;
 import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.block.PoweredFacingBlock;
 
@@ -36,6 +38,9 @@ public final class ModBlocks {
 	public static final Block CABOOSE_BODY = body("caboose_body");
 	public static final Block COAL_WAGON_BODY = body("coal_wagon_body");
 	public static final Block LOG_WAGON_BODY = body("log_wagon_body");
+	public static final Block GOODS_WAGON_BODY = freightBody("goods_wagon_body");
+	public static final Block CONTAINER_FLAT_BODY = freightBody("container_flat_body");
+	public static final Block BOX_VAN_BODY = freightBody("box_van_body");
 
 	// ------------------------------------------------------------------
 	// Track and lineside
@@ -89,6 +94,24 @@ public final class ModBlocks {
 	);
 
 	// ------------------------------------------------------------------
+	// Freight
+	// ------------------------------------------------------------------
+
+	/** Fills the stopped wagon under its chute from the container behind or above it. */
+	public static final Block GOODS_LOADER = register(
+			"goods_loader",
+			props -> new GoodsTransferBlock(props, FacingShapes.of(2, 0, 2, 14, 16, 14), true),
+			metal(3.0F)
+	);
+
+	/** Empties the stopped wagon under its chute into the container behind or below it. */
+	public static final Block GOODS_UNLOADER = register(
+			"goods_unloader",
+			props -> new GoodsTransferBlock(props, FacingShapes.of(2, 0, 2, 14, 16, 14), false),
+			metal(3.0F)
+	);
+
+	// ------------------------------------------------------------------
 	// Station
 	// ------------------------------------------------------------------
 
@@ -126,6 +149,11 @@ public final class ModBlocks {
 				.sound(SoundType.METAL)
 				.requiresCorrectToolForDrops()
 				.noOcclusion();
+	}
+
+	private static Block freightBody(String name) {
+		return registerBlockOnly(name, FreightBodyBlock::new,
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
 	}
 
 	private static Block body(String name) {

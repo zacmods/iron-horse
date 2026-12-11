@@ -12,7 +12,14 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +31,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import com.ironhorse.client.RailVehicleRenderer;
 import com.ironhorse.block.PointsLeverBlock;
+import com.ironhorse.entity.FreightWagonEntity;
 import com.ironhorse.entity.LocomotiveEntity;
+import com.ironhorse.registry.ModEntities;
 import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.train.Couplings;
 
@@ -196,6 +205,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.signalTest(context, singleplayer, x, y, z + 50);
 			this.shuttleTest(context, singleplayer, x, y, z + 58);
 			this.pointsLeverTest(context, singleplayer, x, y, z + 66);
+			this.freightLoaderTest(context, singleplayer, x, y, z + 74);
+			this.freightLineupTest(context, singleplayer, x, y, z + 80);
+			this.freightRunTest(context, singleplayer, x, y, z + 86);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -688,6 +700,236 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.takeScreenshot("30_points_lever_thrown");
 		check(!before.equals(thrown) && before.equals(back), "points lever switches the junction and switches it back");
+	}
+
+
+	// ---------------------------------------------------------------- freight
+
+	private static Container containerAt(ServerLevel level, BlockPos pos) {
+		Container container = HopperBlockEntity.getContainerAt(level, pos);
+		if (container == null) {
+			throw new AssertionError("no container at " + pos);
+		}
+		return container;
+	}
+
+	private static int countItems(Container container) {
+		int total = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			total += container.getItem(i).getCount();
+		}
+		return total;
+	}
+
+	private static void fill(Container container, Item item, int stacks) {
+		for (int i = 0; i < stacks; i++) {
+			container.setItem(i, new ItemStack(item, item.getDefaultMaxStackSize()));
+		}
+		container.setChanged();
+	}
+
+	private static FreightWagonEntity wagonNear(ServerLevel level, EntityType<?> type, double wx, int y, double wz) {
+		List<FreightWagonEntity> found = level.getEntitiesOfClass(FreightWagonEntity.class,
+				new AABB(wx - 1.5, y - 1, wz - 1.5, wx + 1.5, y + 2, wz + 1.5), e -> e.getType() == type);
+		if (found.isEmpty()) {
+			throw new AssertionError("no " + type + " near " + wx + "," + wz);
+		}
+		return found.get(0);
+	}
+
+	/** A screenshot without the hand and HUD in the way, for the docs. */
+	private static void cleanScreenshot(ClientGameTestContext context, String name) {
+		context.getInput().pressKey(InputConstants.KEY_F1);
+		context.waitTicks(2);
+		context.takeScreenshot(name);
+		context.getInput().pressKey(InputConstants.KEY_F1);
+	}
+
+	private static int clientLoad(ClientGameTestContext context, int entityId) {
+		return context.computeOnClient(client -> client.level.getEntity(entityId) instanceof FreightWagonEntity wagon ? wagon.getLoad() : -1);
+	}
+
+	/**
+	 * Loaders fill a goods wagon and a container flat from chests; an unloader empties a box van
+	 * into a chest with its doors open while it works; a comparator reads the wagon's fill.
+	 */
+	private void freightLoaderTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line, x + 16, y, line));
+		int[] wagonX = {x, x + 6, x + 12};
+		String[] types = {"goods_wagon", "container_flat", "box_van"};
+		for (int k = 0; k < 3; k++) {
+			server.runCommand("summon ironhorse:%s %.1f %d %.1f".formatted(types[k], wagonX[k] + 0.5, y, line + 0.5));
+			server.runCommand("setblock %d %d %d minecraft:chest[facing=south]".formatted(wagonX[k], y, line + 2));
+		}
+		server.runCommand("setblock %d %d %d minecraft:comparator[facing=east]".formatted(x - 1, y, line + 1));
+		context.waitTicks(10);
+
+		int[] ids = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			fill(containerAt(level, new BlockPos(x, y, line + 2)), Items.COBBLESTONE, 10);
+			fill(containerAt(level, new BlockPos(x + 6, y, line + 2)), Items.OAK_LOG, 20);
+			FreightWagonEntity van = wagonNear(level, ModEntities.BOX_VAN, x + 12.5, y, line + 0.5);
+			fill(van, Items.IRON_INGOT, 12);
+			return new int[] {
+					wagonNear(level, ModEntities.GOODS_WAGON, x + 0.5, y, line + 0.5).getId(),
+					wagonNear(level, ModEntities.CONTAINER_FLAT, x + 6.5, y, line + 0.5).getId(),
+					van.getId()};
+		});
+		// The loaders go in last, so they start on full chests.
+		server.runCommand("setblock %d %d %d ironhorse:goods_loader[facing=north]".formatted(x, y, line + 1));
+		server.runCommand("setblock %d %d %d ironhorse:goods_loader[facing=north]".formatted(x + 6, y, line + 1));
+		server.runCommand("setblock %d %d %d ironhorse:goods_unloader[facing=north]".formatted(x + 12, y, line + 1));
+
+		context.waitTicks(40);
+		int doorsWhileWorking = clientLoad(context, ids[2]);
+		// The container flat takes longest: 1280 logs at 4 a tick is 320 ticks.
+		context.waitTicks(340);
+		// Teleport right before each shot: the player falls if left in mid-air.
+		server.runCommand("tp @a %.1f %.1f %.1f 0 25".formatted(x + 6.5, y + 2.5, line - 5.0));
+		context.waitTicks(1);
+		cleanScreenshot(context, "31_goods_loaders");
+
+		int[] counts = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			int comparator = level.getBlockEntity(new BlockPos(x - 1, y, line + 1)) instanceof ComparatorBlockEntity c ? c.getOutputSignal() : -1;
+			return new int[] {
+					countItems((Container) level.getEntity(ids[0])), countItems(containerAt(level, new BlockPos(x, y, line + 2))),
+					countItems((Container) level.getEntity(ids[1])), countItems(containerAt(level, new BlockPos(x + 6, y, line + 2))),
+					countItems((Container) level.getEntity(ids[2])), countItems(containerAt(level, new BlockPos(x + 12, y, line + 2))),
+					comparator};
+		});
+		int wagonLoad = clientLoad(context, ids[0]);
+		int flatLoad = clientLoad(context, ids[1]);
+		int doorsAfter = clientLoad(context, ids[2]);
+		log("loaders: wagon %d (chest %d), flat %d (chest %d), van %d (chest %d), comparator %d; client loads %d %d, van doors %d then %d".formatted(
+				counts[0], counts[1], counts[2], counts[3], counts[4], counts[5], counts[6], wagonLoad, flatLoad, doorsWhileWorking, doorsAfter));
+		check(counts[0] == 640 && counts[1] == 0, "goods loader fills an open wagon from the chest behind it (%d of 640)".formatted(counts[0]));
+		check(counts[2] == 1280 && counts[3] == 0, "goods loader fills a container flat (%d of 1280)".formatted(counts[2]));
+		check(counts[4] == 0 && counts[5] == 768, "goods unloader empties a box van into the chest behind it (%d of 768)".formatted(counts[5]));
+		check(wagonLoad == 2 && flatLoad == 3, "players see the load: open wagon level %d (want 2), container flat level %d (want 3)".formatted(wagonLoad, flatLoad));
+		check(doorsWhileWorking == 1 && doorsAfter == 0, "box van doors open while it's unloaded, shut after (%d, then %d)".formatted(doorsWhileWorking, doorsAfter));
+		// 640 cobblestone in 27 slots: 10/27 full, so 1 + floor(10/27 * 14) = 6
+		check(counts[6] == 6, "a comparator reads how full the wagon under the loader is (%d, want 6)".formatted(counts[6]));
+	}
+
+	/** One of each load level side by side, for the screenshot and the client's view. */
+	private void freightLineupTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line, x + 22, y, line));
+		int[] stacks = {0, 3, 10, 17, 27};
+		for (int k = 0; k < 5; k++) {
+			server.runCommand("summon ironhorse:goods_wagon %.1f %d %.1f".formatted(x + k * 2.5 + 0.5, y, line + 0.5));
+		}
+		server.runCommand("summon ironhorse:container_flat %.1f %d %.1f".formatted(x + 13.0, y, line + 0.5));
+		server.runCommand("summon ironhorse:container_flat %.1f %d %.1f".formatted(x + 15.5, y, line + 0.5));
+		server.runCommand("summon ironhorse:box_van %.1f %d %.1f".formatted(x + 18.0, y, line + 0.5));
+		context.waitTicks(5);
+		int[] ids = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			int[] result = new int[5];
+			for (int k = 0; k < 5; k++) {
+				FreightWagonEntity wagon = wagonNear(level, ModEntities.GOODS_WAGON, x + k * 2.5 + 0.5, y, line + 0.5);
+				fill(wagon, Items.BARREL, stacks[k]);
+				result[k] = wagon.getId();
+			}
+			fill(wagonNear(level, ModEntities.CONTAINER_FLAT, x + 13.0, y, line + 0.5), Items.BRICKS, 8);
+			fill(wagonNear(level, ModEntities.CONTAINER_FLAT, x + 15.5, y, line + 0.5), Items.BRICKS, 30);
+			return result;
+		});
+		context.waitTicks(20);
+		StringBuilder seen = new StringBuilder();
+		boolean right = true;
+		for (int k = 0; k < 5; k++) {
+			int load = clientLoad(context, ids[k]);
+			seen.append(load).append(' ');
+			right &= load == k;
+		}
+		check(right, "open wagons holding 0, 3, 10, 17 and 27 stacks show load levels 0 to 4 (saw %s)".formatted(seen.toString().trim()));
+		// Eye 1.62 above the feet: looking down 30 degrees to the middle of the five open wagons.
+		server.runCommand("tp @a %.1f %.1f %.1f 180 30".formatted(x + 5.5, y + 3.5, line + 8.0));
+		context.waitTicks(1);
+		cleanScreenshot(context, "32_freight_lineup");
+	}
+
+	/**
+	 * An automatic goods train: loaded at the station, unloaded at the buffer stop at the far end.
+	 * It must wait until the work is done each time, then carry on.
+	 */
+	private void freightRunTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 10, y, line, x + 40, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=east]".formatted(x - 11, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 41, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:station_stop_board[facing=west]".formatted(x + 15, y, line - 2));
+		server.runCommand("summon ironhorse:locomotive %.2f %d %.2f".formatted(x + 5.5, y, line + 0.5));
+		server.runCommand("summon ironhorse:goods_wagon %.2f %d %.2f".formatted(x + 3.8, y, line + 0.5));
+		// Loader where the wagon stops at the station (engine about x+13.4, wagon 1.7 behind),
+		// unloader where it stops at the far buffer stop (engine about x+38.9).
+		for (int[] spot : new int[][] {{x + 11, 1}, {x + 37, 0}}) {
+			server.runCommand("setblock %d %d %d minecraft:chest[facing=south]".formatted(spot[0], y, line + 2));
+		}
+		AABB box = new AABB(x - 12, y - 2, line - 3, x + 43, y + 3, line + 3);
+		context.waitTicks(5);
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
+			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
+			Couplings.couple(carts.get(0), carts.get(1));
+			((LocomotiveEntity) carts.get(0)).addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 10);
+			fill(containerAt(level, new BlockPos(x + 11, y, line + 2)), Items.WHEAT, 20);
+			return true;
+		});
+		server.runCommand("setblock %d %d %d ironhorse:goods_loader[facing=north]".formatted(x + 11, y, line + 1));
+		server.runCommand("setblock %d %d %d ironhorse:goods_unloader[facing=north]".formatted(x + 37, y, line + 1));
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+		server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
+
+		int stationStopped = -1, stationLeft = -1, endStopped = -1, endLeft = -1;
+		int loadedAtDeparture = -1;
+		boolean screenshot = false;
+		for (int i = 0; i < 150; i++) {
+			context.waitTicks(10);
+			double[] sample = server.computeOnServer(s -> {
+				LocomotiveEntity e = engineNear(singleplayer, box);
+				AbstractMinecart wagon = Couplings.followerOf(e);
+				return new double[] {e.getX(), e.getDeltaMovement().x, wagon == null ? -1 : countItems((Container) wagon)};
+			});
+			boolean stopped = Math.abs(sample[1]) < 1.0E-3;
+			boolean atStation = Math.abs(sample[0] - (x + 13.5)) < 3.0;
+			boolean atEnd = sample[0] > x + 33;
+			int tick = i * 10;
+			if (stopped && atStation && stationStopped < 0) {
+				stationStopped = tick;
+			} else if (!stopped && stationStopped >= 0 && stationLeft < 0) {
+				stationLeft = tick;
+				loadedAtDeparture = (int) sample[2];
+			}
+			if (stopped && atEnd && endStopped < 0) {
+				endStopped = tick;
+			} else if (!stopped && endStopped >= 0 && endLeft < 0) {
+				endLeft = tick;
+			}
+			if (stationStopped >= 0 && !screenshot && tick - stationStopped >= 100) {
+				screenshot = true;
+				server.runCommand("tp @a %.1f %.1f %.1f 20 25".formatted(x + 14.0, y + 2.5, line - 4.5));
+				context.waitTicks(1);
+				cleanScreenshot(context, "33_goods_train_loading");
+				server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
+			}
+			if (endLeft >= 0) {
+				break;
+			}
+		}
+		int delivered = server.computeOnServer(s -> countItems(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x + 37, y, line + 2))));
+		log("goods train: station stop %d-%d (%d ticks, %d items aboard on leaving), end stop %d-%d (%d ticks), %d delivered".formatted(
+				stationStopped, stationLeft, stationLeft - stationStopped, loadedAtDeparture, endStopped, endLeft, endLeft - endStopped, delivered));
+		// 1280 wheat at 4 items a tick is 320 ticks: longer than the usual 160-tick station stop.
+		check(stationLeft - stationStopped >= 300 && loadedAtDeparture == 1280,
+				"automatic goods train waits at the station until it's loaded (%d ticks, %d of 1280 aboard)".formatted(stationLeft - stationStopped, loadedAtDeparture));
+		check(endLeft - endStopped >= 300 && delivered == 1280,
+				"automatic goods train waits at the end of the line until it's unloaded (%d ticks, %d of 1280 delivered)".formatted(endLeft - endStopped, delivered));
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
 	}
 
 

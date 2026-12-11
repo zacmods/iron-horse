@@ -10,6 +10,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | ![Driver's view](docs/screenshots/driver-view.jpg) | ![Level crossing](docs/screenshots/level-crossing.jpg) |
 | ![The locomotive](docs/screenshots/locomotive-front.jpg) | ![Station](docs/screenshots/station.jpg) |
 | ![Held at a red signal](docs/screenshots/held-at-red-signal.jpg) | ![Points lever switched to the branch](docs/screenshots/points-lever.jpg) |
+| ![Goods train loading at a station](docs/screenshots/goods-train-loading.jpg) | ![Open goods wagons from empty to full](docs/screenshots/freight-lineup.jpg) |
 
 *Screenshots from the automated in-game test.*
 
@@ -27,6 +28,9 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | **Coal Wagon** | Open wagon heaped with coal. |
 | **Log Wagon** | Flatcar with stakes and a load of spruce logs. |
 | **Train Coupler** | Links any minecarts (vanilla chest, hopper, TNT and furnace carts included) into a train that follows the locomotive, pulling and pushing. |
+| **Open Goods Wagon** | 27-slot wagon. Crates and sacks pile up in it as it fills. |
+| **Container Flat** | 36-slot flat wagon. One shipping container appears when it has goods, two when it's over half full. |
+| **Box Van** | 27-slot covered van. Its doors slide open while it's being loaded or unloaded. |
 | **Coal tender** | Couple a chest or hopper minecart directly behind the engine and it shovels fuel from it automatically. |
 
 **Track and lineside**
@@ -40,6 +44,13 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | **Whistle Post** | The classic "W" sign. Locomotives passing it blow their whistle automatically. |
 | **Crossing Signal** | Crossbuck with two red lamps. Give it redstone (a detector rail is perfect) and the lamps flash alternately while a bell rings. |
 | **Crossing Gate** | Barrier arm that lowers across the road while powered. Wire it to the same detector rail as the crossing signal. The arm is for show: it doesn't stop players or mobs. |
+
+**Freight**
+
+| Thing | What it does |
+|---|---|
+| **Goods Loader** | Gantry with a chute over the track. Fills the stopped wagon under the chute from the chest (or barrel, hopper...) behind or on top of it. |
+| **Goods Unloader** | Empties the stopped wagon under its chute into the container behind or under it. |
 
 **Station**
 
@@ -77,6 +88,25 @@ looking along the track, at a steady speed, with nobody aboard. It:
 
 Right-click it with the clock again to switch it off. If you're riding it, pressing W or S takes
 the controls back.
+
+### Freight
+
+Goods wagons open like chests (right-click) and work with hoppers like vanilla chest minecarts.
+For a proper goods yard:
+
+1. Put a **Goods Loader** beside the track, placed while looking at the track, so its chute is over
+   the rails. Put a chest behind it (or on top of it).
+2. Stop a goods wagon under the chute: it fills at 4 items a tick. Only stopped wagons are worked,
+   so trains running through are left alone.
+3. At the other end, a **Goods Unloader** empties wagons into the chest behind (or under) it.
+
+Redstone power pauses a loader. A comparator next to one reads how full the wagon under its chute
+is, so you can, for example, turn a signal green when the wagon is full.
+
+Automatic trains stop as usual at station boards and buffer stops, and then **wait until the
+loading or unloading has finished** (up to a minute) before moving on. Put a station stop board
+where your goods train should stop, line the loaders up with where its wagons come to rest, and the
+railway runs your deliveries for you.
 
 ### Signals
 
@@ -132,6 +162,11 @@ of the road. Finish each end of the line with a buffer stop.
 - **Platform Bench** (x2): 3 wooden slabs, 2 iron nuggets.
 - **Station Clock**: clock on an iron ingot (vertical).
 - **Points Lever**: lime dye, lever, iron ingot (vertical).
+- **Open Goods Wagon**: minecart, chest, 2 planks, 2 iron ingots (`PCP / IMI`).
+- **Box Van**: minecart, chest, 5 planks, 2 iron ingots (`PPP / PCP / IMI`).
+- **Container Flat**: minecart, 2 chests, 3 iron ingots (`CIC / IMI`).
+- **Goods Loader**: hopper, yellow dye, 4 iron ingots (`IYI / IHI`).
+- **Goods Unloader**: hopper, blue dye, 4 iron ingots (`IBI / IHI`).
 
 ## Building the jar
 
@@ -197,7 +232,9 @@ src/main/java/com/ironhorse/
   train/LeaderTrail           the path a car's leader has travelled
   train/TrainInteractions     coupler and fuelling right-clicks
   entity/WagonEntity          coach, caboose, coal and log wagons (one class, four types)
-  block/                      buffer stop, crossing signal, points lever, plus shared classes for the
+  entity/FreightWagonEntity   goods wagon, container flat, box van (container carts)
+  train/FreightActivity       when each wagon was last loaded or unloaded
+  block/                      buffer stop, crossing signal, points lever, goods loader/unloader, plus shared classes for the
                               redstone-switched pieces (PoweredFacingBlock) and decorations
                               (DecorativeFacingBlock)
   mixin/AbstractMinecartMixin hooks every minecart into couplings
