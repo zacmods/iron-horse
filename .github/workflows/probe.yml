@@ -17,6 +17,9 @@ jobs:
           J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20); echo "$J"
           JAR=$(echo "$J" | xargs ls -S | head -1); echo "USING $JAR"
           FAPI=$(find ~/.gradle -name 'fabric-object-builder-api*.jar' | grep -v sources | head -1); echo "FAPI $FAPI"
-          for c in net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer net.minecraft.world.entity.vehicle.minecart.MinecartChest net.minecraft.world.entity.vehicle.ContainerEntity net.minecraft.world.level.block.entity.HopperBlockEntity net.minecraft.world.level.block.entity.BlockEntityType net.minecraft.world.level.block.BaseEntityBlock net.minecraft.world.level.block.EntityBlock net.minecraft.world.level.block.entity.BlockEntity net.minecraft.world.Containers net.minecraft.world.inventory.ChestMenu net.minecraft.world.inventory.AbstractContainerMenu; do echo "=== $c"; javap -cp "$JAR" -p "$c" 2>&1 | grep -v "lambda\$" | head -120; done
-          ls $(dirname "$FAPI") ; javap -cp "$FAPI" -p net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder 2>&1 | head -30
-          find ~/.gradle -name 'fabric-transfer-api*.jar' | head -2
+          javap -cp "$JAR" -p -c net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer | sed -n '/AbstractMinecartContainer(net.minecraft.world.entity.EntityType/,/return/p' | head -20
+          javap -cp "$JAR" -p net.minecraft.world.level.block.state.BlockBehaviour | grep -E " (tick|onPlace|neighborChanged|affectNeighborsAfterRemoval|onRemove|useWithoutItem|setPlacedBy|hasAnalogOutputSignal|getAnalogOutputSignal)\("
+          javap -cp "$JAR" -p net.minecraft.world.level.block.Block | grep -E " (setPlacedBy|playerWillDestroy)\("
+          javap -cp "$JAR" -p net.minecraft.world.inventory.MenuType | grep GENERIC
+          javap -cp "$JAR" -p net.minecraft.world.entity.vehicle.minecart.AbstractMinecart | grep -E "DisplayBlock|DisplayOffset|getDropItem|getPickResult"
+          javap -cp "$JAR" -p net.minecraft.world.level.ScheduledTickAccess net.minecraft.world.level.LevelAccessor 2>/dev/null | grep -E "scheduleTick"
