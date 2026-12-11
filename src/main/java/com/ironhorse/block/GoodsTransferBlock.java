@@ -125,9 +125,11 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 			if (from instanceof WorldlyContainer worldly && !worldly.canTakeItemThroughFace(slot, stack, fromFace)) {
 				continue;
 			}
-			ItemStack attempt = stack.copyWithCount(Math.min(budget, stack.getCount()));
-			ItemStack rest = HopperBlockEntity.addItem(from, to, attempt, toFace);
-			int moved = attempt.getCount() - rest.getCount();
+			// Note the count first: addItem shrinks the stack it's given (or puts that very stack
+			// into the target) and returns what's left, so the copy can't be counted afterwards.
+			int offered = Math.min(budget, stack.getCount());
+			ItemStack rest = HopperBlockEntity.addItem(from, to, stack.copyWithCount(offered), toFace);
+			int moved = offered - rest.getCount();
 			if (moved > 0) {
 				from.removeItem(slot, moved);
 				budget -= moved;
