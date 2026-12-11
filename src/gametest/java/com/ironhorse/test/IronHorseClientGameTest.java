@@ -1397,7 +1397,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(r[0] != null && r[1] == null, "the turntable refuses a coupled engine and turns an uncoupled one");
 		check("EAST_WEST".equals(r[2]) && Math.abs(Math.abs((Float) r[4]) - 180.0F) < 1.0F && Math.abs((Float) r[3] - 90.0F) < 1.0F,
 				"a quarter turn swings the rail and the engine from facing north to facing east");
-		server.runCommand("tp @a %.1f %.1f %.1f -30 25".formatted(x - 3.0, y + 3.0, line + 5.0));
+		server.runCommand("tp @a %.1f %.1f %.1f -150 30".formatted(x - 2.5, y + 2.5, line + 5.0));
 		context.waitTicks(1);
 		cleanScreenshot(context, "41_turntable");
 		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));

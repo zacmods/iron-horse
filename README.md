@@ -59,6 +59,18 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | **Goods Loader** | Gantry with a chute over the track. Fills the stopped wagon under the chute from the chest (or barrel, hopper...) behind or on top of it. |
 | **Goods Unloader** | Empties the stopped wagon under its chute into the container behind or under it. |
 
+**Big structures and working gadgets**
+
+| Thing | What it does |
+|---|---|
+| **Water Tower** | Two blocks high, tank on top, spout swung out over the track. A steam engine that stops under the spout takes water for a few seconds; automatic trains wait for it. |
+| **Coaling Stage** | Timber coal stage with a chute over the track. Fuels a stopped steam or diesel engine from the container behind it (or on top), with whatever that engine burns. Redstone pauses it; a comparator reads the engine's fuel. |
+| **Tunnel Portal** | Stone arch three blocks wide and high. Place it in the block just above the rail where your tunnel starts, facing out. Trains pass through it. |
+| **Girder Bridge** | Steel deck girders with low trusses along both sides. Place it looking along the line, lay the rail on top. |
+| **Bridge Pier** | Stone pier to stack under a bridge. |
+| **Departure Board** | Watches the line by itself: **DUE** with the seconds until the next train arrives, **HERE** (with the seconds until an automatic train leaves), **GONE** after it's left. A comparator reads 15 / 10 / 5. |
+| **Turntable** | Lay a straight rail on it. Right-click (sneak for the other way) or pulse it with redstone: it turns the rail and the uncoupled engine or cart on it a quarter turn. |
+
 **Station**
 
 | Thing | What it does |
@@ -129,6 +141,13 @@ Vanilla rails already switch at T-junctions when they're powered. Put a **Points
 junction rail and pull it: the junction switches to the branch and the disc turns yellow. Pull it
 back for the main line.
 
+### The Railway Guide
+
+Every player gets the **Iron Horse Railway Guide** the first time they join a world with the mod:
+a written book covering every piece, how to drive, couple, run trains automatically, signal, load
+freight, and every recipe. Its text comes from the language file, so it stays up to date with
+the mod. A book and a rail make another copy.
+
 ### Paint
 
 Right-click an engine or coach with any dye to repaint its livery in that colour; the lining,
@@ -193,6 +212,14 @@ of the road. Finish each end of the line with a buffer stop.
 - **Sleeping Car**: passenger coach + any bed (shapeless).
 - **Observation Car**: passenger coach + spyglass (shapeless).
 - **Mail Van**: box van + paper + red dye (shapeless).
+- **Coaling Stage**: hopper, coal block, 2 planks, 2 iron ingots (`IHI / PCP`).
+- **Water Tower**: cauldron, 2 planks, 4 sticks (`PCP / S S / S S`).
+- **Tunnel Portal**: 5 stone bricks in an arch (`SSS / S S`).
+- **Girder Bridge** (x4): 5 iron ingots (`I I / III`).
+- **Bridge Pier** (x3): 3 stone bricks in a column.
+- **Departure Board**: 3 iron ingots, 2 glowstone dust, comparator (`III / GCG`).
+- **Turntable**: 3 rails, piston, 2 smooth stone (`RRR / SPS`).
+- **Railway Guide**: book + rail (shapeless).
 
 ## Building the jar
 
@@ -256,13 +283,15 @@ src/main/java/com/ironhorse/
   entity/LocomotiveEntity     the engines (steam, diesel, electric): throttle, fuel, smoke, sound, HUD
   entity/PaintableMinecart    engines and coaches that take paint
   train/Paints                which dye gives which paint
+  train/GuideBook             the Railway Guide, and handing it out on first join
   train/Couplings             train physics: each car follows the path of the car in front
   train/LeaderTrail           the path a car's leader has travelled
   train/TrainInteractions     coupler and fuelling right-clicks
   entity/WagonEntity          coaches, caboose, coal and log wagons (one class, several types)
   entity/FreightWagonEntity   goods wagon, container flat, box van, mail van (container carts)
   train/FreightActivity       when each wagon was last loaded or unloaded
-  block/                      buffer stop, crossing signal, points lever, goods loader/unloader, plus shared classes for the
+  block/                      buffer stop, crossing signal, points lever, goods loader/unloader, water tower,
+                              coaling stage, tunnel portal, girder bridge, departure board, turntable, plus shared classes for the
                               redstone-switched pieces (PoweredFacingBlock) and decorations
                               (DecorativeFacingBlock)
   mixin/AbstractMinecartMixin hooks every minecart into couplings
@@ -280,7 +309,6 @@ All textures, models and sounds are original and were generated procedurally for
 ## Ideas for later versions
 
 - Longer vehicles with their own entity models instead of minecart-sized bodies.
-- A "next train" departure board driven by detector rails.
 - Signals that automatically block-protect a section of track.
 - Sitting on platform benches; a lowered crossing gate that actually blocks the road.
 - Chunk loading while a train is running.
