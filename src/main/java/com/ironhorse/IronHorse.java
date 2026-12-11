@@ -38,7 +38,8 @@ public class IronHorse implements ModInitializer {
 		ModAttachments.init();
 		ModNetworking.init();
 		TrainInteractions.init();
-		ServerTickEvents.END_WORLD_TICK.register(Couplings::steerFollowers);
+		// Steer coupled cars after every cart in every level has moved this tick.
+		ServerTickEvents.END_SERVER_TICK.register(server -> server.getAllLevels().forEach(Couplings::steerFollowers));
 
 		LOGGER.info("Iron Horse loaded. All aboard!");
 	}
