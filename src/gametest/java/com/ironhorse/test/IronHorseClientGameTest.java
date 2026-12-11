@@ -1172,8 +1172,14 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		context.getInput().holdKeyFor(options -> options.keyUse, 1);
-		context.waitTicks(10);
-		boolean open = context.computeOnClient(client -> client.screen instanceof BookViewScreen);
+		boolean open;
+		try {
+			context.waitForScreen(BookViewScreen.class);
+			open = true;
+		} catch (RuntimeException | AssertionError e) {
+			open = false;
+		}
+		context.waitTicks(5);
 		check(open, "right-clicking the guide opens it");
 		for (int page = 1; page <= GuideBook.PAGE_COUNT && open; page++) {
 			context.takeScreenshot("guide_%02d".formatted(page));
