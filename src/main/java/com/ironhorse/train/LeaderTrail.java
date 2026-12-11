@@ -25,8 +25,14 @@ final class LeaderTrail {
 		this.leader = leader;
 	}
 
-	/** Adds the leader's current position, trimming anything it has backed over. */
-	void record(Vec3 position, double keepLength) {
+	/**
+	 * Adds the leader's current position, trimming anything it has backed over. When the leader
+	 * has backed over the whole trail and is still pushing towards the follower, the trail is just
+	 * the leader's position, so the follower is held straight in front of it. (Keeping a point
+	 * the leader had already backed past would put that point on the wrong side of the leader,
+	 * and steer the follower into it.)
+	 */
+	void record(Vec3 position, double keepLength, Vec3 follower) {
 		// Backing up: the new point is nearer the second-newest point than the newest is.
 		while (this.points.size() >= 2) {
 			Vec3 newest = this.points.get(this.points.size() - 1);
@@ -36,6 +42,10 @@ final class LeaderTrail {
 			} else {
 				break;
 			}
+		}
+		if (this.points.size() == 1 && position.distanceToSqr(follower) < this.points.get(0).distanceToSqr(follower)) {
+			this.points.set(0, position);
+			return;
 		}
 		if (this.points.isEmpty() || position.distanceToSqr(this.points.get(this.points.size() - 1)) >= MIN_STEP * MIN_STEP) {
 			this.points.add(position);

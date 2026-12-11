@@ -285,7 +285,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				AbstractMinecart next;
 				while ((next = Couplings.followerOf(current)) != null && count < 10) {
 					gap = Math.max(gap, next.distanceTo(current));
-					closest = Math.min(closest, next.distanceTo(current));
+					if (!nearLoopCorner(next, a, b, c, d) && !nearLoopCorner(current, a, b, c, d)) {
+						// Only pairs on straight track: across a corner the straight line between two
+						// cars is shorter than the track between them.
+						closest = Math.min(closest, next.distanceTo(current));
+					}
 					current = next;
 					count++;
 				}
@@ -323,11 +327,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				int bx = (int) Math.floor(sample[1]);
 				int bz = (int) Math.floor(sample[2]);
 				boolean nearCurve = (Math.abs(bx - a) <= 1 || Math.abs(bx - b) <= 1) && (Math.abs(bz - c) <= 1 || Math.abs(bz - d) <= 1);
+				closestOnStraight = Math.min(closestOnStraight, sample[8]);
 				if (nearCurve) {
 					curveSpeedSum += speed;
 					curveSamples++;
 				} else {
-					closestOnStraight = Math.min(closestOnStraight, sample[8]);
 					straightSpeedSum += speed;
 					straightSamples++;
 				}
@@ -490,6 +494,13 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("ride @p dismount");
 	}
 
+	private static boolean nearLoopCorner(AbstractMinecart cart, int a, int b, int c, int d) {
+		double cx = cart.getX();
+		double cz = cart.getZ();
+		return (Math.abs(cx - (a + 0.5)) < 2.5 || Math.abs(cx - (b + 0.5)) < 2.5)
+				&& (Math.abs(cz - (c + 0.5)) < 2.5 || Math.abs(cz - (d + 0.5)) < 2.5);
+	}
+
 	private static LocomotiveEntity engineNear(TestSingleplayerContext singleplayer, AABB box) {
 		List<LocomotiveEntity> engines = singleplayer.getConnection().getServerLevel()
 				.getEntitiesOfClass(LocomotiveEntity.class, box, e -> true);
@@ -600,6 +611,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			double speed = Math.sqrt(sample[1] * sample[1] + sample[2] * sample[2]);
 			maxX = Math.max(maxX, ex);
 			if (sample[3] > 0) {
+				if (sample[3] < 1.6) {
+					log("shuttle gap %.2f at tick %d, engine x+%.2f moving %.3f".formatted(sample[3], i * 10, ex - x, sample[1]));
+				}
 				minGap = Math.min(minGap, sample[3]);
 			}
 			if (sample[1] > 0.05) {
