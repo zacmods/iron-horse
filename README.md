@@ -11,6 +11,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | ![The locomotive](docs/screenshots/locomotive-front.jpg) | ![Station](docs/screenshots/station.jpg) |
 | ![Held at a red signal](docs/screenshots/held-at-red-signal.jpg) | ![Points lever switched to the branch](docs/screenshots/points-lever.jpg) |
 | ![Goods train loading at a station](docs/screenshots/goods-train-loading.jpg) | ![Open goods wagons from empty to full](docs/screenshots/freight-lineup.jpg) |
+| ![Diesel, electric and the new coaches](docs/screenshots/new-rolling-stock.jpg) | ![Engines and coaches repainted with dye](docs/screenshots/painted-stock.jpg) |
 
 *Screenshots from the automated in-game test.*
 
@@ -23,7 +24,12 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | Thing | What it does |
 |---|---|
 | **Steam Locomotive** | The engine you drive. Burns coal, charcoal or coal blocks. Smokes, chuffs faster as it speeds up, whistles. |
+| **Diesel Shunter** | Rail-blue shunter with wasp-striped buffer beams. Burns anything a furnace does, worth what a furnace would get from it. A little slower than steam but quicker off the mark; puffs exhaust, sounds a horn. |
+| **Electric Locomotive** | Crimson box-cab with a pantograph. No fuel: it charges whenever it's on a switched-on powered rail (full in 3 seconds standing still), throwing sparks. The fastest engine; hums, sounds a horn. |
 | **Passenger Coach** | Open-sided coach in crimson lake with bench seats and a clerestory roof. |
+| **Dining Car** | Umber and cream, with laid tables, chairs and warm lamps over each table. |
+| **Sleeping Car** | Midnight blue with two-tier bunks. |
+| **Observation Car** | Teal, with armchairs, a glazed dome and an open rear balcony with a brass railing. Put it at the back. |
 | **Caboose** | Red brake van with a cupola, stove pipe and tail lamps. Put it at the end of the train. |
 | **Coal Wagon** | Open wagon heaped with coal. |
 | **Log Wagon** | Flatcar with stakes and a load of spruce logs. |
@@ -31,6 +37,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | **Open Goods Wagon** | 27-slot wagon. Crates and sacks pile up in it as it fills. |
 | **Container Flat** | 36-slot flat wagon. One shipping container appears when it has goods, two when it's over half full. |
 | **Box Van** | 27-slot covered van. Its doors slide open while it's being loaded or unloaded. |
+| **Mail Van** | Post-office red box van for 27 stacks; doors open while it's worked, showing mail sacks. |
 | **Coal tender** | Couple a chest or hopper minecart directly behind the engine and it shovels fuel from it automatically. |
 
 **Track and lineside**
@@ -122,6 +129,19 @@ Vanilla rails already switch at T-junctions when they're powered. Put a **Points
 junction rail and pull it: the junction switches to the branch and the disc turns yellow. Pull it
 back for the main line.
 
+### Paint
+
+Right-click an engine or coach with any dye to repaint its livery in that colour; the lining,
+windows, lamps and ironwork stay as they are. A water bucket washes it back to the original
+colours (and keeps its water). Goods wagons keep their working colours.
+
+### Electric lines
+
+An electric engine needs no fuel, but it only charges on a **powered rail that's switched on**.
+A short stretch of powered rail with redstone blocks (or a lever) under it at each station makes a
+charging point: the engine charges in seconds as it stops or runs over it, and a full charge lasts
+about five minutes of running. Its HUD shows the charge, and "Charging" while it fills.
+
 ### Coupling
 
 1. Use the coupler on the cart in **front** (for example the locomotive).
@@ -167,6 +187,12 @@ of the road. Finish each end of the line with a buffer stop.
 - **Container Flat**: minecart, 2 chests, 3 iron ingots (`CIC / IMI`).
 - **Goods Loader**: hopper, yellow dye, 4 iron ingots (`IYI / IHI`).
 - **Goods Unloader**: hopper, blue dye, 4 iron ingots (`IBI / IHI`).
+- **Diesel Shunter**: minecart, furnace, 2 pistons, 5 iron ingots (`III / PFP / IMI`).
+- **Electric Locomotive**: minecart, lightning rod, copper block, 2 redstone, 4 iron ingots (`ILI / RCR / IMI`).
+- **Dining Car**: passenger coach + smoker (shapeless).
+- **Sleeping Car**: passenger coach + any bed (shapeless).
+- **Observation Car**: passenger coach + spyglass (shapeless).
+- **Mail Van**: box van + paper + red dye (shapeless).
 
 ## Building the jar
 
@@ -227,12 +253,14 @@ python3 sounds.py ../../src/main/resources/assets/ironhorse/sounds
 ```
 src/main/java/com/ironhorse/
   IronHorse.java              mod entry point
-  entity/LocomotiveEntity     the engine: throttle, fuel, smoke, sound, HUD
+  entity/LocomotiveEntity     the engines (steam, diesel, electric): throttle, fuel, smoke, sound, HUD
+  entity/PaintableMinecart    engines and coaches that take paint
+  train/Paints                which dye gives which paint
   train/Couplings             train physics: each car follows the path of the car in front
   train/LeaderTrail           the path a car's leader has travelled
   train/TrainInteractions     coupler and fuelling right-clicks
-  entity/WagonEntity          coach, caboose, coal and log wagons (one class, four types)
-  entity/FreightWagonEntity   goods wagon, container flat, box van (container carts)
+  entity/WagonEntity          coaches, caboose, coal and log wagons (one class, several types)
+  entity/FreightWagonEntity   goods wagon, container flat, box van, mail van (container carts)
   train/FreightActivity       when each wagon was last loaded or unloaded
   block/                      buffer stop, crossing signal, points lever, goods loader/unloader, plus shared classes for the
                               redstone-switched pieces (PoweredFacingBlock) and decorations
@@ -252,7 +280,6 @@ All textures, models and sounds are original and were generated procedurally for
 ## Ideas for later versions
 
 - Longer vehicles with their own entity models instead of minecart-sized bodies.
-- Diesel and electric locomotives (electric ones drawing from powered rails).
 - A "next train" departure board driven by detector rails.
 - Signals that automatically block-protect a section of track.
 - Sitting on platform benches; a lowered crossing gate that actually blocks the road.
