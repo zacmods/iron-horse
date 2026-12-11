@@ -360,16 +360,16 @@ def main():
     shaped('turntable', ['RRR', 'SPS'], {'R': 'minecraft:rail', 'S': 'minecraft:smooth_stone', 'P': 'minecraft:piston'}, category='redstone')
 
     merge_json(os.path.join(ASSETS, 'lang/en_us.json'), {
-        'block.ironhorse.water_tower': 'Water Tower',
-        'block.ironhorse.coaling_stage': 'Coaling Stage',
-        'block.ironhorse.tunnel_portal': 'Tunnel Portal',
-        'block.ironhorse.girder_bridge': 'Girder Bridge',
-        'block.ironhorse.bridge_pier': 'Bridge Pier',
-        'block.ironhorse.departure_board': 'Departure Board',
-        'block.ironhorse.turntable': 'Turntable',
-        'message.ironhorse.turntable_no_rail': 'Lay a straight, flat rail on the turntable first.',
-        'message.ironhorse.turntable_moving': 'Wait for it to stop before turning it.',
-        'message.ironhorse.turntable_coupled': 'Uncouple it first: the turntable turns one vehicle at a time.',
+        'block.zacs_ironhorse.water_tower': 'Water Tower',
+        'block.zacs_ironhorse.coaling_stage': 'Coaling Stage',
+        'block.zacs_ironhorse.tunnel_portal': 'Tunnel Portal',
+        'block.zacs_ironhorse.girder_bridge': 'Girder Bridge',
+        'block.zacs_ironhorse.bridge_pier': 'Bridge Pier',
+        'block.zacs_ironhorse.departure_board': 'Departure Board',
+        'block.zacs_ironhorse.turntable': 'Turntable',
+        'message.zacs_ironhorse.turntable_no_rail': 'Lay a straight, flat rail on the turntable first.',
+        'message.zacs_ironhorse.turntable_moving': 'Wait for it to stop before turning it.',
+        'message.zacs_ironhorse.turntable_coupled': 'Uncouple it first: the turntable turns one vehicle at a time.',
     })
     print('structures written')
 

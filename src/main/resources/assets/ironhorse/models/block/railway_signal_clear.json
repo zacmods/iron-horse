@@ -1,7 +1,0 @@
-{
-  "parent": "ironhorse:block/railway_signal_base",
-  "textures": {
-    "top": "ironhorse:block/lamp_red_off",
-    "bottom": "ironhorse:block/lamp_green_on"
-  }
-}

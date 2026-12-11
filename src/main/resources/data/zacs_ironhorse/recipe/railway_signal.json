@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "minecraft:red_stained_glass",
+    "G": "minecraft:lime_stained_glass",
+    "T": "minecraft:redstone_torch",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " R ",
+    "ITI",
+    " G "
+  ],
+  "result": {
+    "id": "zacs_ironhorse:railway_signal"
+  }
+}

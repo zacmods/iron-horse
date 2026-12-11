@@ -1,7 +1,8 @@
 # Iron Horse
 
-Drivable steam locomotives, train couplings and railway decorations for vanilla rails.
-A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
+By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
+freight, signals, stations, automatic running, and an in-game Railway Guide.
+A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25). MIT licensed.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -226,20 +227,18 @@ of the road. Finish each end of the line with a buffer stop.
 
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
-**Actions** tab and download the `ironhorse-jar` artifact. The file you want is
-`ironhorse-1.1.3+26.3.jar` (not the `-sources` one).
+**Actions** tab and download the `zacs_ironhorse-jar` artifact. The file you want is
+`zacs_ironhorse-1.1.3+26.3.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
 
-## Publishing on Modrinth
+## Publishing on CurseForge
 
-1. Sign in at modrinth.com, then **Create a project** (type: Mod).
-2. Paste `MODRINTH.md` into the description and upload `src/main/resources/assets/ironhorse/icon.png` as the icon.
-3. **Upload a version**: the built jar; loader **Fabric**; game version **26.3**; environment
-   **client and server**; add **Fabric API** as a *required* dependency.
-4. Add the images in `docs/screenshots` to the project's **Gallery**.
-5. Before publishing, change `authors` (and optionally `contact`) in `src/main/resources/fabric.mod.json`.
+The page text (summary, description, changelog and form settings) is in `CURSEFORGE.md`.
+Upload the jar from the latest **build** run (artifact `iron-horse-jar`), with the icon
+`src/main/resources/assets/zacs_ironhorse/icon.png` and the images in `docs/screenshots` for the gallery.
+Fabric API is a required dependency.
 
 ## Automated in-game test
 
@@ -264,7 +263,7 @@ Every texture, block model, sound and data file is produced by the Python script
 cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
-python3 sounds.py ../../src/main/resources/assets/ironhorse/sounds
+python3 sounds.py ../../src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
 `preview.py` renders block models to PNG without starting the game.
@@ -279,7 +278,7 @@ python3 sounds.py ../../src/main/resources/assets/ironhorse/sounds
 ## Project layout
 
 ```
-src/main/java/com/ironhorse/
+src/main/java/com/zacmods/ironhorse/
   IronHorse.java              mod entry point
   entity/LocomotiveEntity     the engines (steam, diesel, electric): throttle, fuel, smoke, sound, HUD
   entity/PaintableMinecart    engines and coaches that take paint
@@ -298,10 +297,10 @@ src/main/java/com/ironhorse/
   mixin/AbstractMinecartMixin hooks every minecart into couplings
   network/                    driver key input, client to server
   registry/                   blocks, items, entity, sounds, data attachment
-src/client/java/com/ironhorse/client/IronHorseClient   renderers, cab view, key forwarding
+src/client/java/com/zacmods/ironhorse/client/IronHorseClient   renderers, cab view, key forwarding
 src/gametest/                                           automated in-game test
 tools/assetgen/                                         scripts that generate the art and data
-src/main/resources/assets/ironhorse/                    models, textures, sounds, lang
+src/main/resources/assets/zacs_ironhorse/                    models, textures, sounds, lang
 src/main/resources/data/                                recipes, loot tables, tags
 ```
 
