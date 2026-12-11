@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "paint=0": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view"
+    },
+    "paint=1": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_white"
+    },
+    "paint=2": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_orange"
+    },
+    "paint=3": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_magenta"
+    },
+    "paint=4": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_light_blue"
+    },
+    "paint=5": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_yellow"
+    },
+    "paint=6": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_lime"
+    },
+    "paint=7": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_pink"
+    },
+    "paint=8": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_gray"
+    },
+    "paint=9": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_light_gray"
+    },
+    "paint=10": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_cyan"
+    },
+    "paint=11": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_purple"
+    },
+    "paint=12": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_blue"
+    },
+    "paint=13": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_brown"
+    },
+    "paint=14": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_green"
+    },
+    "paint=15": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_red"
+    },
+    "paint=16": {
+      "model": "zacs_ironhorse:block/locomotive_cab_view_black"
+    }
+  }
+}

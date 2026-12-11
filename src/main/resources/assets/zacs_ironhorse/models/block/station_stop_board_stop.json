@@ -1,0 +1,6 @@
+{
+  "parent": "zacs_ironhorse:block/station_stop_board_base",
+  "textures": {
+    "board": "zacs_ironhorse:block/stop_board"
+  }
+}

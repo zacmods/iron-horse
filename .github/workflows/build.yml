@@ -25,8 +25,28 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: check the jar
+        run: |
+          ls -la build/libs
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          echo "jar: $JAR"
+          mkdir -p jarcheck && cd jarcheck && unzip -q -o "../$JAR"
+          cat fabric.mod.json
+          fail=0
+          grep -q '"id": "zacs_ironhorse"' fabric.mod.json || { echo "FAIL mod id"; fail=1; }
+          grep -q '"version": "1.0.0+26.3"' fabric.mod.json || { echo "FAIL version"; fail=1; }
+          grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
+          ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
+          if grep -rIil "supinger" . ; then echo "FAIL real name found"; fail=1; fi
+          if grep -rIl --include=*.json '"ironhorse:\|/ironhorse/' . ; then echo "FAIL old mod id found"; fail=1; fi
+          if ls assets/ironhorse data/ironhorse com/ironhorse 2>/dev/null; then echo "FAIL old folders"; fail=1; fi
+          if grep -rIil "modrinth" . ; then echo "FAIL modrinth mention"; fail=1; fi
+          ls assets/zacs_ironhorse/icon.png
+          echo "classes: $(find com/zacmods -name '*.class' | wc -l)  files: $(find . -type f | wc -l)"
+          [ $fail -eq 0 ] && echo "JAR CHECKS PASSED"
+          exit $fail
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ironhorse-jar
+          name: iron-horse-jar
           path: build/libs/

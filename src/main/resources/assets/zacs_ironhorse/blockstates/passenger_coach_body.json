@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "paint=0": {
+      "model": "zacs_ironhorse:block/passenger_coach_body"
+    },
+    "paint=1": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_white"
+    },
+    "paint=2": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_orange"
+    },
+    "paint=3": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_magenta"
+    },
+    "paint=4": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_light_blue"
+    },
+    "paint=5": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_yellow"
+    },
+    "paint=6": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_lime"
+    },
+    "paint=7": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_pink"
+    },
+    "paint=8": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_gray"
+    },
+    "paint=9": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_light_gray"
+    },
+    "paint=10": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_cyan"
+    },
+    "paint=11": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_purple"
+    },
+    "paint=12": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_blue"
+    },
+    "paint=13": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_brown"
+    },
+    "paint=14": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_green"
+    },
+    "paint=15": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_red"
+    },
+    "paint=16": {
+      "model": "zacs_ironhorse:block/passenger_coach_body_black"
+    }
+  }
+}

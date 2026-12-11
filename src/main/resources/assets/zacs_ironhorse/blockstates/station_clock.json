@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zacs_ironhorse:block/station_clock"
+    },
+    "facing=east": {
+      "model": "zacs_ironhorse:block/station_clock",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zacs_ironhorse:block/station_clock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zacs_ironhorse:block/station_clock",
+      "y": 270
+    }
+  }
+}

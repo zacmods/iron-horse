@@ -293,24 +293,24 @@ def main():
         for name in ('diesel_horn', 'diesel_engine', 'electric_hum')})
 
     lang = {
-        'subtitles.ironhorse.diesel_horn': 'Diesel horn sounds',
-        'subtitles.ironhorse.diesel_engine': 'Diesel engine runs',
-        'subtitles.ironhorse.electric_hum': 'Electric engine hums',
-        'hud.ironhorse.charge': 'Charge %s%%',
-        'hud.ironhorse.charging': 'Charging %s%%',
-        'hud.ironhorse.no_charge': 'No charge: run onto a powered rail',
+        'subtitles.zacs_ironhorse.diesel_horn': 'Diesel horn sounds',
+        'subtitles.zacs_ironhorse.diesel_engine': 'Diesel engine runs',
+        'subtitles.zacs_ironhorse.electric_hum': 'Electric engine hums',
+        'hud.zacs_ironhorse.charge': 'Charge %s%%',
+        'hud.zacs_ironhorse.charging': 'Charging %s%%',
+        'hud.zacs_ironhorse.no_charge': 'No charge: run onto a powered rail',
     }
     for name, title in (('diesel_shunter', 'Diesel Shunter'), ('electric_locomotive', 'Electric Locomotive'),
                         ('dining_car', 'Dining Car'), ('sleeping_car', 'Sleeping Car'),
                         ('observation_car', 'Observation Car'), ('mail_van', 'Mail Van')):
-        lang[f'item.ironhorse.{name}'] = title
-        lang[f'entity.ironhorse.{name}'] = title
+        lang[f'item.zacs_ironhorse.{name}'] = title
+        lang[f'entity.zacs_ironhorse.{name}'] = title
     for body, title in (('diesel_shunter_body', 'Diesel Shunter'), ('diesel_shunter_cab_view', 'Diesel Shunter'),
                         ('electric_locomotive_body', 'Electric Locomotive'),
                         ('electric_locomotive_cab_view', 'Electric Locomotive'), ('dining_car_body', 'Dining Car'),
                         ('sleeping_car_body', 'Sleeping Car'), ('observation_car_body', 'Observation Car'),
                         ('mail_van_body', 'Mail Van')):
-        lang[f'block.ironhorse.{body}'] = title
+        lang[f'block.zacs_ironhorse.{body}'] = title
     merge_json(os.path.join(ASSETS, 'lang/en_us.json'), lang)
     print('rolling stock assets written')
 

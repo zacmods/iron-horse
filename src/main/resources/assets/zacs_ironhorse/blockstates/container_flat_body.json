@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "load=0": {
+      "model": "zacs_ironhorse:block/container_flat_body_0"
+    },
+    "load=1": {
+      "model": "zacs_ironhorse:block/container_flat_body_1"
+    },
+    "load=2": {
+      "model": "zacs_ironhorse:block/container_flat_body_1"
+    },
+    "load=3": {
+      "model": "zacs_ironhorse:block/container_flat_body_2"
+    },
+    "load=4": {
+      "model": "zacs_ironhorse:block/container_flat_body_2"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": "minecraft:lime_dye",
+    "L": "minecraft:lever",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "D",
+    "L",
+    "I"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:points_lever"
+  }
+}

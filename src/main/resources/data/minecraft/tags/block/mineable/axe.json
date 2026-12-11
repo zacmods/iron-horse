@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "ironhorse:platform_bench"
+    "zacs_ironhorse:coaling_stage",
+    "zacs_ironhorse:platform_bench",
+    "zacs_ironhorse:water_tower"
   ]
 }

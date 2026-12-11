@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "zacs_ironhorse:block/station_stop_board_stop"
+    },
+    "facing=north,powered=true": {
+      "model": "zacs_ironhorse:block/station_stop_board_go"
+    },
+    "facing=east,powered=false": {
+      "model": "zacs_ironhorse:block/station_stop_board_stop",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "zacs_ironhorse:block/station_stop_board_go",
+      "y": 90
+    },
+    "facing=south,powered=false": {
+      "model": "zacs_ironhorse:block/station_stop_board_stop",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "zacs_ironhorse:block/station_stop_board_go",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "zacs_ironhorse:block/station_stop_board_stop",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "zacs_ironhorse:block/station_stop_board_go",
+      "y": 270
+    }
+  }
+}
