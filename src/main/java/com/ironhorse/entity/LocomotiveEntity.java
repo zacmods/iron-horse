@@ -33,6 +33,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -103,6 +104,22 @@ public class LocomotiveEntity extends Minecart {
 	private int atStationTicks;
 	private BlockPos lastStopBoard;
 	private BlockPos lastWhistlePost;
+
+	// Automatic running (switched on and off with a clock).
+	/** Cruising notch when running automatically: 4 of 5, about 5.8 blocks per second. */
+	public static final int AUTO_CRUISE_NOTCH = 4;
+	private static final int STATION_DWELL_TICKS = 160;
+	private static final int TERMINUS_DWELL_TICKS = 100;
+	private boolean automatic;
+	private int cruiseNotch = AUTO_CRUISE_NOTCH;
+	private int dwellTicks;
+	private boolean reverseOnDeparture;
+	private boolean bufferBraking;
+	private BlockPos lastBufferStop;
+
+	// Signals: a red railway signal facing the engine holds it until it turns green.
+	private BlockPos signalHold;
+	private int resumeNotch;
 
 	public LocomotiveEntity(EntityType<?> type, Level level) {
 		super(type, level);
@@ -231,14 +248,23 @@ public class LocomotiveEntity extends Minecart {
 		ServerPlayer driver = rider instanceof ServerPlayer player ? player : null;
 
 		if (driver == null) {
-			// Dead man's switch: with nobody at the controls the throttle closes.
 			this.inputForward = false;
 			this.inputBack = false;
 			this.inputWhistle = false;
-			this.notch = 0;
+			if (!this.automatic) {
+				// Dead man's switch: with nobody at the controls the throttle closes.
+				this.notch = 0;
+			}
 		}
 
 		boolean changed = false;
+		if (this.automatic && driver != null
+				&& ((this.inputForward && !this.lastForward) || (this.inputBack && !this.lastBack))) {
+			// A driver touching the controls takes over from automatic running.
+			this.stopAutomatic();
+			driver.sendOverlayMessage(Component.translatable("message.ironhorse.auto_takeover").withStyle(ChatFormatting.YELLOW));
+			this.hudTimer = -30;
+		}
 		if (this.inputForward && !this.lastForward) {
 			changed |= this.stepNotch(1, driver);
 		}
@@ -268,9 +294,15 @@ public class LocomotiveEntity extends Minecart {
 			this.linesideTimer = 0;
 			this.checkLineside(level);
 		}
-		if (this.stationBraking) {
+		this.releaseSignalIfGreen(level);
+		if (this.signalHold != null) {
 			this.notch = 0;
-			this.brakeForStation(level, driver);
+			this.brakeTowardStop();
+		} else if (this.stationBraking || this.bufferBraking) {
+			this.notch = 0;
+			this.brakeForStop(level, driver);
+		} else if (this.automatic) {
+			this.runAutomatically(level);
 		}
 		if (this.atStationTicks > 0) {
 			this.atStationTicks--;
@@ -293,9 +325,12 @@ public class LocomotiveEntity extends Minecart {
 	}
 
 	/**
-	 * Looks for lineside blocks within two blocks of the engine while it moves. An unpowered
-	 * station stop board makes it brake to a halt; a whistle post makes it whistle. Each block
-	 * only triggers once per pass: it is remembered until the engine is more than 5 blocks away.
+	 * Looks for lineside blocks around the engine while it moves. Within two blocks: an unpowered
+	 * station stop board makes it brake to a halt, a whistle post makes it whistle. Up to five and a
+	 * half blocks ahead: a red railway signal facing the engine holds it, and (when running
+	 * automatically) a buffer stop on the line ahead makes it stop and reverse. Stop boards,
+	 * whistle posts and buffer stops trigger once per pass: each is remembered until the engine is
+	 * more than 5 blocks away.
 	 */
 	private void checkLineside(ServerLevel level) {
 		BlockPos here = this.blockPosition();
@@ -305,16 +340,23 @@ public class LocomotiveEntity extends Minecart {
 		if (this.lastWhistlePost != null && farApart(here, this.lastWhistlePost)) {
 			this.lastWhistlePost = null;
 		}
-
-		Vec3 v = this.getDeltaMovement();
-		if (v.x * v.x + v.z * v.z < 0.03 * 0.03) {
-			return;
+		if (this.lastBufferStop != null && farApart(here, this.lastBufferStop)) {
+			this.lastBufferStop = null;
 		}
 
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		if (speed < 0.03) {
+			return;
+		}
+		double ux = v.x / speed;
+		double uz = v.z / speed;
+
+		// Stop boards and whistle posts: right beside the engine.
 		for (int dx = -2; dx <= 2; dx++) {
 			for (int dy = -1; dy <= 1; dy++) {
 				for (int dz = -2; dz <= 2; dz++) {
-					BlockPos pos = new BlockPos(here.getX() + dx, here.getY() + dy, here.getZ() + dz);
+					BlockPos pos = here.offset(dx, dy, dz);
 					BlockState state = level.getBlockState(pos);
 					if (state.is(ModBlocks.STATION_STOP_BOARD)) {
 						if (!pos.equals(this.lastStopBoard)) {
@@ -333,6 +375,48 @@ public class LocomotiveEntity extends Minecart {
 				}
 			}
 		}
+
+		// Signals and buffer stops: along the line ahead of the front of the train. When the
+		// engine is pushing, its cars are in front of it, so it looks that much further.
+		double lead = this.pushedLength(ux, uz);
+		double signalRange = 5.5 + lead;
+		double bufferRange = 3.0 + lead;
+		double reach = Math.max(signalRange, this.automatic ? bufferRange : 0.0);
+		int minX = Mth.floor(Math.min(this.getX(), this.getX() + ux * reach) - 3.0);
+		int maxX = Mth.floor(Math.max(this.getX(), this.getX() + ux * reach) + 3.0);
+		int minZ = Mth.floor(Math.min(this.getZ(), this.getZ() + uz * reach) - 3.0);
+		int maxZ = Mth.floor(Math.max(this.getZ(), this.getZ() + uz * reach) + 3.0);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int bx = minX; bx <= maxX; bx++) {
+			for (int bz = minZ; bz <= maxZ; bz++) {
+				double rx = bx + 0.5 - this.getX();
+				double rz = bz + 0.5 - this.getZ();
+				double along = rx * ux + rz * uz;
+				double lateral = Math.abs(rx * -uz + rz * ux);
+				if (along <= 0.3 || along >= reach || lateral >= 2.6) {
+					continue;
+				}
+				for (int by = here.getY() - 1; by <= here.getY() + 1; by++) {
+					pos.set(bx, by, bz);
+					BlockState state = level.getBlockState(pos);
+					if (state.is(ModBlocks.RAILWAY_SIGNAL)) {
+						if (this.signalHold == null && along > 0.5 && along < signalRange
+								&& !state.getValue(PoweredFacingBlock.POWERED)) {
+							// Only signals whose lamps face the train apply to it.
+							Direction facing = state.getValue(PoweredFacingBlock.FACING);
+							if (facing.getStepX() * ux + facing.getStepZ() * uz < -0.5) {
+								this.signalHold = pos.immutable();
+								this.resumeNotch = this.notch;
+							}
+						}
+					} else if (this.automatic && state.is(ModBlocks.BUFFER_STOP)
+							&& along < bufferRange && lateral < 0.8 && !pos.equals(this.lastBufferStop)) {
+						this.lastBufferStop = pos.immutable();
+						this.bufferBraking = true;
+					}
+				}
+			}
+		}
 	}
 
 	private static boolean farApart(BlockPos a, BlockPos b) {
@@ -342,24 +426,133 @@ public class LocomotiveEntity extends Minecart {
 		return dx * dx + dy * dy + dz * dz > 25;
 	}
 
-	private void brakeForStation(ServerLevel level, ServerPlayer driver) {
+	/** How far the train extends in front of the engine: 0 when pulling, more when pushing. */
+	private double pushedLength(double ux, double uz) {
+		AbstractMinecart first = Couplings.followerOf(this);
+		if (first == null || (first.getX() - this.getX()) * ux + (first.getZ() - this.getZ()) * uz <= 0.0) {
+			return 0.0;
+		}
+		int cars = 0;
+		AbstractMinecart current = this;
+		while (cars < 64 && (current = Couplings.followerOf(current)) != null) {
+			cars++;
+		}
+		return cars * Couplings.SPACING;
+	}
+
+	/** Slows the engine by the station braking rate; returns true once it has stopped. */
+	private boolean brakeTowardStop() {
 		Vec3 v = this.getDeltaMovement();
 		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
 		if (speed > STATION_BRAKING) {
 			double keep = (speed - STATION_BRAKING) / speed;
 			this.setDeltaMovement(v.x * keep, v.y, v.z * keep);
+			return false;
+		}
+		this.setDeltaMovement(0.0, v.y, 0.0);
+		return true;
+	}
+
+	/** Brakes for a station stop board or (automatic only) a buffer stop, and handles arriving. */
+	private void brakeForStop(ServerLevel level, ServerPlayer driver) {
+		if (!this.brakeTowardStop()) {
+			return;
+		}
+		boolean terminus = this.bufferBraking;
+		this.stationBraking = false;
+		this.bufferBraking = false;
+
+		if (terminus) {
+			// End of the line: wait, then head back the other way.
+			this.dwellTicks = TERMINUS_DWELL_TICKS;
+			this.reverseOnDeparture = true;
 			return;
 		}
 
-		this.setDeltaMovement(0.0, v.y, 0.0);
-		this.stationBraking = false;
 		this.atStationTicks = 100;
 		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
 				ModSounds.STATION_CHIME, SoundSource.NEUTRAL, 2.0F, 1.0F);
-		if (driver != null) {
+		if (this.automatic) {
+			this.dwellTicks = STATION_DWELL_TICKS;
+		}
+		if (driver != null && !this.automatic) {
 			driver.sendOverlayMessage(Component.translatable("message.ironhorse.arrived").withStyle(ChatFormatting.AQUA));
 			this.hudTimer = -30; // leave the arrival message up for a couple of seconds
 		}
+	}
+
+	/** A held engine moves off again once its signal shows green (or is removed). */
+	private void releaseSignalIfGreen(ServerLevel level) {
+		if (this.signalHold == null) {
+			return;
+		}
+		BlockState state = level.getBlockState(this.signalHold);
+		if (!state.is(ModBlocks.RAILWAY_SIGNAL) || state.getValue(PoweredFacingBlock.POWERED)) {
+			this.signalHold = null;
+			this.notch = this.automatic ? 0 : this.resumeNotch;
+		}
+	}
+
+	private void runAutomatically(ServerLevel level) {
+		if (this.dwellTicks > 0) {
+			this.notch = 0;
+			if (--this.dwellTicks == 0) {
+				if (this.reverseOnDeparture) {
+					this.cruiseNotch = -this.cruiseNotch;
+					this.reverseOnDeparture = false;
+				}
+				this.notch = this.cruiseNotch;
+				if (this.whistleCooldown <= 0) {
+					this.blowWhistle(level); // right away!
+				}
+			}
+			return;
+		}
+		this.notch = this.cruiseNotch;
+	}
+
+	/**
+	 * Switches automatic running on or off (with a clock). Switching on: the engine runs at a steady
+	 * speed in the direction the player is looking along the track, stops at station boards, obeys
+	 * signals, and reverses at buffer stops. Returns the new state.
+	 */
+	public boolean toggleAutomatic(Vec3 playerLook) {
+		if (this.automatic) {
+			this.stopAutomatic();
+			this.notch = 0;
+			return false;
+		}
+		double len = Math.sqrt(playerLook.x * playerLook.x + playerLook.z * playerLook.z);
+		if (!this.hasHeading && len > 1.0E-4) {
+			this.headingX = playerLook.x / len;
+			this.headingZ = playerLook.z / len;
+			this.hasHeading = true;
+			if (this.level() instanceof ServerLevel level) {
+				Direction along = this.findRailExit(level, this.headingX, this.headingZ);
+				if (along != null) {
+					this.headingX = along.getStepX();
+					this.headingZ = along.getStepZ();
+				}
+			}
+			this.alignModelWithHeading();
+		}
+		boolean forward = playerLook.x * this.headingX + playerLook.z * this.headingZ >= 0.0;
+		this.cruiseNotch = forward ? AUTO_CRUISE_NOTCH : -AUTO_CRUISE_NOTCH;
+		this.automatic = true;
+		this.dwellTicks = 0;
+		this.reverseOnDeparture = false;
+		return true;
+	}
+
+	private void stopAutomatic() {
+		this.automatic = false;
+		this.dwellTicks = 0;
+		this.reverseOnDeparture = false;
+		this.bufferBraking = false;
+	}
+
+	public boolean isAutomatic() {
+		return this.automatic;
 	}
 
 	/**
@@ -397,6 +590,17 @@ public class LocomotiveEntity extends Minecart {
 	}
 
 	private boolean stepNotch(int delta, ServerPlayer driver) {
+		if (this.signalHold != null) {
+			// Held at a red signal: the driver sets the notch to move off with once it clears.
+			int resume = Mth.clamp(this.resumeNotch + delta, MIN_NOTCH, MAX_NOTCH);
+			if (resume == this.resumeNotch) {
+				return false;
+			}
+			this.resumeNotch = resume;
+			this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+					SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.5F, 0.9F);
+			return true;
+		}
 		int next = Mth.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
 		if (next == this.notch) {
 			return false;
@@ -632,7 +836,13 @@ public class LocomotiveEntity extends Minecart {
 		}
 
 		Component mode;
-		if (this.notch > 0) {
+		if (this.signalHold != null) {
+			mode = Component.translatable("hud.ironhorse.signal_hold").withStyle(ChatFormatting.RED);
+		} else if (this.automatic) {
+			mode = this.dwellTicks > 0
+					? Component.translatable("hud.ironhorse.auto_waiting", Mth.ceil(this.dwellTicks / 20.0)).withStyle(ChatFormatting.AQUA)
+					: Component.translatable("hud.ironhorse.auto_running").withStyle(ChatFormatting.AQUA);
+		} else if (this.notch > 0) {
 			mode = Component.translatable("hud.ironhorse.forward", this.notch).withStyle(ChatFormatting.GREEN);
 		} else if (this.notch < 0) {
 			mode = Component.translatable("hud.ironhorse.reverse", -this.notch).withStyle(ChatFormatting.GOLD);
@@ -672,6 +882,10 @@ public class LocomotiveEntity extends Minecart {
 		output.putInt("IronHorseHasHeading", this.hasHeading ? 1 : 0);
 		output.putInt("IronHorseHeadingX", (int) Math.round(this.headingX * 10000.0));
 		output.putInt("IronHorseHeadingZ", (int) Math.round(this.headingZ * 10000.0));
+		output.putInt("IronHorseAutomatic", this.automatic ? 1 : 0);
+		output.putInt("IronHorseCruiseNotch", this.cruiseNotch);
+		output.putInt("IronHorseDwell", this.dwellTicks);
+		output.putInt("IronHorseReverseOnDeparture", this.reverseOnDeparture ? 1 : 0);
 	}
 
 	@Override
@@ -681,5 +895,9 @@ public class LocomotiveEntity extends Minecart {
 		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
 		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
+		this.automatic = input.getIntOr("IronHorseAutomatic", 0) == 1;
+		this.cruiseNotch = input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH);
+		this.dwellTicks = Math.max(0, input.getIntOr("IronHorseDwell", 0));
+		this.reverseOnDeparture = input.getIntOr("IronHorseReverseOnDeparture", 0) == 1;
 	}
 }
