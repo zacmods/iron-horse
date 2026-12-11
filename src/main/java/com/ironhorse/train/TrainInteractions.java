@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 import com.ironhorse.entity.LocomotiveEntity;
+import com.ironhorse.entity.PaintableMinecart;
 import com.ironhorse.registry.ModItems;
 
 /** Right-click handling for the coupler and for fuelling locomotives. */
@@ -43,7 +44,11 @@ public final class TrainInteractions {
 			if (cart instanceof LocomotiveEntity engine && stack.is(Items.CLOCK)) {
 				return toggleAutomatic(player, level, engine);
 			}
-			if (cart instanceof LocomotiveEntity engine && LocomotiveEntity.fuelValue(stack) > 0) {
+			if (cart instanceof PaintableMinecart vehicle && vehicle.canBePainted()
+					&& (Paints.paintFor(stack) > 0 || stack.is(Items.WATER_BUCKET))) {
+				return paint(player, level, vehicle, stack);
+			}
+			if (cart instanceof LocomotiveEntity engine && engine.fuelValue(stack) > 0) {
 				return fuel(player, level, hand, engine, stack);
 			}
 			if (cart instanceof LocomotiveEntity engine && stack.isEmpty() && player.isShiftKeyDown()) {
@@ -63,6 +68,28 @@ public final class TrainInteractions {
 					SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.35F, 1.6F);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.ironhorse.fuel_full").withStyle(ChatFormatting.YELLOW));
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Right-click an engine or coach with a dye to paint it that colour (uses up the dye), or
+	 * with a water bucket to wash it back to its original livery (keeps the water).
+	 */
+	public static InteractionResult paint(Player player, Level level, PaintableMinecart vehicle, ItemStack stack) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		int paint = Paints.paintFor(stack);
+		if (vehicle.getPaint() == paint) {
+			return InteractionResult.PASS;
+		}
+		vehicle.setPaint(paint);
+		if (paint > 0) {
+			stack.consume(1, player);
+			level.playSound(null, vehicle.getX(), vehicle.getY(), vehicle.getZ(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+		} else {
+			level.playSound(null, vehicle.getX(), vehicle.getY(), vehicle.getZ(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.8F, 1.2F);
 		}
 		return InteractionResult.SUCCESS;
 	}

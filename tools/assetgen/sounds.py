@@ -110,9 +110,54 @@ def chime():
     return sig
 
 
+def diesel_horn():
+    """Two-tone air horn: a bright, slightly detuned minor third, square-ish reeds, quick attack."""
+    dur = 1.5
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    sig = np.zeros(n)
+    for f, amp in ((311.13, 1.0), (369.99, 0.9)):
+        for detune in (0.997, 1.0, 1.003):
+            phase = 2 * np.pi * f * detune * t
+            # odd harmonics: the brassy buzz of a horn reed
+            sig += amp * sum(np.sin(k * phase) / k for k in (1, 3, 5, 7, 9))
+    sig = lowpass(sig, 3200)
+    env = envelope(n, 0.03, 0.25, dur)
+    return sig * env
+
+
+def diesel_engine():
+    """One second of a diesel ticking over: low firing pulses with a rough exhaust note."""
+    dur = 1.0
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    firing = 26.0
+    pulse = np.maximum(0, np.sin(2 * np.pi * firing * t)) ** 6
+    body = np.sin(2 * np.pi * 52 * t) * 0.5 + np.sin(2 * np.pi * 104 * t) * 0.25
+    noise = lowpass(rng.standard_normal(n), 600)
+    sig = pulse * (body + noise * 0.8) + 0.15 * body
+    env = envelope(n, 0.05, 0.1, dur)
+    return lowpass(sig, 1500) * env
+
+
+def electric_hum():
+    """One second of traction-motor hum: mains-like 100 Hz with harmonics and a faint rising whine."""
+    dur = 1.0
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    sig = np.sin(2 * np.pi * 100 * t) + 0.5 * np.sin(2 * np.pi * 200 * t) + 0.3 * np.sin(2 * np.pi * 300 * t)
+    whine = 0.25 * np.sin(2 * np.pi * np.cumsum(np.full(n, 780.0) + 60 * t) / SR)
+    hiss = bandpass(rng.standard_normal(n), 2000, 6000) * 0.08
+    env = envelope(n, 0.08, 0.12, dur)
+    return (sig + whine + hiss) * env
+
+
 if __name__ == '__main__':
     write_ogg('locomotive_whistle', whistle())
     for i in (1, 2, 3):
         write_ogg(f'locomotive_chuff_{i}', chuff(i))
     write_ogg('crossing_bell', bell())
     write_ogg('station_chime', chime())
+    write_ogg('diesel_horn', diesel_horn())
+    write_ogg('diesel_engine', diesel_engine())
+    write_ogg('electric_hum', electric_hum())

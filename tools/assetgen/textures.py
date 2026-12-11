@@ -740,3 +740,244 @@ def item_box_van():
     pal = {'g': '#55585e', 'V': '#6e4a2e', 'v': '#57391f', 'D': '#7a5334', 'd': '#3a3b3e', 'k': '#2a2b2e',
            'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
     return sprite(rows, pal)
+
+
+# ================================================================ round 5: rolling stock
+
+def diesel_hood():
+    img = new('#2b4f7c')  # rail blue
+    jitter(img, 4, 51)
+    for y in (3, 5, 7, 9, 11):
+        rect(img, 3, y, 12, y, '#1d3756')     # louvres
+    rect(img, 0, 15, 15, 15, '#1a2b40')
+    rect(img, 0, 0, 15, 0, '#3d6798')
+    return img
+
+def diesel_cab():
+    img = new('#2b4f7c')
+    jitter(img, 4, 52)
+    rect(img, 2, 2, 13, 8, '#c9cdd2')       # window frame
+    rect(img, 3, 3, 12, 7, '#1c2a33')       # glass
+    rect(img, 4, 3, 5, 4, '#3a5566')        # glint
+    rect(img, 0, 15, 15, 15, '#1a2b40')
+    return img
+
+def diesel_grille():
+    img = new('#1b1c1f')
+    for y in range(1, 15, 2):
+        rect(img, 1, y, 14, y, '#4a4d52')
+    rect(img, 0, 0, 15, 0, '#2b4f7c'); rect(img, 0, 15, 15, 15, '#2b4f7c')
+    rect(img, 0, 0, 0, 15, '#2b4f7c'); rect(img, 15, 0, 15, 15, '#2b4f7c')
+    return img
+
+def electric_side():
+    img = new('#8a2b2b')  # crimson
+    jitter(img, 4, 53)
+    for x0 in (1, 6, 11):
+        rect(img, x0, 2, x0 + 3, 6, '#1c2a33')   # windows
+        dot(img, x0, 2, '#3a5566')
+    rect(img, 0, 9, 15, 10, '#c9cdd2')          # silver stripe
+    rect(img, 0, 15, 15, 15, '#4a1414')
+    rect(img, 0, 0, 15, 0, '#a33a3a')
+    return img
+
+def electric_end():
+    img = new('#8a2b2b')
+    jitter(img, 4, 54)
+    rect(img, 1, 2, 6, 6, '#1c2a33'); rect(img, 9, 2, 14, 6, '#1c2a33')  # windscreens
+    dot(img, 2, 3, '#3a5566'); dot(img, 10, 3, '#3a5566')
+    rect(img, 0, 9, 15, 10, '#c9cdd2')
+    rect(img, 7, 8, 8, 14, '#5a1c1c')          # gangway door
+    return img
+
+def dining_side():
+    img = new('#5a3a22')  # umber lower panels
+    jitter(img, 4, 55)
+    rect(img, 0, 0, 15, 1, '#efe2c0')          # cream top rail
+    rect(img, 0, 2, 15, 2, '#c9a44a')          # gold line
+    rect(img, 0, 9, 15, 9, '#c9a44a')
+    rect(img, 0, 14, 15, 15, '#2e1d10')
+    for x in (0, 8):
+        rect(img, x, 3, x, 8, '#472d1a')
+    return img
+
+def sleeper_side():
+    img = new('#1f2b4f')  # midnight blue
+    jitter(img, 4, 56)
+    rect(img, 0, 1, 15, 1, '#c9a44a')
+    rect(img, 0, 14, 15, 14, '#c9a44a')
+    for x in (0, 8):
+        rect(img, x, 2, x, 13, '#16203b')
+    return img
+
+def observation_side():
+    img = new('#2c5a5a')  # deep teal
+    jitter(img, 4, 57)
+    rect(img, 0, 0, 15, 1, '#efe2c0')
+    rect(img, 0, 2, 15, 2, '#c9a44a')
+    rect(img, 0, 14, 15, 15, '#1a3838')
+    return img
+
+def mail_side():
+    img = new('#b31b1b')  # post office red
+    jitter(img, 4, 58)
+    for x in range(0, 16, 3):
+        rect(img, x, 0, x, 15, '#9a1616')
+    rect(img, 0, 11, 15, 15, '#1b1c1f')        # black lower band
+    rect(img, 0, 10, 15, 10, '#c9a44a')
+    rect(img, 3, 3, 12, 5, '#c9a44a')          # gold crest band
+    rect(img, 4, 4, 11, 4, '#b31b1b')
+    return img
+
+def mail_door():
+    img = new('#a31919')
+    jitter(img, 4, 59)
+    rect(img, 0, 0, 15, 1, '#1b1c1f'); rect(img, 0, 14, 15, 15, '#1b1c1f')
+    rect(img, 0, 0, 1, 15, '#1b1c1f'); rect(img, 14, 0, 15, 15, '#1b1c1f')
+    rect(img, 5, 5, 10, 6, '#1b1c1f')          # letter slot
+    rect(img, 5, 5, 10, 5, '#c9a44a')
+    rect(img, 11, 8, 12, 10, '#c9a44a')        # handle
+    return img
+
+def lamp_warm():
+    img = new('#f6d27a')
+    circle(img, 8, 8, 6, '#fff1c4')
+    circle(img, 8, 8, 3, '#ffffff')
+    rect(img, 0, 0, 15, 0, '#8a6a2a'); rect(img, 0, 15, 15, 15, '#8a6a2a')
+    return img
+
+
+# vanilla dye colours, in DyeColor order (paint 1..16)
+DYES = [('white', '#f9fffe'), ('orange', '#f9801d'), ('magenta', '#c74ebd'), ('light_blue', '#3ab3da'),
+        ('yellow', '#fed83d'), ('lime', '#80c71f'), ('pink', '#f38baa'), ('gray', '#474f52'),
+        ('light_gray', '#9d9d97'), ('cyan', '#169c9c'), ('purple', '#8932b8'), ('blue', '#3c44aa'),
+        ('brown', '#835432'), ('green', '#5e7c16'), ('red', '#b02e26'), ('black', '#1d1d21')]
+
+
+def repaint(img, livery, dye):
+    """Recolours the livery colour of a texture to a dye colour, keeping its shading. Pixels in
+    other colours (lining, windows, lamps, black ironwork) are left alone."""
+    import colorsys
+    lr, lg, lb, _ = hexc(livery)
+    lh, ls, lv = colorsys.rgb_to_hsv(lr / 255, lg / 255, lb / 255)
+    dr, dg, db, _ = hexc(dye)
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            h, s_, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            dh = min(abs(h - lh), 1 - abs(h - lh))
+            if dh > 0.06 or s_ < ls * 0.45 or v < 0.04:
+                continue
+            shade = v / lv if lv > 0 else 1.0
+            px[x, y] = (min(255, int(dr * shade)), min(255, int(dg * shade)), min(255, int(db * shade)), a)
+    return out
+
+
+def item_diesel_shunter():
+    rows = [
+        "................",
+        "...gggggg.......",
+        "...BBBBBB.......",
+        "...BwwwwB....d..",
+        "...BwwwwB....d..",
+        "...BBBBBBbbbbbb.",
+        "...BBBBBBblblbB.",
+        "...BBBBBBblblbB.",
+        "..SSSSSSSSSSSSS.",
+        "..iiiiiiiiiiiii.",
+        "rSiiiiiiiiiiiiSr",
+        "...WWW.WWW.WWW..",
+        "..WhhhWhhhWhhhW.",
+        "...WWW.WWW.WWW..",
+        "................",
+        "................",
+    ]
+    pal = {'g': '#55585e', 'B': '#2b4f7c', 'b': '#1d3756', 'l': '#3d6798', 'w': '#1c2a33', 'd': '#1b1c1f',
+           'S': '#e8b923', 'r': '#1b1c1f', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_electric_locomotive():
+    rows = [
+        "......d.d.......",
+        ".....d...d......",
+        "....dddddddd....",
+        "..gggggggggggg..",
+        "..RRRRRRRRRRRR..",
+        "..RwwRwwRwwRwR..",
+        "..RwwRwwRwwRwR..",
+        "..RRRRRRRRRRRR..",
+        "..ssssssssssss..",
+        "..RRRRRRRRRRRR..",
+        "riiiiiiiiiiiiiir",
+        "..WW.WW..WW.WW..",
+        ".WhhWhhW.WhhWhhW",
+        "..WW.WW..WW.WW..",
+        "................",
+        "................",
+    ]
+    pal = {'d': '#2b2d31', 'g': '#55585e', 'R': '#8a2b2b', 'w': '#1c2a33', 's': '#c9cdd2',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def _coach_sprite(body, band, extra=None):
+    rows = [
+        "................",
+        "................",
+        "...gggggggggg...",
+        "..GGGGGGGGGGGG..",
+        "..p.p..p..p.p...",
+        "..p.p..p..p.p...",
+        "..p.p..p..p.p...",
+        "..cccccccccccc..",
+        "..MMMMMMMMMMMM..",
+        "..MyMMMMMMMMyM..",
+        "..MMMMMMMMMMMM..",
+        "riiiiiiiiiiiiiir",
+        "..WW.WW..WW.WW..",
+        ".WhhWhhW.WhhWhhW",
+        "..WW.WW..WW.WW..",
+        "................",
+    ]
+    if extra:
+        for (r, c, ch) in extra:
+            row = list(rows[r]); row[c] = ch; rows[r] = ''.join(row)
+    pal = {'g': '#55585e', 'G': '#3c3f44', 'p': '#25272b', 'c': band, 'M': body, 'y': '#c9a44a',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e', 'L': '#f6d27a', 'R': '#c4302b',
+           'D': '#8fb8c8'}
+    return sprite(rows, pal)
+
+def item_dining_car():
+    return _coach_sprite('#5a3a22', '#efe2c0', [(5, 4, 'L'), (5, 10, 'L'), (1, 11, 'p'), (2, 11, 'p')])
+
+def item_sleeping_car():
+    return _coach_sprite('#1f2b4f', '#c9a44a', [(6, 3, 'R'), (6, 4, 'R'), (6, 10, 'R'), (6, 11, 'R'),
+                                                 (4, 3, 'p'), (4, 5, 'p'), (4, 8, 'p'), (4, 10, 'p')])
+
+def item_observation_car():
+    return _coach_sprite('#2c5a5a', '#efe2c0', [(1, 5, 'D'), (1, 6, 'D'), (1, 7, 'D'), (1, 8, 'D'), (1, 9, 'D'),
+                                                 (2, 2, 'D'), (2, 3, 'D')])
+
+def item_mail_van():
+    rows = [
+        "................",
+        "...gggggggggg...",
+        "..gggggggggggg..",
+        "..MMMMMMMMMMMM..",
+        "..MyyyyyyyyyyM..",
+        "..MMMMDDDDMMMM..",
+        "..MMMMDkkDMMMM..",
+        "..MMMMDDDDMMMM..",
+        "..yyyyyyyyyyyy..",
+        "..bbbbbbbbbbbb..",
+        "..bbbbbbbbbbbb..",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'g': '#55585e', 'M': '#b31b1b', 'y': '#c9a44a', 'D': '#a31919', 'k': '#1b1c1f', 'b': '#1b1c1f',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
