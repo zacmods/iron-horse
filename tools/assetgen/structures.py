@@ -328,10 +328,13 @@ def main():
 
     names = ('water_tower', 'coaling_stage', 'tunnel_portal', 'girder_bridge', 'bridge_pier', 'departure_board', 'turntable')
     for name in names:
+        entry = {'type': 'minecraft:item', 'name': f'{NS}:{name}'}
+        if name == 'water_tower':
+            # only the lower half drops, as with vanilla doors, so the tower comes back as one item
+            entry['condition'] = {'type': 'minecraft:match_block', 'blocks': f'{NS}:water_tower', 'state': {'half': 'lower'}}
         write_json(os.path.join(DATA, NS, 'loot_table/blocks', name + '.json'), {
             'type': 'minecraft:block',
-            'pools': [{'condition': {'type': 'minecraft:survives_explosion'},
-                       'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{name}'}], 'rolls': 1}]})
+            'pools': [{'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry], 'rolls': 1}]})
     merge_json(os.path.join(DATA, 'minecraft/tags/block/mineable/pickaxe.json'),
                {'values': [f'{NS}:{n}' for n in ('tunnel_portal', 'girder_bridge', 'bridge_pier', 'departure_board', 'turntable')]})
     merge_json(os.path.join(DATA, 'minecraft/tags/block/mineable/axe.json'),

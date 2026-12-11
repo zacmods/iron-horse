@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -76,6 +77,23 @@ public class WaterTowerBlock extends Block {
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
 		level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), UPDATE_ALL);
+	}
+
+	/**
+	 * In creative, breaking the top half would otherwise knock the bottom half out with a drop;
+	 * clear it quietly first, as vanilla does for doors. (Only the bottom half has a loot drop.)
+	 */
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (!level.isClientSide() && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+			BlockPos below = pos.below();
+			BlockState lower = level.getBlockState(below);
+			if (lower.is(this) && lower.getValue(HALF) == DoubleBlockHalf.LOWER) {
+				level.setBlock(below, Blocks.AIR.defaultBlockState(), UPDATE_ALL | UPDATE_SUPPRESS_DROPS);
+				level.levelEvent(player, 2001, below, Block.getId(lower));
+			}
+		}
+		return super.playerWillDestroy(level, pos, state, player);
 	}
 
 	/** One half goes when the other does. */
