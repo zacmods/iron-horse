@@ -1,0 +1,1012 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "0",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "ones": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "0",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "ones": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "0",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "ones": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "0",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "1",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "2",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "3",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "4",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "5",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "6",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "7",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "8",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_tens_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "ones": "9",
+        "status": "1|2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_ones_9",
+        "y": 270
+      }
+    }
+  ]
+}

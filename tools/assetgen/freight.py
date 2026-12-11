@@ -166,18 +166,18 @@ def main():
     shaped('goods_unloader', ['IBI', 'IHI'], {'I': 'minecraft:iron_ingot', 'B': 'minecraft:blue_dye', 'H': 'minecraft:hopper'}, 'redstone')
 
     merge_json(os.path.join(ASSETS, 'lang/en_us.json'), {
-        'item.ironhorse.goods_wagon': 'Open Goods Wagon',
-        'item.ironhorse.container_flat': 'Container Flat',
-        'item.ironhorse.box_van': 'Box Van',
-        'entity.ironhorse.goods_wagon': 'Open Goods Wagon',
-        'entity.ironhorse.container_flat': 'Container Flat',
-        'entity.ironhorse.box_van': 'Box Van',
-        'block.ironhorse.goods_loader': 'Goods Loader',
-        'block.ironhorse.goods_unloader': 'Goods Unloader',
-        'block.ironhorse.goods_wagon_body': 'Open Goods Wagon',
-        'block.ironhorse.container_flat_body': 'Container Flat',
-        'block.ironhorse.box_van_body': 'Box Van',
-        'hud.ironhorse.auto_loading': 'Automatic: loading',
+        'item.zacs_ironhorse.goods_wagon': 'Open Goods Wagon',
+        'item.zacs_ironhorse.container_flat': 'Container Flat',
+        'item.zacs_ironhorse.box_van': 'Box Van',
+        'entity.zacs_ironhorse.goods_wagon': 'Open Goods Wagon',
+        'entity.zacs_ironhorse.container_flat': 'Container Flat',
+        'entity.zacs_ironhorse.box_van': 'Box Van',
+        'block.zacs_ironhorse.goods_loader': 'Goods Loader',
+        'block.zacs_ironhorse.goods_unloader': 'Goods Unloader',
+        'block.zacs_ironhorse.goods_wagon_body': 'Open Goods Wagon',
+        'block.zacs_ironhorse.container_flat_body': 'Container Flat',
+        'block.zacs_ironhorse.box_van_body': 'Box Van',
+        'hud.zacs_ironhorse.auto_loading': 'Automatic: loading',
     })
     print('freight assets written')
 

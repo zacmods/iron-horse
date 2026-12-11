@@ -1,0 +1,7 @@
+{
+  "parent": "zacs_ironhorse:block/railway_signal_base",
+  "textures": {
+    "top": "zacs_ironhorse:block/lamp_red_on",
+    "bottom": "zacs_ironhorse:block/lamp_green_off"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "I": "minecraft:iron_ingot",
+    "M": "minecraft:minecart"
+  },
+  "pattern": [
+    "LLL",
+    "IMI"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:log_wagon"
+  }
+}

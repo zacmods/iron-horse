@@ -1,7 +1,0 @@
-{
-  "parent": "ironhorse:block/crossing_signal_base",
-  "textures": {
-    "left": "ironhorse:block/lamp_red_on",
-    "right": "ironhorse:block/lamp_red_off"
-  }
-}

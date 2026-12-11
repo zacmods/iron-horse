@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "R": "minecraft:red_concrete",
+    "W": "minecraft:white_concrete",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "RWR",
+    "I  ",
+    "I  "
+  ],
+  "result": {
+    "id": "zacs_ironhorse:crossing_gate"
+  }
+}

@@ -1,26 +1,26 @@
 {
 	"schemaVersion": 1,
-	"id": "ironhorse",
+	"id": "zacs_ironhorse",
 	"version": "${version}",
 	"name": "Iron Horse",
-	"description": "Drivable steam locomotives, train couplings, and railway decorations for vanilla rails.",
+	"description": "Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and freight, signals, stations, automatic running and an in-game Railway Guide.",
 	"authors": [
-		"You"
+		"ZacMods"
 	],
 	"contact": {},
 	"license": "MIT",
-	"icon": "assets/ironhorse/icon.png",
+	"icon": "assets/zacs_ironhorse/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.ironhorse.IronHorse"
+			"com.zacmods.ironhorse.IronHorse"
 		],
 		"client": [
-			"com.ironhorse.client.IronHorseClient"
+			"com.zacmods.ironhorse.client.IronHorseClient"
 		]
 	},
 	"mixins": [
-		"ironhorse.mixins.json"
+		"zacs_ironhorse.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

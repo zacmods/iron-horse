@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "I": "minecraft:iron_ingot",
+    "M": "minecraft:minecart"
+  },
+  "pattern": [
+    "CIC",
+    "IMI"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:container_flat"
+  }
+}

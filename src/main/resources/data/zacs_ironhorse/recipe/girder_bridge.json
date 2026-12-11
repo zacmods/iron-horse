@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "I I",
+    "III"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:girder_bridge",
+    "count": 4
+  }
+}

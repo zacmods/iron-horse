@@ -36,8 +36,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           grep -E "IRONHORSE-TEST" gametest-output.txt || true
-          echo "---- warnings/errors mentioning ironhorse ----"
-          grep -iE "(WARN|ERROR|Exception).*ironhorse|ironhorse.*(missing|unable|failed|couldn't|invalid)" gametest-output.txt | head -100 || true
+          echo "---- warnings/errors mentioning zacs_ironhorse ----"
+          grep -iE "(WARN|ERROR|Exception).*zacs_ironhorse|zacs_ironhorse.*(missing|unable|failed|couldn't|invalid)" gametest-output.txt | head -100 || true
       - name: print screenshots into the log
         if: ${{ !cancelled() }}
         run: |

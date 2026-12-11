@@ -1,6 +1,0 @@
-{
-  "parent": "ironhorse:block/station_stop_board_base",
-  "textures": {
-    "board": "ironhorse:block/stop_board"
-  }
-}

@@ -257,7 +257,7 @@ def main():
             'pages': [{'translate': f'book.{NS}.guide.{n}'} for n in range(1, len(pages) + 1)]}}},
     })
 
-    java = os.path.join(ROOT, 'src/main/java/com/ironhorse/train/GuideBook.java')
+    java = os.path.join(ROOT, 'src/main/java/com/zacmods/ironhorse/train/GuideBook.java')
     src = open(java).read()
     src = re.sub(r'public static final int PAGE_COUNT = \d+;', f'public static final int PAGE_COUNT = {len(pages)};', src)
     open(java, 'w').write(src)
