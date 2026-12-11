@@ -783,7 +783,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		context.waitTicks(40);
 		int doorsWhileWorking = clientLoad(context, ids[2]);
-		server.runCommand("tp @a %.1f %.1f %.1f 0 18".formatted(x + 6.5, y + 2.4, line - 5.5));
+		server.runCommand("tp @a %.1f %.1f %.1f 0 18".formatted(x + 6.5, y + 2.3, line - 4.5));
 		// The container flat takes longest: 1280 logs at 4 a tick is 320 ticks.
 		context.waitTicks(340);
 		cleanScreenshot(context, "31_goods_loaders");
@@ -844,7 +844,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			right &= load == k;
 		}
 		check(right, "open wagons holding 0, 3, 10, 17 and 27 stacks show load levels 0 to 4 (saw %s)".formatted(seen.toString().trim()));
-		server.runCommand("tp @a %.1f %.1f %.1f 0 15".formatted(x + 9.5, y + 2.2, line - 6.0));
+		server.runCommand("tp @a %.1f %.1f %.1f 180 14".formatted(x + 9.5, y + 2.2, line + 7.5));
 		context.waitTicks(10);
 		cleanScreenshot(context, "32_freight_lineup");
 	}
