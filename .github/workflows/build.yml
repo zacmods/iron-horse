@@ -19,6 +19,8 @@ jobs:
           distribution: 'microsoft'
       - name: Cache Gradle downloads
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
