@@ -1,12 +1,13 @@
 package com.ironhorse.train;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -29,7 +30,10 @@ public final class Couplings {
 	/** How far apart two carts may be when you couple them. */
 	public static final double MAX_COUPLE_DISTANCE = 4.0;
 
-	private static final double SPRING = 0.3;
+	private static final double CATCH_UP = 0.5;
+
+	/** Each follower's record of its leader's path. Server thread only; forgotten with the cart. */
+	private static final Map<AbstractMinecart, LeaderTrail> TRAILS = new WeakHashMap<>();
 	private static final double MAX_FOLLOW_SPEED = 0.6;
 
 	private Couplings() {
@@ -58,6 +62,11 @@ public final class Couplings {
 				cart -> cart != leader && self.equals(leaderId(cart))
 		);
 		return found.isEmpty() ? null : found.get(0);
+	}
+
+	/** Engines, and any cart coupled behind another: these don't bounce off mobs or scoop them up. */
+	public static boolean isInTrain(AbstractMinecart cart) {
+		return cart instanceof LocomotiveEntity || leaderId(cart) != null;
 	}
 
 	public static boolean areCoupled(Entity a, Entity b) {
@@ -118,39 +127,25 @@ public final class Couplings {
 					SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 1.0F, 0.6F);
 			return;
 		}
-		if (distance < 1.0E-4) {
-			return;
+		// Steer for the point SPACING back along the path the leader actually travelled.
+		LeaderTrail trail = TRAILS.get(cart);
+		if (trail == null || !trail.leader.equals(leader.getUUID())) {
+			trail = new LeaderTrail(leader.getUUID());
+			TRAILS.put(cart, trail);
 		}
+		trail.record(leader.position(), SPACING + 3.0);
+		Vec3 target = trail.pointBehind(SPACING, cart.position());
 
-		double chordLength = Math.sqrt(toLeader.x * toLeader.x + toLeader.z * toLeader.z);
-		if (chordLength < 1.0E-4) {
-			return;
-		}
-		double towardX = toLeader.x / chordLength;
-		double towardZ = toLeader.z / chordLength;
-
-		// The leader's speed, counted positive when it is pulling away from us.
+		// Close the gap to the target, plus keep pace with the leader.
 		Vec3 lv = leader.getDeltaMovement();
-		double leaderSpeed = Math.sqrt(lv.x * lv.x + lv.z * lv.z);
-		if (lv.x * towardX + lv.z * towardZ < 0.0) {
-			leaderSpeed = -leaderSpeed;
+		double vx = (target.x - cart.getX()) * CATCH_UP + lv.x;
+		double vz = (target.z - cart.getZ()) * CATCH_UP + lv.z;
+		double speed = Math.sqrt(vx * vx + vz * vz);
+		if (speed > MAX_FOLLOW_SPEED) {
+			vx *= MAX_FOLLOW_SPEED / speed;
+			vz *= MAX_FOLLOW_SPEED / speed;
 		}
-		double desired = Mth.clamp(leaderSpeed + (distance - SPACING) * SPRING, -MAX_FOLLOW_SPEED, MAX_FOLLOW_SPEED);
-
-		// Move along our own track direction when we have one (so curves don't cost speed),
-		// otherwise straight toward the leader.
-		Vec3 current = cart.getDeltaMovement();
-		double speed = Math.sqrt(current.x * current.x + current.z * current.z);
-		double moveX = towardX;
-		double moveZ = towardZ;
-		if (speed > 1.0E-3) {
-			double ux = current.x / speed;
-			double uz = current.z / speed;
-			double s = ux * towardX + uz * towardZ >= 0.0 ? 1.0 : -1.0;
-			moveX = ux * s;
-			moveZ = uz * s;
-		}
-		cart.setDeltaMovement(moveX * desired, current.y, moveZ * desired);
+		cart.setDeltaMovement(vx, cart.getDeltaMovement().y, vz);
 	}
 
 	/** Takes one piece of fuel from a chest or hopper minecart coupled directly behind the engine. */
