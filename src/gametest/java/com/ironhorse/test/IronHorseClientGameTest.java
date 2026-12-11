@@ -11,6 +11,13 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -34,6 +41,10 @@ import com.ironhorse.client.RailVehicleRenderer;
 import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.entity.FreightWagonEntity;
 import com.ironhorse.block.PaintableBodyBlock;
+import com.ironhorse.block.DepartureBoardBlock;
+import com.ironhorse.block.TurntableBlock;
+import com.ironhorse.block.WaterTowerBlock;
+import com.ironhorse.train.GuideBook;
 import com.ironhorse.entity.LocomotiveEntity;
 import com.ironhorse.entity.PaintableMinecart;
 import com.ironhorse.train.TrainInteractions;
@@ -73,6 +84,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			// Forces every mixin to apply now; a missing target method throws here.
 			MixinEnvironment.getCurrentEnvironment().audit();
 			log("PASS mixins applied");
+
+			this.guideBookTest(context, singleplayer);
 
 			BlockPos o = context.computeOnClient(client -> client.player.blockPosition());
 			int x = o.getX();
@@ -214,6 +227,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.freightRunTest(context, singleplayer, x, y, z + 86);
 			this.engineKindsTest(context, singleplayer, x, y, z + 94);
 			this.paintAndCoachesTest(context, singleplayer, x, y, z + 102);
+			this.coalingAndWaterTest(context, singleplayer, x, y, z + 110);
+			this.bridgeAndTunnelTest(context, singleplayer, x, y, z + 118);
+			this.departureBoardTest(context, singleplayer, x, y, z + 126);
+			this.turntableTest(context, singleplayer, x, y, z + 134);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -1119,6 +1136,272 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return vans.isEmpty() ? -1 : vans.get(0).getContainerSize();
 		});
 		check(mailSlots == 27, "the mail van holds 27 stacks of goods (%d)".formatted(mailSlots));
+	}
+
+
+	// ---------------------------------------------------------------- guide book and structures
+
+	/** The guide is handed over on first joining, opens, and every page is photographed. */
+	private void guideBookTest(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		TestServerContext server = singleplayer.getServer();
+		context.waitTicks(5);
+		String[] found = server.computeOnServer(s -> {
+			ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+				WrittenBookContent content = player.getInventory().getItem(i).get(DataComponents.WRITTEN_BOOK_CONTENT);
+				if (content != null) {
+					return new String[] {content.title().raw(), String.valueOf(content.pages().size()), String.valueOf(i)};
+				}
+			}
+			return new String[] {"none", "0", "-1"};
+		});
+		log("guide in inventory: '%s', %s pages, slot %s".formatted(found[0], found[1], found[2]));
+		check(found[0].equals(GuideBook.TITLE) && Integer.parseInt(found[1]) == GuideBook.PAGE_COUNT,
+				"a new player is given the Railway Guide (%s pages)".formatted(found[1]));
+		boolean again = server.computeOnServer(s -> GuideBook.giveIfNew(singleplayer.getConnection().getServerLevel().players().get(0)));
+		check(!again, "the guide is only given once per player");
+
+		server.runCommand("tp @a ~ ~ ~ 0 -30");
+		server.computeOnServer(s -> {
+			ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+			player.getInventory().setSelectedSlot(Integer.parseInt(found[2]) < 9 ? Integer.parseInt(found[2]) : 0);
+			if (Integer.parseInt(found[2]) >= 9) {
+				player.getInventory().setItem(0, GuideBook.create());
+			}
+			return true;
+		});
+		context.waitTicks(5);
+		context.getInput().holdKeyFor(options -> options.keyUse, 1);
+		context.waitTicks(10);
+		boolean open = context.computeOnClient(client -> client.screen instanceof BookViewScreen);
+		check(open, "right-clicking the guide opens it");
+		for (int page = 1; page <= GuideBook.PAGE_COUNT && open; page++) {
+			context.takeScreenshot("guide_%02d".formatted(page));
+			context.getInput().pressKey(InputConstants.KEY_PAGEDOWN);
+			context.waitTicks(1);
+		}
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+	}
+
+	/** Coaling stages fuel what each engine can burn; a water tower waters a steam engine. */
+	private void coalingAndWaterTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line, x + 24, y, line));
+		String[] engines = {"locomotive", "diesel_shunter", "electric_locomotive"};
+		for (int k = 0; k < 3; k++) {
+			int ex = x + 2 + k * 6;
+			server.runCommand("summon ironhorse:%s %.1f %d %.1f".formatted(engines[k], ex + 0.5, y, line + 0.5));
+			server.runCommand("setblock %d %d %d minecraft:chest[facing=south]".formatted(ex, y, line + 2));
+		}
+		server.runCommand("summon ironhorse:locomotive %.1f %d %.1f".formatted(x + 20.5, y, line + 0.5));
+		context.waitTicks(5);
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			containerAt(level, new BlockPos(x + 2, y, line + 2)).setItem(0, new ItemStack(Items.COAL, 10));
+			containerAt(level, new BlockPos(x + 8, y, line + 2)).setItem(0, new ItemStack(Items.OAK_LOG, 5));
+			containerAt(level, new BlockPos(x + 14, y, line + 2)).setItem(0, new ItemStack(Items.COAL, 10));
+			return true;
+		});
+		for (int k = 0; k < 3; k++) {
+			server.runCommand("setblock %d %d %d ironhorse:coaling_stage[facing=north]".formatted(x + 2 + k * 6, y, line + 1));
+		}
+		server.runCommand("setblock %d %d %d ironhorse:water_tower[facing=north,half=lower]".formatted(x + 20, y, line + 1));
+		server.runCommand("setblock %d %d %d ironhorse:water_tower[facing=north,half=upper]".formatted(x + 20, y + 1, line + 1));
+		context.waitTicks(40);
+		AABB lineBox = new AABB(x - 3, y - 1, line - 1, x + 25, y + 2, line + 2);
+		int[] r = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			List<LocomotiveEntity> all = level.getEntitiesOfClass(LocomotiveEntity.class, lineBox, e -> true);
+			all.sort(Comparator.comparingDouble(LocomotiveEntity::getX));
+			return new int[] {
+					all.get(0).getFuel(), countItems(containerAt(level, new BlockPos(x + 2, y, line + 2))),
+					all.get(1).getFuel(), countItems(containerAt(level, new BlockPos(x + 8, y, line + 2))),
+					all.get(2).getFuel(), countItems(containerAt(level, new BlockPos(x + 14, y, line + 2))),
+					WaterTowerBlock.isWatering(all.get(3), level.getGameTime()) ? 1 : 0};
+		});
+		log("coaling: steam %d (chest %d), diesel %d (chest %d), electric %d (chest %d); watering %d".formatted(r[0], r[1], r[2], r[3], r[4], r[5], r[6]));
+		check(r[0] == 10 * LocomotiveEntity.FUEL_PER_COAL && r[1] == 0, "a coaling stage fuels a steam engine from the chest behind it (%d)".formatted(r[0]));
+		check(r[2] == 5 * LocomotiveEntity.FUEL_PER_COAL * 300 / 1600 && r[3] == 0, "a coaling stage fuels a diesel with logs (%d)".formatted(r[2]));
+		check(r[4] == 0 && r[5] == 10, "a coaling stage leaves an electric engine alone (%d, chest %d)".formatted(r[4], r[5]));
+		check(r[6] == 1, "a steam engine stopped under the water tower takes water");
+		server.runCommand("tp @a %.1f %.1f %.1f 0 15".formatted(x + 14.0, y + 2.5, line - 6.0));
+		context.waitTicks(1);
+		cleanScreenshot(context, "37_coaling_and_water");
+
+		int[] broken = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			level.destroyBlock(new BlockPos(x + 20, y + 1, line + 1), true);
+			int drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+					new AABB(x + 18, y - 1, line - 1, x + 23, y + 4, line + 4), e -> e.getItem().is(ModBlocks.WATER_TOWER.asItem()))
+					.stream().mapToInt(e -> e.getItem().getCount()).sum();
+			return new int[] {level.getBlockState(new BlockPos(x + 20, y, line + 1)).isAir() ? 1 : 0, drops};
+		});
+		check(broken[0] == 1 && broken[1] == 1, "breaking the top of a water tower takes the whole tower and drops one (%d)".formatted(broken[1]));
+	}
+
+	/** An automatic train crosses a girder bridge over a gap and runs through a tunnel portal. */
+	private void bridgeAndTunnelTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x + 5, y - 3, line - 3, x + 11, y - 1, line + 3));
+		server.runCommand("fill %d %d %d %d %d %d ironhorse:girder_bridge[axis=x]".formatted(x + 4, y - 1, line, x + 12, y - 1, line));
+		server.runCommand("fill %d %d %d %d %d %d ironhorse:bridge_pier".formatted(x + 8, y - 3, line, x + 8, y - 2, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 34, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 35, y, line));
+		// tunnel mouth facing the approaching train, with the hillside behind it
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(x + 21, y, line - 2, x + 28, y + 3, line + 2));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x + 21, y, line, x + 28, y + 1, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x + 21, y, line, x + 28, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:tunnel_portal[facing=west]".formatted(x + 20, y + 1, line));
+		server.runCommand("summon ironhorse:locomotive %.1f %d %.1f".formatted(x - 2.5, y, line + 0.5));
+		AABB box = new AABB(x - 5, y - 2, line - 2, x + 36, y + 3, line + 3);
+		context.waitTicks(5);
+		server.computeOnServer(s -> {
+			LocomotiveEntity e = engineNear(singleplayer, box);
+			e.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 5);
+			return e.toggleAutomatic(new Vec3(1, 0, 0));
+		});
+		double minY = Double.MAX_VALUE;
+		double maxX = -Double.MAX_VALUE;
+		boolean shot = false;
+		for (int i = 0; i < 20; i++) {
+			context.waitTicks(10);
+			double[] p = server.computeOnServer(s -> {
+				LocomotiveEntity e = engineNear(singleplayer, box);
+				return new double[] {e.getX(), e.getY()};
+			});
+			minY = Math.min(minY, p[1]);
+			maxX = Math.max(maxX, p[0]);
+			if (!shot && p[0] > x + 6) {
+				shot = true;
+				server.runCommand("tp @a %.1f %.1f %.1f -30 12".formatted(x + 4.0, y + 1.6, line - 7.0));
+				context.waitTicks(1);
+				cleanScreenshot(context, "38_bridge_and_tunnel");
+			}
+		}
+		log("bridge and tunnel: got to x+%.1f, lowest y %.2f (rail at %d)".formatted(maxX - x, minY, y));
+		check(maxX > x + 26 && minY > y - 0.2, "a train crosses the girder bridge and runs through the tunnel portal (x+%.1f)".formatted(maxX - x));
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+	}
+
+	/** The departure board shows a train due, then at the platform, then gone; a comparator reads it. */
+	private void departureBoardTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 30, y, line, x + 44, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 45, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:station_stop_board[facing=west]".formatted(x + 15, y, line - 2));
+		server.runCommand("setblock %d %d %d ironhorse:departure_board[facing=south]".formatted(x + 14, y, line - 3));
+		server.runCommand("setblock %d %d %d minecraft:comparator[facing=east]".formatted(x + 13, y, line - 3));
+		server.runCommand("summon ironhorse:locomotive %.1f %d %.1f".formatted(x - 28.5, y, line + 0.5));
+		AABB box = new AABB(x - 31, y - 2, line - 2, x + 46, y + 3, line + 3);
+		BlockPos board = new BlockPos(x + 14, y, line - 3);
+		context.waitTicks(5);
+		server.computeOnServer(s -> {
+			LocomotiveEntity e = engineNear(singleplayer, box);
+			e.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 5);
+			return e.toggleAutomatic(new Vec3(1, 0, 0));
+		});
+		StringBuilder seen = new StringBuilder();
+		int last = -1;
+		int hereComparator = -1;
+		int firstEta = -1;
+		int lastEta = -1;
+		boolean dueShot = false;
+		boolean hereShot = false;
+		for (int i = 0; i < 70; i++) {
+			context.waitTicks(10);
+			int[] st = server.computeOnServer(s -> {
+				ServerLevel level = singleplayer.getConnection().getServerLevel();
+				BlockState b = level.getBlockState(board);
+				int comparator = level.getBlockEntity(new BlockPos(x + 13, y, line - 3)) instanceof ComparatorBlockEntity c ? c.getOutputSignal() : -1;
+				return new int[] {b.getValue(DepartureBoardBlock.STATUS), b.getValue(DepartureBoardBlock.TENS) * 10 + b.getValue(DepartureBoardBlock.ONES), comparator};
+			});
+			if (st[0] != last) {
+				seen.append(new String[] {"none", "DUE", "HERE", "GONE"}[st[0]]).append('(').append(st[1]).append(") ");
+				last = st[0];
+			}
+			if (st[0] == DepartureBoardBlock.DUE) {
+				if (firstEta < 0 && st[1] > 0) {
+					firstEta = st[1];
+				}
+				lastEta = st[1];
+				if (!dueShot && st[1] > 0 && st[1] < 6) {
+					dueShot = true;
+					server.runCommand("tp @a %.1f %.1f %.1f 180 5".formatted(x + 14.5, y + 0.2, line - 0.8));
+					context.waitTicks(1);
+					cleanScreenshot(context, "39_departure_board_due");
+				}
+			}
+			if (st[0] == DepartureBoardBlock.HERE) {
+				hereComparator = Math.max(hereComparator, st[2]);
+				if (!hereShot && st[1] > 0) {
+					hereShot = true;
+					server.runCommand("tp @a %.1f %.1f %.1f 180 5".formatted(x + 14.5, y + 0.2, line + 2.5));
+					context.waitTicks(1);
+					cleanScreenshot(context, "40_departure_board_here");
+				}
+			}
+			if (seen.toString().contains("GONE")) {
+				break;
+			}
+		}
+		log("departure board: %s; first ETA %d, last %d; comparator at the platform %d".formatted(seen.toString().trim(), firstEta, lastEta, hereComparator));
+		String order = seen.toString();
+		check(order.indexOf("DUE") >= 0 && order.indexOf("HERE") > order.indexOf("DUE") && order.indexOf("GONE") > order.indexOf("HERE"),
+				"the departure board shows the train due, then here, then gone (%s)".formatted(order.trim()));
+		check(firstEta > lastEta && lastEta >= 0, "the board counts down to the train's arrival (%d to %d)".formatted(firstEta, lastEta));
+		check(hereComparator == 15, "a comparator reads 15 from the board while a train is at the platform (%d)".formatted(hereComparator));
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+	}
+
+	/** The turntable turns the rail and the engine on it; a coupled engine is refused. */
+	private void turntableTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		BlockPos table = new BlockPos(x, y - 1, line);
+		BlockPos railPos = table.above();
+		server.runCommand("setblock %d %d %d ironhorse:turntable".formatted(x, y - 1, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x + 1, y, line, x + 12, y, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=north_south]".formatted(x, y, line - 6, x, y, line - 1));
+		server.runCommand("setblock %d %d %d minecraft:rail".formatted(x, y, line));
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			level.setBlock(railPos, level.getBlockState(railPos).setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH), Block.UPDATE_CLIENTS);
+			return true;
+		});
+		server.runCommand("summon ironhorse:locomotive %.1f %d %.1f".formatted(x + 0.5, y, line + 0.5));
+		server.runCommand("summon ironhorse:passenger_coach %.1f %d %.1f".formatted(x + 0.5, y, line - 3.5));
+		AABB box = new AABB(x - 1, y - 1, line - 1, x + 2, y + 2, line + 2);
+		context.waitTicks(5);
+		Object[] r = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			LocomotiveEntity e = engineNear(singleplayer, box);
+			e.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 5);
+			e.turnAround(new Vec3(0, 0, -1));                   // front to the north
+			float before = e.getFrontYaw();
+			AbstractMinecart coach = level.getEntitiesOfClass(AbstractMinecart.class,
+					new AABB(x - 1, y - 1, line - 5, x + 2, y + 2, line - 2), c -> !(c instanceof LocomotiveEntity)).get(0);
+			Couplings.couple(e, coach);
+			String refused = TurntableBlock.turn(level, table, true);
+			Couplings.uncoupleAll(e);
+			String turned = TurntableBlock.turn(level, table, true);
+			RailShape shape = level.getBlockState(railPos).getValue(RailBlock.SHAPE);
+			return new Object[] {refused, turned, shape.name(), before, e.getFrontYaw()};
+		});
+		log("turntable: coupled -> %s, uncoupled -> %s, rail %s, front yaw %.0f -> %.0f".formatted(r[0], r[1], r[2], (Float) r[3], (Float) r[4]));
+		check(r[0] != null && r[1] == null, "the turntable refuses a coupled engine and turns an uncoupled one");
+		check("EAST_WEST".equals(r[2]) && Math.abs(Math.abs((Float) r[4]) - 180.0F) < 1.0F && Math.abs((Float) r[3] - 90.0F) < 1.0F,
+				"a quarter turn swings the rail and the engine from facing north to facing east");
+		server.runCommand("tp @a %.1f %.1f %.1f -30 25".formatted(x - 3.0, y + 3.0, line + 5.0));
+		context.waitTicks(1);
+		cleanScreenshot(context, "41_turntable");
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+		context.waitTicks(60);
+		double moved = server.computeOnServer(s -> {
+			List<LocomotiveEntity> found = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
+					new AABB(x - 2, y - 1, line - 2, x + 14, y + 2, line + 2), e -> true);
+			return found.isEmpty() ? -1.0 : found.get(0).getX() - (x + 0.5);
+		});
+		check(moved > 3, "the turned engine drives off along the new line (moved %.1f east)".formatted(moved));
 	}
 
 

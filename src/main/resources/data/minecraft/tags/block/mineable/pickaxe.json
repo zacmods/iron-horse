@@ -1,9 +1,12 @@
 {
   "replace": false,
   "values": [
+    "ironhorse:bridge_pier",
     "ironhorse:buffer_stop",
     "ironhorse:crossing_gate",
     "ironhorse:crossing_signal",
+    "ironhorse:departure_board",
+    "ironhorse:girder_bridge",
     "ironhorse:goods_loader",
     "ironhorse:goods_unloader",
     "ironhorse:platform_edge",
@@ -12,6 +15,8 @@
     "ironhorse:railway_signal",
     "ironhorse:station_clock",
     "ironhorse:station_stop_board",
+    "ironhorse:tunnel_portal",
+    "ironhorse:turntable",
     "ironhorse:whistle_post"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "ironhorse:block/girder_bridge"
+    },
+    "axis=x": {
+      "model": "ironhorse:block/girder_bridge",
+      "y": 90
+    }
+  }
+}

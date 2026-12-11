@@ -140,6 +140,13 @@ public final class ModItems {
 				output.accept(ModBlocks.POINTS_LEVER);
 				output.accept(ModBlocks.GOODS_LOADER);
 				output.accept(ModBlocks.GOODS_UNLOADER);
+				output.accept(ModBlocks.COALING_STAGE);
+				output.accept(ModBlocks.WATER_TOWER);
+				output.accept(ModBlocks.TURNTABLE);
+				output.accept(ModBlocks.DEPARTURE_BOARD);
+				output.accept(ModBlocks.TUNNEL_PORTAL);
+				output.accept(ModBlocks.GIRDER_BRIDGE);
+				output.accept(ModBlocks.BRIDGE_PIER);
 				output.accept(ModBlocks.CROSSING_SIGNAL);
 				output.accept(ModBlocks.CROSSING_GATE);
 				// Station

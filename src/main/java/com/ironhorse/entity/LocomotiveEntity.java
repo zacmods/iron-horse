@@ -318,6 +318,31 @@ public class LocomotiveEntity extends PaintableMinecart {
 	 * the engine driving backwards half the time. Point the model's front along our heading.
 	 * The minecart renderer turns by (180 - yaw) and the body model's front is its +Z side.
 	 */
+	/**
+	 * Turns the engine a quarter turn where it stands (used by the turntable): clockwise seen from
+	 * above, or anticlockwise. Its front turns with it.
+	 */
+	public void rotateQuarter(boolean clockwise) {
+		if (!this.hasHeading) {
+			float yaw = this.getYRot() * Mth.DEG_TO_RAD;
+			this.headingX = -Mth.sin(yaw);
+			this.headingZ = Mth.cos(yaw);
+			this.hasHeading = true;
+		}
+		double x = this.headingX;
+		double z = this.headingZ;
+		// North (-Z) to east (+X) is clockwise.
+		this.headingX = clockwise ? -z : z;
+		this.headingZ = clockwise ? x : -x;
+		this.setDeltaMovement(Vec3.ZERO);
+		this.alignModelWithHeading();
+	}
+
+	/** Seconds until an automatic train waiting at a stop leaves (0 if it isn't waiting). */
+	public int secondsToDeparture() {
+		return this.automatic && this.dwellTicks > 0 ? Mth.ceil(this.dwellTicks / 20.0) : 0;
+	}
+
 	private void alignModelWithHeading() {
 		float yaw = Mth.wrapDegrees((float) (180.0 - Math.toDegrees(Math.atan2(-this.headingZ, this.headingX))));
 		this.setYRot(yaw);

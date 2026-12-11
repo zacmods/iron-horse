@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "ironhorse:block/turntable"
+    },
+    "powered=true": {
+      "model": "ironhorse:block/turntable"
+    }
+  }
+}
