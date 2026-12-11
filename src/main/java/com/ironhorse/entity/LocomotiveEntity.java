@@ -46,6 +46,7 @@ import com.ironhorse.registry.ModSounds;
 import com.ironhorse.IronHorse;
 import com.ironhorse.block.PoweredFacingBlock;
 import com.ironhorse.train.Couplings;
+import com.ironhorse.train.FreightActivity;
 
 /**
  * A rideable minecart with a steam engine in it.
@@ -114,6 +115,12 @@ public class LocomotiveEntity extends Minecart {
 	private int cruiseNotch = AUTO_CRUISE_NOTCH;
 	private int dwellTicks;
 	private boolean reverseOnDeparture;
+	/** Ticks spent waiting past the usual dwell because the train is being loaded. */
+	private int freightWaitTicks;
+	/** Never wait more than a minute for loading. */
+	private static final int MAX_FREIGHT_WAIT_TICKS = 1200;
+	/** Loading counts as finished once no goods have moved for a second. */
+	private static final int FREIGHT_IDLE_TICKS = 20;
 	private boolean bufferBraking;
 	private BlockPos lastBufferStop;
 
@@ -496,7 +503,14 @@ public class LocomotiveEntity extends Minecart {
 	private void runAutomatically(ServerLevel level) {
 		if (this.dwellTicks > 0) {
 			this.notch = 0;
+			if (this.dwellTicks == 1 && this.freightWaitTicks < MAX_FREIGHT_WAIT_TICKS
+					&& FreightActivity.trainWorkedWithin(this, level.getGameTime(), FREIGHT_IDLE_TICKS)) {
+				// Goods are still going in or out: wait until the loaders have finished.
+				this.freightWaitTicks++;
+				return;
+			}
 			if (--this.dwellTicks == 0) {
+				this.freightWaitTicks = 0;
 				if (this.reverseOnDeparture) {
 					this.cruiseNotch = -this.cruiseNotch;
 					this.reverseOnDeparture = false;
@@ -549,6 +563,7 @@ public class LocomotiveEntity extends Minecart {
 		this.dwellTicks = 0;
 		this.reverseOnDeparture = false;
 		this.bufferBraking = false;
+		this.freightWaitTicks = 0;
 	}
 
 	public boolean isAutomatic() {
@@ -839,7 +854,9 @@ public class LocomotiveEntity extends Minecart {
 		if (this.signalHold != null) {
 			mode = Component.translatable("hud.ironhorse.signal_hold").withStyle(ChatFormatting.RED);
 		} else if (this.automatic) {
-			mode = this.dwellTicks > 0
+			mode = this.freightWaitTicks > 0
+					? Component.translatable("hud.ironhorse.auto_loading").withStyle(ChatFormatting.AQUA)
+					: this.dwellTicks > 0
 					? Component.translatable("hud.ironhorse.auto_waiting", Mth.ceil(this.dwellTicks / 20.0)).withStyle(ChatFormatting.AQUA)
 					: Component.translatable("hud.ironhorse.auto_running").withStyle(ChatFormatting.AQUA);
 		} else if (this.notch > 0) {

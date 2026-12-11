@@ -48,6 +48,24 @@ public final class ModItems {
 			new Item.Properties().stacksTo(1)
 	);
 
+	public static final Item GOODS_WAGON = register(
+			"goods_wagon",
+			props -> new MinecartItem(ModEntities.GOODS_WAGON, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item CONTAINER_FLAT = register(
+			"container_flat",
+			props -> new MinecartItem(ModEntities.CONTAINER_FLAT, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item BOX_VAN = register(
+			"box_van",
+			props -> new MinecartItem(ModEntities.BOX_VAN, props),
+			new Item.Properties().stacksTo(1)
+	);
+
 	/** Reusable tool: use on two minecarts to couple them, sneak-use to uncouple. */
 	public static final Item COUPLER = register(
 			"coupler",
@@ -68,6 +86,9 @@ public final class ModItems {
 				output.accept(CABOOSE);
 				output.accept(COAL_WAGON);
 				output.accept(LOG_WAGON);
+				output.accept(GOODS_WAGON);
+				output.accept(CONTAINER_FLAT);
+				output.accept(BOX_VAN);
 				output.accept(COUPLER);
 				// Track and lineside
 				output.accept(ModBlocks.BUFFER_STOP);
@@ -75,6 +96,8 @@ public final class ModItems {
 				output.accept(ModBlocks.STATION_STOP_BOARD);
 				output.accept(ModBlocks.WHISTLE_POST);
 				output.accept(ModBlocks.POINTS_LEVER);
+				output.accept(ModBlocks.GOODS_LOADER);
+				output.accept(ModBlocks.GOODS_UNLOADER);
 				output.accept(ModBlocks.CROSSING_SIGNAL);
 				output.accept(ModBlocks.CROSSING_GATE);
 				// Station
