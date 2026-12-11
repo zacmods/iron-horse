@@ -739,10 +739,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	/** A screenshot without the hand and HUD in the way, for the docs. */
 	private static void cleanScreenshot(ClientGameTestContext context, String name) {
-		context.runOnClient(client -> client.options.hideGui = true);
+		context.getInput().pressKey(InputConstants.KEY_F1);
 		context.waitTicks(2);
 		context.takeScreenshot(name);
-		context.runOnClient(client -> client.options.hideGui = false);
+		context.getInput().pressKey(InputConstants.KEY_F1);
 	}
 
 	private static int clientLoad(ClientGameTestContext context, int entityId) {
