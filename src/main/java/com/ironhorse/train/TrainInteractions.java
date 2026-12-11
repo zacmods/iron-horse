@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -39,6 +40,9 @@ public final class TrainInteractions {
 			if (stack.is(ModItems.COUPLER)) {
 				return useCoupler(player, level, cart);
 			}
+			if (cart instanceof LocomotiveEntity engine && stack.is(Items.CLOCK)) {
+				return toggleAutomatic(player, level, engine);
+			}
 			if (cart instanceof LocomotiveEntity engine && LocomotiveEntity.fuelValue(stack) > 0) {
 				return fuel(player, level, hand, engine, stack);
 			}
@@ -59,6 +63,21 @@ public final class TrainInteractions {
 					SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.35F, 1.6F);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.ironhorse.fuel_full").withStyle(ChatFormatting.YELLOW));
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Use a clock on an engine to switch automatic running on or off. */
+	private static InteractionResult toggleAutomatic(Player player, Level level, LocomotiveEntity engine) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		if (engine.toggleAutomatic(player.getLookAngle())) {
+			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(), SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 1.0F, 1.2F);
+			say(player, "message.ironhorse.auto_on", ChatFormatting.AQUA);
+		} else {
+			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(), SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 1.0F, 0.6F);
+			say(player, "message.ironhorse.auto_off", ChatFormatting.YELLOW);
 		}
 		return InteractionResult.SUCCESS;
 	}

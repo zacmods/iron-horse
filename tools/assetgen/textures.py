@@ -553,3 +553,14 @@ def item_log_wagon():
     pal = {'L': '#5a3d24', 'l': '#3f2a17', 'o': '#c8a26a', 'O': '#a8854f', 's': '#26272a',
            'P': '#7a5a3a', 'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
     return sprite(rows, pal)
+
+
+# ================================================================ round 3: points lever
+
+def target_disc(fill, ring='#16171a'):
+    img = new('#16171a')
+    circle(img, 8, 8, 7.8, '#f2f2ee')
+    circle(img, 8, 8, 6.6, ring)
+    circle(img, 8, 8, 5.6, fill)
+    circle(img, 6.5, 6.5, 1.2, '#ffffff')
+    return img

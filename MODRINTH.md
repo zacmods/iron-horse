@@ -18,7 +18,8 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 - **Station Stop Board**: trains brake to a halt beside it with a station chime. Power it to wave trains through.
 - **Whistle Post**: engines passing it whistle automatically.
 - **Crossing Signal and Crossing Gate**: wire them to a detector rail; the lamps flash, the bell rings and the arm comes down.
-- **Railway Signal**: red or green, switched by redstone.
+- **Railway Signal**: red or green, switched by redstone. Trains stop at red and move off on green.
+- **Points Lever**: pull it to switch the junction rail beside it.
 - **Buffer Stop**: a proper end to the line.
 
 ### Station
@@ -30,6 +31,10 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 2. Climb in, look the way you want to go, and press **W** to open the throttle.
 3. **S** eases off, brakes, then reverses. **Space** whistles. **Shift** gets off.
 4. To turn a stopped engine around, get off and sneak + right-click it with an empty hand.
+
+## Let the railway run itself
+
+Right-click an engine with a **clock** and it runs on its own: steady speed, an 8-second stop at every station board, waits at red signals, and reverses at buffer stops. Put a buffer stop at each end of a line and you have a shuttle. Click again with the clock to stop it, or take the controls with W/S.
 
 ## How to couple
 

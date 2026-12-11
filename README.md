@@ -9,6 +9,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 |---|---|
 | ![Driver's view](docs/screenshots/driver-view.jpg) | ![Level crossing](docs/screenshots/level-crossing.jpg) |
 | ![The locomotive](docs/screenshots/locomotive-front.jpg) | ![Station](docs/screenshots/station.jpg) |
+| ![Held at a red signal](docs/screenshots/held-at-red-signal.jpg) | ![Points lever switched to the branch](docs/screenshots/points-lever.jpg) |
 
 *Screenshots from the automated in-game test.*
 
@@ -33,7 +34,8 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | Thing | What it does |
 |---|---|
 | **Buffer Stop** | The red-and-white bumper for the end of a line. |
-| **Railway Signal** | Two-aspect signal: red normally, green while powered. |
+| **Railway Signal** | Two-aspect signal: red normally, green while powered. Trains obey it: an engine stops before a red signal whose lamps face it, and moves off when it turns green. |
+| **Points Lever** | Ground-frame lever. Put it beside a junction rail and pull it to switch the route; the disc shows green for the main line and yellow for the branch. |
 | **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. Power it with redstone and it shows **GO**: trains run straight through. |
 | **Whistle Post** | The classic "W" sign. Locomotives passing it blow their whistle automatically. |
 | **Crossing Signal** | Crossbuck with two red lamps. Give it redstone (a detector rail is perfect) and the lamps flash alternately while a bell rings. |
@@ -60,6 +62,35 @@ The first time you open the throttle, the engine's front becomes wherever you ar
 it keeps its front. To send it the other way, either use reverse, or turn it around: stop it, get
 off, and **sneak + right-click it with an empty hand**.
 The action bar shows the throttle and fuel gauge.
+
+### Automatic running
+
+Right-click an engine with a **clock** to put it in automatic mode; it heads off the way you're
+looking along the track, at a steady speed, with nobody aboard. It:
+
+- stops at every station stop board for 8 seconds, then whistles and departs;
+- stops at red signals facing it and waits for green;
+- stops at a buffer stop, waits 5 seconds, and heads back the other way (so a line with a buffer
+  stop at each end becomes a shuttle);
+- keeps the right distance when it's pushing its train, so the front car stops short of the
+  buffer stop.
+
+Right-click it with the clock again to switch it off. If you're riding it, pressing W or S takes
+the controls back.
+
+### Signals
+
+A **Railway Signal** within a couple of blocks of the track holds trains coming towards its lamps
+while it's red (unpowered). Signals facing the other way are ignored, so you can put one on each
+side of the line for each direction. Wire it to a lever, a button, or a detector rail further up
+the line (through a repeater or a latch if you want it to stay green). While you're held, W and S
+set the throttle notch you'll move off with when it clears.
+
+### Points
+
+Vanilla rails already switch at T-junctions when they're powered. Put a **Points Lever** next to the
+junction rail and pull it: the junction switches to the branch and the disc turns yellow. Pull it
+back for the main line.
 
 ### Coupling
 
@@ -100,6 +131,7 @@ of the road. Finish each end of the line with a buffer stop.
 - **Platform Lamp**: lantern on 2 iron bars (vertical).
 - **Platform Bench** (x2): 3 wooden slabs, 2 iron nuggets.
 - **Station Clock**: clock on an iron ingot (vertical).
+- **Points Lever**: lime dye, lever, iron ingot (vertical).
 
 ## Building the jar
 
@@ -161,10 +193,11 @@ python3 sounds.py ../../src/main/resources/assets/ironhorse/sounds
 src/main/java/com/ironhorse/
   IronHorse.java              mod entry point
   entity/LocomotiveEntity     the engine: throttle, fuel, smoke, sound, HUD
-  train/Couplings             train physics (follow the cart in front)
+  train/Couplings             train physics: each car follows the path of the car in front
+  train/LeaderTrail           the path a car's leader has travelled
   train/TrainInteractions     coupler and fuelling right-clicks
   entity/WagonEntity          coach, caboose, coal and log wagons (one class, four types)
-  block/                      buffer stop, crossing signal, plus shared classes for the
+  block/                      buffer stop, crossing signal, points lever, plus shared classes for the
                               redstone-switched pieces (PoweredFacingBlock) and decorations
                               (DecorativeFacingBlock)
   mixin/AbstractMinecartMixin hooks every minecart into couplings
@@ -184,6 +217,6 @@ All textures, models and sounds are original and were generated procedurally for
 - Longer vehicles with their own entity models instead of minecart-sized bodies.
 - Diesel and electric locomotives (electric ones drawing from powered rails).
 - A "next train" departure board driven by detector rails.
-- Signals that automatically block-protect a section of track, and that the locomotive obeys.
+- Signals that automatically block-protect a section of track.
 - Sitting on platform benches; a lowered crossing gate that actually blocks the road.
 - Chunk loading while a train is running.
