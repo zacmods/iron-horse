@@ -289,6 +289,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 						// Only pairs on straight track: across a corner the straight line between two
 						// cars is shorter than the track between them.
 						closest = Math.min(closest, next.distanceTo(current));
+						if (next.distanceTo(current) < 1.6) {
+							log("loop close pair %d: lead %.2f,%.2f v %.3f,%.3f  follow %.2f,%.2f v %.3f,%.3f  gap %.2f".formatted(count,
+									current.getX() - x, current.getZ() - z, current.getDeltaMovement().x, current.getDeltaMovement().z,
+									next.getX() - x, next.getZ() - z, next.getDeltaMovement().x, next.getDeltaMovement().z, next.distanceTo(current)));
+						}
 					}
 					current = next;
 					count++;
