@@ -126,7 +126,7 @@ public final class TelegraphWires {
 				matrix.append(k == 0 ? "" : ",").append(String.format(Locale.ROOT, "%.5ff", m[k]));
 			}
 			String command = String.format(Locale.ROOT,
-					"summon minecraft:block_display %.3f %.3f %.3f {Tags:[\"%s\"],block_state:{Name:\"zacs_ironhorse:telegraph_wires\"},transformation:[%s]}",
+					"summon minecraft:block_display %.3f %.3f %.3f {Tags:[\"%s\"],block_state:\"zacs_ironhorse:telegraph_wires\",transformation:[%s]}",
 					from.getX() + 0.5, from.getY() + 0.5, from.getZ() + 0.5, TAG, matrix);
 			server.getCommands().performPrefixedCommand(source, command);
 		}
