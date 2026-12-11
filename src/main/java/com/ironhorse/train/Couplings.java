@@ -31,6 +31,8 @@ public final class Couplings {
 	 * long buffer to buffer, so this leaves a small gap between buffers.
 	 */
 	public static final double SPACING = 1.7;
+	/** Vanilla moves a minecart that has a rider this fraction of its velocity each tick. */
+	private static final double RIDDEN_SPEED_FACTOR = 0.75;
 	/** Further apart than this and the coupling snaps (derailment, teleport, and so on). */
 	public static final double BREAK_DISTANCE = 6.0;
 	/** How far apart two carts may be when you couple them. */
@@ -168,14 +170,21 @@ public final class Couplings {
 		trail.record(leader.position(), SPACING + 3.0, cart.position());
 		Vec3 target = trail.pointBehind(SPACING, cart.position());
 
-		// Close the gap to the target, plus keep pace with the leader.
-		Vec3 lv = leader.getDeltaMovement();
-		double vx = (target.x - cart.getX()) * CATCH_UP + lv.x;
-		double vz = (target.z - cart.getZ()) * CATCH_UP + lv.z;
+		// Close the gap to the target, plus keep pace with the leader. The leader's pace is how far
+		// it actually moved this tick, not its velocity: vanilla moves a minecart with a rider only
+		// three quarters of its velocity, so a ridden engine's velocity overstates its speed (and
+		// the car behind crept up and overlapped it).
+		double vx = (target.x - cart.getX()) * CATCH_UP + (leader.getX() - leader.xo);
+		double vz = (target.z - cart.getZ()) * CATCH_UP + (leader.getZ() - leader.zo);
 		double speed = Math.sqrt(vx * vx + vz * vz);
 		if (speed > MAX_FOLLOW_SPEED) {
 			vx *= MAX_FOLLOW_SPEED / speed;
 			vz *= MAX_FOLLOW_SPEED / speed;
+		}
+		if (cart.isVehicle()) {
+			// Same rule for a follower with a rider: ask for a bit more to get the distance we want.
+			vx /= RIDDEN_SPEED_FACTOR;
+			vz /= RIDDEN_SPEED_FACTOR;
 		}
 		cart.setDeltaMovement(vx, cart.getDeltaMovement().y, vz);
 	}
