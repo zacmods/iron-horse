@@ -28,7 +28,9 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
@@ -226,9 +228,26 @@ public class LocomotiveEntity extends PaintableMinecart {
 		return switch (this.kind) {
 			case STEAM -> coalValue(stack);
 			case DIESEL -> stack.isEmpty() || stack.is(Items.LAVA_BUCKET) ? 0
-					: (int) ((long) this.level().fuelValues().burnDuration(stack) * FUEL_PER_COAL / COAL_BURN_TICKS);
+					: (int) ((long) furnaceBurnTime(stack) * FUEL_PER_COAL / COAL_BURN_TICKS);
 			case ELECTRIC -> 0;
 		};
+	}
+
+	/**
+	 * How long a furnace burns the item, from its cooking-fuel component (0 if it isn't fuel).
+	 * Burn times are nearly always plain numbers; one that depends on where it's burned (it would
+	 * need the furnace's own context to work out) counts as much as a coal.
+	 */
+	private static int furnaceBurnTime(ItemStack stack) {
+		CookingFuel fuel = stack.get(DataComponents.COOKING_FUEL);
+		if (fuel == null) {
+			return 0;
+		}
+		try {
+			return Math.max(0, fuel.burnTime().get(null, 0));
+		} catch (RuntimeException needsContext) {
+			return COAL_BURN_TICKS;
+		}
 	}
 
 	/** Furnace burn time of one coal. */
