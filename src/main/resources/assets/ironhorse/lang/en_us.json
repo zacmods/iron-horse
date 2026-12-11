@@ -59,5 +59,17 @@
   "hud.ironhorse.auto_waiting": "Automatic: departing in %ss",
   "message.ironhorse.auto_on": "Automatic running on: stops at stations, obeys signals, reverses at buffer stops.",
   "message.ironhorse.auto_off": "Automatic running off.",
-  "message.ironhorse.auto_takeover": "You have the controls: automatic running off."
+  "message.ironhorse.auto_takeover": "You have the controls: automatic running off.",
+  "item.ironhorse.goods_wagon": "Open Goods Wagon",
+  "item.ironhorse.container_flat": "Container Flat",
+  "item.ironhorse.box_van": "Box Van",
+  "entity.ironhorse.goods_wagon": "Open Goods Wagon",
+  "entity.ironhorse.container_flat": "Container Flat",
+  "entity.ironhorse.box_van": "Box Van",
+  "block.ironhorse.goods_loader": "Goods Loader",
+  "block.ironhorse.goods_unloader": "Goods Unloader",
+  "block.ironhorse.goods_wagon_body": "Open Goods Wagon",
+  "block.ironhorse.container_flat_body": "Container Flat",
+  "block.ironhorse.box_van_body": "Box Van",
+  "hud.ironhorse.auto_loading": "Automatic: loading"
 }

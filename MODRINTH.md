@@ -14,6 +14,10 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 - **Coal tender**: couple a chest minecart full of coal behind the engine and it refuels itself.
 - **Clears the line**: mobs on the rails are thrown aside and hurt instead of stopping your train. Players and tamed pets only get a shove.
 
+### Freight
+- **Open Goods Wagon, Container Flat and Box Van**: goods wagons you can fill. The load shows: crates pile up, containers appear, van doors slide open while it's worked.
+- **Goods Loader and Goods Unloader**: chutes over the track that fill a stopped wagon from a chest, or empty it into one. Automatic trains wait until they're done. Comparators read the wagon's fill.
+
 ### Lineside
 - **Station Stop Board**: trains brake to a halt beside it with a station chime. Power it to wave trains through.
 - **Whistle Post**: engines passing it whistle automatically.

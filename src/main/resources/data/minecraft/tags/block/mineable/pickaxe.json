@@ -4,6 +4,8 @@
     "ironhorse:buffer_stop",
     "ironhorse:crossing_gate",
     "ironhorse:crossing_signal",
+    "ironhorse:goods_loader",
+    "ironhorse:goods_unloader",
     "ironhorse:platform_edge",
     "ironhorse:platform_lamp",
     "ironhorse:points_lever",

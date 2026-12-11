@@ -564,3 +564,179 @@ def target_disc(fill, ring='#16171a'):
     circle(img, 8, 8, 5.6, fill)
     circle(img, 6.5, 6.5, 1.2, '#ffffff')
     return img
+
+
+# ================================================================ round 4: freight
+
+def goods_planks():
+    img = new('#7c3a26')  # red oxide
+    for y in range(0, 16, 4):
+        rect(img, 0, y, 15, y, '#5e2a1b')
+    jitter(img, 6, 41)
+    for x in (0, 15):
+        rect(img, x, 0, x, 15, '#26272a')
+    rect(img, 7, 0, 8, 15, '#2e3034')
+    for y in (2, 6, 10, 14):
+        dot(img, 7, y, '#55585e'); dot(img, 0, y, '#55585e'); dot(img, 15, y, '#55585e')
+    return img
+
+def crate():
+    img = new('#b08850')
+    for y in range(0, 16, 5):
+        rect(img, 0, y, 15, y, '#8d6a3b')
+    jitter(img, 7, 42)
+    rect(img, 0, 0, 15, 1, '#5c4022'); rect(img, 0, 14, 15, 15, '#5c4022')
+    rect(img, 0, 0, 1, 15, '#5c4022'); rect(img, 14, 0, 15, 15, '#5c4022')
+    for i in range(2, 14):
+        rect(img, i, 15 - i, i, 15 - i, '#6e4e2a')     # diagonal brace
+    for (x, y) in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        dot(img, x, y, '#a3a6ab')
+    return img
+
+def sack():
+    img = new('#c9b58a')
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if (x + y) % 2 == 0:
+                r, g, b, a = px[x, y]; px[x, y] = (r - 12, g - 12, b - 12, a)
+    jitter(img, 6, 43)
+    rect(img, 0, 3, 15, 3, '#a3906a')
+    rect(img, 5, 7, 10, 10, '#7d5d3a')   # stencilled mark
+    rect(img, 6, 8, 9, 9, '#c9b58a')
+    return img
+
+def container_side(base, dark, light):
+    img = new(base)
+    for x in range(0, 16, 2):
+        rect(img, x, 1, x, 14, dark)        # corrugation
+        rect(img, x + 1, 1, x + 1, 14, light)
+    jitter(img, 4, 44)
+    rect(img, 0, 0, 15, 0, '#2a2b2e'); rect(img, 0, 15, 15, 15, '#2a2b2e')
+    rect(img, 0, 0, 0, 15, '#2a2b2e'); rect(img, 15, 0, 15, 15, '#2a2b2e')
+    return img
+
+def container_end(base, dark):
+    img = new(base)
+    jitter(img, 4, 45)
+    rect(img, 0, 0, 15, 0, '#2a2b2e'); rect(img, 0, 15, 15, 15, '#2a2b2e')
+    rect(img, 0, 0, 0, 15, '#2a2b2e'); rect(img, 15, 0, 15, 15, '#2a2b2e')
+    rect(img, 7, 1, 8, 14, dark)          # door split
+    for x in (3, 5, 10, 12):
+        rect(img, x, 1, x, 14, '#8a8d92')  # locking bars
+        dot(img, x, 7, '#c9a44a')
+    return img
+
+def van_side():
+    img = new('#6e4a2e')
+    for x in range(0, 16, 3):
+        rect(img, x, 0, x, 15, '#57391f')
+    jitter(img, 5, 46)
+    rect(img, 0, 0, 15, 0, '#2a2b2e'); rect(img, 0, 15, 15, 15, '#2a2b2e')
+    return img
+
+def van_door():
+    img = new('#7a5334')
+    for x in range(0, 16, 3):
+        rect(img, x, 0, x, 15, '#603f24')
+    jitter(img, 5, 47)
+    rect(img, 0, 0, 15, 1, '#2a2b2e'); rect(img, 0, 14, 15, 15, '#2a2b2e')
+    rect(img, 0, 0, 1, 15, '#2a2b2e'); rect(img, 14, 0, 15, 15, '#2a2b2e')
+    for i in range(2, 14):
+        rect(img, i, i, i, i, '#3a3b3e')      # Z brace
+    rect(img, 11, 7, 12, 9, '#a3a6ab')       # handle
+    return img
+
+def van_interior():
+    img = new('#241a12')
+    jitter(img, 4, 48)
+    return img
+
+def hazard_stripes(a, b):
+    img = new(a)
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if ((x + y) // 4) % 2 == 0:
+                px[x, y] = hexc(b)
+    return img
+
+def arrow_sign(up, fg):
+    img = new('#1b1c1f')
+    rect(img, 0, 0, 15, 0, '#8a8d92'); rect(img, 0, 15, 15, 15, '#8a8d92')
+    rect(img, 0, 0, 0, 15, '#8a8d92'); rect(img, 15, 0, 15, 15, '#8a8d92')
+    shaft = (6, 5, 9, 12) if not up else (6, 3, 9, 10)
+    rect(img, *shaft, fg)
+    for i in range(5):
+        y = 12 - i if not up else 3 + i
+        rect(img, 3 + i, y, 12 - i, y, fg)
+    return img
+
+def item_goods_wagon():
+    rows = [
+        "................",
+        "................",
+        "................",
+        "....CCCC.SSSS...",
+        "....CccC.SSSS...",
+        "..OOOOOOOOOOOO..",
+        "..ObOOOOOOOObO..",
+        "..OOOOOOOOOOOO..",
+        "..ddddddddddddd.",
+        "..ObOOOOOOOObO..",
+        "..OOOOOOOOOOOO..",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'O': '#7c3a26', 'b': '#2e3034', 'd': '#5e2a1b', 'C': '#5c4022', 'c': '#b08850', 'S': '#c9b58a',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_container_flat():
+    rows = [
+        "................",
+        "................",
+        "..BBBBBB.AAAAAA.",
+        "..BbBbBB.AaAaAA.",
+        "..BbBbBB.AaAaAA.",
+        "..BbBbBB.AaAaAA.",
+        "..BbBbBB.AaAaAA.",
+        "..BbBbBB.AaAaAA.",
+        "..BBBBBB.AAAAAA.",
+        "..kkkkkkkkkkkkk.",
+        "..iiiiiiiiiiiii.",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'B': '#2f5d8a', 'b': '#24486c', 'A': '#b4532a', 'a': '#8f3f1f', 'k': '#3a3b3e',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
+
+def item_box_van():
+    rows = [
+        "................",
+        "...gggggggggg...",
+        "..gggggggggggg..",
+        "..VVVVVVVVVVVV..",
+        "..VvVVvDDDDvVV..",
+        "..VvVVvDdDDvVV..",
+        "..VvVVvDDdDvVV..",
+        "..VvVVvDDDdvVV..",
+        "..VvVVvDDDDvVV..",
+        "..VVVVVVVVVVVV..",
+        "..kkkkkkkkkkkk..",
+        "riiiiiiiiiiiiiir",
+        "...WWW....WWW...",
+        "..WhhhW..WhhhW..",
+        "...WWW....WWW...",
+        "................",
+    ]
+    pal = {'g': '#55585e', 'V': '#6e4a2e', 'v': '#57391f', 'D': '#7a5334', 'd': '#3a3b3e', 'k': '#2a2b2e',
+           'r': '#c62a2a', 'i': '#2b2d31', 'W': '#141518', 'h': '#55585e'}
+    return sprite(rows, pal)
