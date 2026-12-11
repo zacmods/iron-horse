@@ -419,6 +419,13 @@ public class LocomotiveEntity extends Minecart {
 		}
 	}
 
+	private static boolean farApart(BlockPos a, BlockPos b) {
+		int dx = a.getX() - b.getX();
+		int dy = a.getY() - b.getY();
+		int dz = a.getZ() - b.getZ();
+		return dx * dx + dy * dy + dz * dz > 25;
+	}
+
 	/** How far the train extends in front of the engine: 0 when pulling, more when pushing. */
 	private double pushedLength(double ux, double uz) {
 		AbstractMinecart first = Couplings.followerOf(this);
