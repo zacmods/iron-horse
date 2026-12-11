@@ -10,6 +10,7 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25).
 | ![Driver's view](docs/screenshots/driver-view.jpg) | ![Level crossing](docs/screenshots/level-crossing.jpg) |
 | ![The locomotive](docs/screenshots/locomotive-front.jpg) | ![Station](docs/screenshots/station.jpg) |
 | ![Held at a red signal](docs/screenshots/held-at-red-signal.jpg) | ![Points lever switched to the branch](docs/screenshots/points-lever.jpg) |
+| ![Goods train loading at a station](docs/screenshots/goods-train-loading.jpg) | ![Open goods wagons from empty to full](docs/screenshots/freight-lineup.jpg) |
 
 *Screenshots from the automated in-game test.*
 
