@@ -986,8 +986,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		});
 		log("fuel values: diesel planks %d coal %d, steam planks %d coal %d, electric coal %d".formatted(
 				values[0], values[1], values[2], values[3], values[4]));
-		check(values[0] > 0 && values[1] == LocomotiveEntity.FUEL_PER_COAL && values[5] == 1,
-				"the diesel shunter burns anything a furnace does (planks %d, coal %d)".formatted(values[0], values[1]));
+		// planks burn 300 ticks in a furnace and coal 1600, so planks are worth 300/1600 of a coal
+		check(values[0] == LocomotiveEntity.FUEL_PER_COAL * 300 / 1600 && values[1] == LocomotiveEntity.FUEL_PER_COAL && values[5] == 1,
+				"the diesel shunter burns anything a furnace does, as long as a furnace would (planks %d, coal %d)".formatted(values[0], values[1]));
 		check(values[2] == 0 && values[3] == LocomotiveEntity.FUEL_PER_COAL && values[4] == 0,
 				"the steam engine takes only coal, and the electric takes no fuel (%d, %d, %d)".formatted(values[2], values[3], values[4]));
 
