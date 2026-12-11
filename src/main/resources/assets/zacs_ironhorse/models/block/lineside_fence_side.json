@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "zacs_ironhorse:block/fence_concrete",
+    "w": "zacs_ironhorse:block/telegraph_wire"
+  },
+  "elements": [
+    {
+      "from": [
+        7.8,
+        4,
+        0
+      ],
+      "to": [
+        8.2,
+        4.4,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        }
+      }
+    },
+    {
+      "from": [
+        7.8,
+        8.5,
+        0
+      ],
+      "to": [
+        8.2,
+        8.9,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        }
+      }
+    },
+    {
+      "from": [
+        7.8,
+        13,
+        0
+      ],
+      "to": [
+        8.2,
+        13.4,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            6.5,
+            0.5
+          ],
+          "texture": "#w"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            6.5
+          ],
+          "texture": "#w"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

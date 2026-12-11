@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "L",
+    "L",
+    "L"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:telegraph_pole",
+    "count": 3
+  }
+}

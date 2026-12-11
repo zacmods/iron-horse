@@ -149,6 +149,14 @@ public final class ModItems {
 				output.accept(ModBlocks.BRIDGE_PIER);
 				output.accept(ModBlocks.CROSSING_SIGNAL);
 				output.accept(ModBlocks.CROSSING_GATE);
+				// Lineside
+				output.accept(ModBlocks.TELEGRAPH_POLE);
+				output.accept(ModBlocks.TELEGRAPH_POLE_TOP);
+				output.accept(ModBlocks.MILE_POST);
+				output.accept(ModBlocks.GRADIENT_POST);
+				output.accept(ModBlocks.LINESIDE_FENCE);
+				output.accept(ModBlocks.LEVER_FRAME);
+				output.accept(ModBlocks.SIGNAL_BOX_NAMEBOARD);
 				// Station
 				output.accept(ModBlocks.PLATFORM_EDGE);
 				output.accept(ModBlocks.PLATFORM_LAMP);

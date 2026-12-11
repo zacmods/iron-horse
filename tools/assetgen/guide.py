@@ -109,12 +109,25 @@ SECTIONS = [
         'Clock it again to stop it. If you are riding it, press W or S to take over.',
     ]),
     ('Signals and points', [
-        B + 'Railway Signal:' + R + ' red unless powered. A train stops at a red signal facing it and goes when it turns green. Wire it to a lever, button or detector rail.',
+        B + 'Railway Signal:' + R + ' red unless powered, or cleared from a lever frame. A train stops at a red signal facing it and goes when it turns green. Wire it to a lever, button or detector rail.',
         'Signals facing away from a train are ignored, so put one on each side for each direction.',
         B + 'Points Lever:' + R + ' put it next to a junction rail and pull it to switch the route. Green disc: main line. Yellow: branch.',
         B + 'Buffer Stop:' + R + ' a proper end to the line.',
         B + 'Whistle Post:' + R + ' engines whistle as they pass it.',
         B + 'Crossing Signal' + R + ' and ' + B + 'Crossing Gate:' + R + ' wire them to a detector rail. The lamps flash, the bell rings and the arm comes down.',
+    ]),
+    ('Lineside', [
+        B + 'Telegraph Pole:' + R + ' stack as many as you like and cap them with a ' + B + 'Telegraph Pole Top.' + R + ' Wires string themselves to the next pole top along the line, up to 12 blocks away and 3 up or down.',
+        'A pole top lines up with one already in range. Otherwise the line runs the way you look.',
+        B + 'Mile Post:' + R + ' right-click to count its number up, sneak-click to count down (0 to 99).',
+        B + 'Gradient Post:' + R + ' right-click an arm to change it: L for level, or 1 in 50, 100, 200 or 330, up or down. Sneak-click to go back.',
+        B + 'Lineside Fence:' + R + ' joins up like a fence and keeps mobs off the line.',
+    ]),
+    ('Signal box', [
+        'Build the box from any blocks. Put a ' + B + 'Signal Box Nameboard' + R + ' on the front wall.',
+        B + 'Lever Frame:' + R + ' four levers, numbered 1 to 4 from the left. Each can work a railway signal or a points lever up to 64 blocks away, with no redstone to run.',
+        'To link a lever, click it with the ' + B + 'Train Coupler,' + R + ' then click the signal or points lever. Sneak-click the lever with the coupler to unlink it.',
+        'Pull a lever (right-click) to clear its signal or switch its points. Pull it back to put them back. Red levers are usually signals and blue ones points, but any lever works either.',
     ]),
     ('Stations', [
         B + 'Station Stop Board:' + R + ' trains stop beside it with a chime. Power it to wave trains through.',
@@ -177,6 +190,15 @@ SECTIONS = [
         B + 'Platform Edge:' + R + ' 3 yellow dye, 6 smooth stone (makes 6).',
         B + 'Platform Lamp,' + R + ' ' + B + 'Bench' + R + ' and ' + B + 'Clock:' + R + ' lantern on iron bars, wooden slabs and iron nuggets, clock on an iron ingot.',
         'Lost this guide? A book and a rail make a new one.',
+    ]),
+    ('Recipes 6', [
+        B + 'Telegraph Pole:' + R + ' 3 logs in a column make 3.',
+        B + 'Telegraph Pole Top:' + R + ' telegraph pole, stick, 4 iron nuggets.',
+        B + 'Mile Post:' + R + ' white dye, iron ingot, stick.',
+        B + 'Gradient Post:' + R + ' 2 iron ingots, white dye, stick.',
+        B + 'Lineside Fence:' + R + ' 4 smooth stone, 2 string (makes 6).',
+        B + 'Lever Frame:' + R + ' 3 levers, 2 iron ingots, redstone.',
+        B + 'Signal Box Nameboard:' + R + ' 3 planks, red dye.',
     ]),
 ]
 

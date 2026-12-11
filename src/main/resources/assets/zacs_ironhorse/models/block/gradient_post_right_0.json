@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "zacs_ironhorse:block/loco_dark",
+    "iron": "zacs_ironhorse:block/loco_dark",
+    "f": "zacs_ironhorse:block/gradient_l"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        11.5,
+        7.5
+      ],
+      "to": [
+        7.25,
+        13.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4.5
+          ],
+          "texture": "#f"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4.5
+          ],
+          "texture": "#f"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            2.0
+          ],
+          "texture": "#iron"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            6.25,
+            1.0
+          ],
+          "texture": "#iron"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            6.25,
+            1.0
+          ],
+          "texture": "#iron"
+        }
+      }
+    }
+  ]
+}

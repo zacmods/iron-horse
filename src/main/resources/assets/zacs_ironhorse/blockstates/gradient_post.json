@@ -1,0 +1,741 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_left_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/gradient_post_right_8",
+        "y": 270
+      }
+    }
+  ]
+}

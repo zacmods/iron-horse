@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "W": "minecraft:white_dye",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "IWI",
+    " S "
+  ],
+  "result": {
+    "id": "zacs_ironhorse:gradient_post"
+  }
+}

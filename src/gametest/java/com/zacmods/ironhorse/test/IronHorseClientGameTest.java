@@ -40,6 +40,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 
 import com.zacmods.ironhorse.client.RailVehicleRenderer;
 import com.zacmods.ironhorse.block.PointsLeverBlock;
+import com.zacmods.ironhorse.block.GradientPostBlock;
+import com.zacmods.ironhorse.block.LeverFrameBlock;
+import com.zacmods.ironhorse.block.MilePostBlock;
+import com.zacmods.ironhorse.block.PoweredFacingBlock;
+import com.zacmods.ironhorse.block.RailwaySignalBlock;
+import com.zacmods.ironhorse.train.LeverLinks;
+import com.zacmods.ironhorse.train.TelegraphWires;
+import net.minecraft.world.level.block.FenceBlock;
 import com.zacmods.ironhorse.entity.FreightWagonEntity;
 import com.zacmods.ironhorse.block.PaintableBodyBlock;
 import com.zacmods.ironhorse.block.DepartureBoardBlock;
@@ -232,7 +240,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.bridgeAndTunnelTest(context, singleplayer, x, y, z + 118);
 			this.departureBoardTest(context, singleplayer, x, y, z + 126);
 			this.turntableTest(context, singleplayer, x, y, z + 134);
+			this.linesideTest(context, singleplayer, x, y, z + 150);
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
+			this.linesideAfterReloadTest(context, singleplayer);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -1493,6 +1503,182 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return caboose != null && Couplings.leaderId(caboose) == null;
 		});
 		check(released, "when a car in the middle is destroyed, the car behind it lets go");
+	}
+
+
+	// ---------------------------------------------------------------- lineside
+
+	private BlockPos linesidePole;
+	private BlockPos linesideFrame;
+	private BlockPos linesideSignal;
+	private BlockPos linesidePoints;
+
+	private static int wires(TestSingleplayerContext singleplayer, BlockPos pole) {
+		return singleplayer.getServer().computeOnServer(s -> TelegraphWires.count(singleplayer.getConnection().getServerLevel(), pole));
+	}
+
+	private static BlockState stateAt(TestSingleplayerContext singleplayer, BlockPos pos) {
+		return singleplayer.getServer().computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockState(pos));
+	}
+
+	/** Stands the player a little way in front of a block, looking at a point on it, and right-clicks. */
+	private static void clickOn(ClientGameTestContext context, TestServerContext server, double px, double py, double pz,
+			double tx, double ty, double tz) {
+		server.runCommand("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f".formatted(px, py, pz, tx, ty, tz));
+		context.waitTicks(8);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(6);
+	}
+
+	/**
+	 * Telegraph wires string themselves, restring when a pole is put in or taken out, and climb a
+	 * hill. Mile and gradient posts change when clicked. The fence joins up. A lever frame lever is
+	 * linked with the coupler by clicking, and pulling levers clears a signal and throws points.
+	 */
+	private void linesideTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("ride @p dismount");
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 12, y, line, x + 40, y, line));
+		int poleZ = line - 3;
+		for (int i = 0; i <= 24; i += 8) {
+			int top = i == 24 ? y + 4 : y + 2;
+			server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:telegraph_pole".formatted(x + i, y, poleZ, x + i, top - 1, poleZ));
+			server.runCommand("setblock %d %d %d zacs_ironhorse:telegraph_pole_top[axis=x]".formatted(x + i, top, poleZ));
+		}
+		BlockPos p0 = new BlockPos(x, y + 2, poleZ);
+		BlockPos p8 = new BlockPos(x + 8, y + 2, poleZ);
+		BlockPos p16 = new BlockPos(x + 16, y + 2, poleZ);
+		BlockPos p24 = new BlockPos(x + 24, y + 4, poleZ);
+		BlockPos p4 = new BlockPos(x + 4, y + 2, poleZ);
+		this.linesidePole = p0;
+		context.waitTicks(5);
+		String strung = "%d %d %d %d".formatted(wires(singleplayer, p0), wires(singleplayer, p8), wires(singleplayer, p16), wires(singleplayer, p24));
+		check(strung.equals("3 3 3 0"), "telegraph wires string themselves from pole to pole, up a 2-block rise too (segments " + strung + ")");
+
+		server.runCommand("setblock %d %d %d zacs_ironhorse:telegraph_pole_top[axis=x]".formatted(p4.getX(), p4.getY(), p4.getZ()));
+		context.waitTicks(3);
+		String between = "%d %d %d".formatted(wires(singleplayer, p0), wires(singleplayer, p4), wires(singleplayer, p8));
+		server.runCommand("setblock %d %d %d minecraft:air".formatted(p4.getX(), p4.getY(), p4.getZ()));
+		server.runCommand("setblock %d %d %d minecraft:air".formatted(p8.getX(), p8.getY(), p8.getZ()));
+		context.waitTicks(3);
+		String gap = "%d %d".formatted(wires(singleplayer, p0), wires(singleplayer, p4));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:telegraph_pole_top[axis=x]".formatted(p8.getX(), p8.getY(), p8.getZ()));
+		context.waitTicks(3);
+		String mended = "%d %d".formatted(wires(singleplayer, p0), wires(singleplayer, p8));
+		log("wires: pole put in between " + between + ", two taken out " + gap + ", put back " + mended);
+		check(between.equals("3 3 3") && gap.equals("0 0") && mended.equals("3 3"),
+				"wires restring when a pole is put in, take down when the gap is too wide, and come back");
+		long strays = server.computeOnServer(s -> (long) singleplayer.getConnection().getServerLevel().getEntities(EntityType.BLOCK_DISPLAY,
+				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.entityTags().contains(TelegraphWires.TAG)).size());
+		check(strays == 9, "no stray wires are left behind (found " + strays + " segments, expected 9)");
+
+		// mile post, gradient post and fence, on the other side of the line
+		int sideZ = line + 2;
+		server.runCommand("setblock %d %d %d zacs_ironhorse:mile_post[facing=north,tens=1,ones=2]".formatted(x + 2, y, sideZ));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:gradient_post[facing=north,left=0,right=3]".formatted(x + 5, y, sideZ));
+		server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:lineside_fence".formatted(x - 6, y, line + 4, x + 30, y, line + 4));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		context.waitTicks(3);
+		BlockPos mile = new BlockPos(x + 2, y, sideZ);
+		clickOn(context, server, x + 2.5, y, sideZ - 2.0, x + 2.5, y + 0.7, sideZ + 0.45);
+		int counted = MilePostBlock.number(stateAt(singleplayer, mile));
+		BlockPos grad = new BlockPos(x + 5, y, sideZ);
+		// facing north: the left arm, seen from the front, is towards +X
+		clickOn(context, server, x + 5.5, y, sideZ - 2.0, x + 6.2, y + 0.8, sideZ + 0.45);
+		BlockState gs = stateAt(singleplayer, grad);
+		BlockState fence = stateAt(singleplayer, new BlockPos(x, y, line + 4));
+		BlockState fenceEnd = stateAt(singleplayer, new BlockPos(x + 29, y, line + 4));
+		log("mile post 12 -> %d, gradient left %d right %d".formatted(counted, gs.getValue(GradientPostBlock.LEFT), gs.getValue(GradientPostBlock.RIGHT)));
+		check(counted == 13, "right-clicking a mile post counts it up (12 -> " + counted + ")");
+		check(gs.getValue(GradientPostBlock.LEFT) == 1 && gs.getValue(GradientPostBlock.RIGHT) == 3, "right-clicking a gradient post arm changes that arm only");
+		check(fence.getValue(FenceBlock.EAST) && fenceEnd.getValue(FenceBlock.EAST) && !fence.getValue(FenceBlock.NORTH),
+				"lineside fence joins up along its run");
+
+		// a signal box: lever frame, a signal and a points lever beside a junction
+		BlockPos frame = new BlockPos(x + 12, y, line - 6);
+		BlockPos signal = new BlockPos(x + 20, y, line - 1);
+		BlockPos points = new BlockPos(x + 31, y, line - 1);
+		this.linesideFrame = frame;
+		this.linesideSignal = signal;
+		this.linesidePoints = points;
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=north_south]".formatted(x + 31, y, line + 1));
+		server.runCommand("setblock %d %d %d minecraft:rail".formatted(x + 31, y, line));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:points_lever[facing=north]".formatted(points.getX(), points.getY(), points.getZ()));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:railway_signal[facing=west]".formatted(signal.getX(), signal.getY(), signal.getZ()));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:bricks".formatted(x + 10, y - 1, line - 8, x + 14, y - 1, line - 5));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:spruce_planks".formatted(x + 10, y, line - 8, x + 14, y + 2, line - 8));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:lever_frame[facing=south]".formatted(frame.getX(), frame.getY(), frame.getZ()));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:signal_box_nameboard[facing=south]".formatted(x + 12, y + 2, line - 7));
+		context.waitTicks(3);
+
+		// lever 1 linked in code, lever 3 by clicking with the coupler like a player would
+		server.computeOnServer(s -> {
+			LeverLinks.link(singleplayer.getConnection().getServerLevel(), frame, 0, signal);
+			return true;
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with zacs_ironhorse:coupler");
+		context.waitTicks(3);
+		clickOn(context, server, frame.getX() + 0.5, y, frame.getZ() + 2.4, frame.getX() + 0.5, y + 0.5, frame.getZ() + 0.6);
+		clickOn(context, server, points.getX() + 0.5, y, points.getZ() - 1.8, points.getX() + 0.5, y + 0.4, points.getZ() + 0.4);
+		BlockPos linked = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame).get(2));
+		check(points.equals(linked), "clicking lever 3 then a points lever with the coupler links them (got " + linked + ")");
+
+		boolean redBefore = !stateAt(singleplayer, signal).getValue(PoweredFacingBlock.POWERED);
+		boolean pointsBefore = stateAt(singleplayer, points).getValue(PoweredFacingBlock.POWERED);
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			LeverFrameBlock.pull(level, frame, level.getBlockState(frame), 0, null);
+			return true;
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		context.waitTicks(3);
+		clickOn(context, server, frame.getX() + 0.5, y, frame.getZ() + 2.4, frame.getX() + 0.5, y + 0.5, frame.getZ() + 0.6);
+		BlockState sig = stateAt(singleplayer, signal);
+		BlockState pts = stateAt(singleplayer, points);
+		BlockState fr = stateAt(singleplayer, frame);
+		log("lever frame: signal %s, points %s, frame %s".formatted(sig, pts, fr));
+		check(redBefore && sig.getValue(PoweredFacingBlock.POWERED) && sig.getValue(RailwaySignalBlock.LEVER),
+				"pulling lever 1 clears its signal from 8 blocks away, with no redstone");
+		check(!pointsBefore && pts.getValue(PoweredFacingBlock.POWERED) && fr.getValue(LeverFrameBlock.LEVERS[2]),
+				"right-clicking lever 3 throws its points");
+
+		server.runCommand("tp @a %.1f %.1f %.1f -35 22".formatted(x - 7.5, y + 4.5, line - 10.5));
+		context.waitTicks(10);
+		cleanScreenshot(context, "42_lineside");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.8, y + 1.2, sideZ - 2.8, x + 4, y, sideZ));
+		context.waitTicks(10);
+		cleanScreenshot(context, "43_mile_and_gradient_posts");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %.1f %.1f %.1f".formatted(frame.getX() + 0.5, y + 0.6, frame.getZ() + 2.6,
+				frame.getX() + 0.5, y + 0.3, frame.getZ() + 0.5));
+		context.waitTicks(10);
+		cleanScreenshot(context, "44_lever_frame");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 4.5, y + 2.2, poleZ - 2.5, x + 12, y + 2, poleZ));
+		context.waitTicks(10);
+		cleanScreenshot(context, "45_telegraph_wires");
+	}
+
+	/** After the save-and-reload test: wires and lever links come back from disk; then the frame is broken. */
+	private void linesideAfterReloadTest(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		TestServerContext server = singleplayer.getServer();
+		BlockPos frame = this.linesideFrame;
+		BlockPos signal = this.linesideSignal;
+		server.runCommand("tp @a %d %d %d".formatted(frame.getX(), frame.getY() + 2, frame.getZ() + 4));
+		context.waitTicks(40);
+		int segments = wires(singleplayer, this.linesidePole);
+		List<BlockPos> targets = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame));
+		BlockState sig = stateAt(singleplayer, signal);
+		log("after reloading: wires " + segments + ", links " + targets + ", signal " + sig);
+		check(segments == 3, "telegraph wires come back from disk");
+		check(signal.equals(targets.get(0)) && this.linesidePoints.equals(targets.get(2)) && targets.get(1) == null,
+				"lever frame links come back from disk");
+		check(sig.getValue(PoweredFacingBlock.POWERED), "a signal held clear by a lever stays clear after reloading");
+
+		server.runCommand("setblock %d %d %d minecraft:air destroy".formatted(frame.getX(), frame.getY(), frame.getZ()));
+		context.waitTicks(3);
+		BlockState after = stateAt(singleplayer, signal);
+		List<BlockPos> gone = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame));
+		check(!after.getValue(PoweredFacingBlock.POWERED) && !after.getValue(RailwaySignalBlock.LEVER) && gone.stream().allMatch(t -> t == null),
+				"breaking the lever frame forgets its links and its signal goes back to red");
 	}
 
 

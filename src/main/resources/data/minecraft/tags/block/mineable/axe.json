@@ -3,6 +3,9 @@
   "values": [
     "zacs_ironhorse:coaling_stage",
     "zacs_ironhorse:platform_bench",
+    "zacs_ironhorse:signal_box_nameboard",
+    "zacs_ironhorse:telegraph_pole",
+    "zacs_ironhorse:telegraph_pole_top",
     "zacs_ironhorse:water_tower"
   ]
 }

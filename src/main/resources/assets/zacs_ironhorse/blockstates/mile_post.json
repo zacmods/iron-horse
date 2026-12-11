@@ -1,0 +1,1250 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "0",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tens": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "0",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tens": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "0",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tens": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "0",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_single_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "1|2|3|4|5|6|7|8|9",
+        "ones": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_ones_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tens": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/mile_post_tens_9",
+        "y": 270
+      }
+    }
+  ]
+}

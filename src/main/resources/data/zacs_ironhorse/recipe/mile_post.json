@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "minecraft:white_dye",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "W",
+    "I",
+    "S"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:mile_post"
+  }
+}
