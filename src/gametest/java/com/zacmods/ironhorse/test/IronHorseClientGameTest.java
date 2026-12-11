@@ -1526,7 +1526,16 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			double tx, double ty, double tz) {
 		server.runCommand("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f".formatted(px, py, pz, tx, ty, tz));
 		context.waitTicks(8);
-		context.getInput().pressKey(options -> options.keyUse);
+		// Right-click whatever the crosshair is on, the way the use key does.
+		String aimed = context.computeOnClient(client -> {
+			if (!(client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)
+					|| hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+				return "nothing (" + client.hitResult + ")";
+			}
+			var result = client.gameMode.useItemOn(client.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+			return client.level.getBlockState(hit.getBlockPos()) + " at " + hit.getBlockPos() + " hit " + hit.getLocation() + " -> " + result;
+		});
+		log("click: " + aimed);
 		context.waitTicks(6);
 	}
 
