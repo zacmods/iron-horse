@@ -25,7 +25,15 @@ jobs:
         run: |
           mkdir -p run
           echo "eula=true" > run/eula.txt
-          printf 'enable-rcon=true\nrcon.password=test\nrcon.port=25575\nlevel-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > run/server.properties
+          cat > run/server.properties <<'PROPS'
+          enable-rcon=true
+          rcon.password=test
+          rcon.port=25575
+          level-type=minecraft\:flat
+          generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:dirt","height"\:2},{"block"\:"minecraft\:grass_block","height"\:1}],"biome"\:"minecraft\:plains"}
+          online-mode=false
+          spawn-protection=0
+          PROPS
           ./gradlew runServer --args="nogui" > server.log 2>&1 &
           PID=$!
           for i in $(seq 1 120); do
@@ -51,11 +59,11 @@ jobs:
           sleep 2
           python3 tools/ci/rcon.py \
             "data merge entity @e[type=zacs_ironhorse:locomotive,x=2,y=$Y,z=0,distance=..2,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}" \
-            "data merge entity @e[type=zacs_ironhorse:diesel_shunter,z=8,dz=1,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
+            "data merge entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
           sleep 20
           python3 tools/ci/rcon.py \
-            "data get entity @e[type=zacs_ironhorse:locomotive,z=0,dz=1,limit=1] Pos" \
-            "data get entity @e[type=zacs_ironhorse:diesel_shunter,z=8,dz=1,limit=1] Pos" | tee rcon.out
+            "data get entity @e[type=zacs_ironhorse:locomotive,x=0,y=-62,z=0,dx=80,dy=4,dz=1,limit=1] Pos" \
+            "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] Pos" | tee rcon.out
           for s in $STOCK; do python3 tools/ci/rcon.py "execute if entity @e[type=zacs_ironhorse:$s]" | tee -a rcon.out; done
           python3 tools/ci/rcon.py "stop" || true
           wait || true
@@ -64,12 +72,14 @@ jobs:
         run: |
           echo "---- server log: warnings and errors ----"
           grep -E "/(WARN|ERROR)\]|Exception|at com\.zacmods" server.log | grep -v "Can't keep up" | head -80 || true
+          echo "---- console replies ----"
+          cat rcon.out || true
           echo "---- checks ----"
           fail=0
           if grep -qE "Exception|/ERROR\]" server.log; then echo "FAIL errors in the server log"; fail=1; fi
           if grep -qiE "WARN\].*zacs_ironhorse" server.log; then echo "FAIL warnings about the mod"; fail=1; fi
           n=$(grep -c "Test passed" rcon.out || true); echo "vehicle types present: $n of 14"; [ "$n" -ge 14 ] || fail=1
-          x1=$(grep -A1 "locomotive,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
+          x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
           echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
           python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
           [ $fail -eq 0 ] && echo "SERVER CHECKS PASSED"
