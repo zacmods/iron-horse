@@ -33,11 +33,13 @@ final class LeaderTrail {
 	 * and steer the follower into it.)
 	 */
 	void record(Vec3 position, double keepLength, Vec3 follower) {
-		// Backing up: the new point is nearer the second-newest point than the newest is.
+		// Backing up: the leader has moved back against the direction of the last step of the
+		// trail, so the newest point is now ahead of it. (Comparing distances instead goes wrong
+		// when the leader backs past a point in a single tick.)
 		while (this.points.size() >= 2) {
 			Vec3 newest = this.points.get(this.points.size() - 1);
 			Vec3 before = this.points.get(this.points.size() - 2);
-			if (position.distanceToSqr(before) <= newest.distanceToSqr(before)) {
+			if (newest.subtract(before).dot(position.subtract(newest)) < 0.0) {
 				this.points.remove(this.points.size() - 1);
 			} else {
 				break;

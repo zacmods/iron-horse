@@ -599,17 +599,21 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		boolean cameBack = false;
 		double maxX = -Double.MAX_VALUE;
 		double minGap = Double.MAX_VALUE;
+		double minCoachX = Double.MAX_VALUE;
 		for (int i = 0; i < 110; i++) {
 			context.waitTicks(10);
 			double[] sample = server.computeOnServer(s -> {
 				LocomotiveEntity e = engineNear(singleplayer, box);
 				AbstractMinecart coach = Couplings.followerOf(e);
 				return new double[] {e.getX(), e.getDeltaMovement().x, e.getDeltaMovement().z,
-						coach == null ? -1 : coach.distanceTo(e), e.isAutomatic() ? 1 : 0};
+						coach == null ? -1 : coach.distanceTo(e), e.isAutomatic() ? 1 : 0, coach == null ? 0 : coach.getX()};
 			});
 			double ex = sample[0];
 			double speed = Math.sqrt(sample[1] * sample[1] + sample[2] * sample[2]);
 			maxX = Math.max(maxX, ex);
+			if (sample[3] > 0) {
+				minCoachX = Math.min(minCoachX, sample[5]);
+			}
 			if (sample[3] > 0) {
 				if (sample[3] < 1.6) {
 					log("shuttle gap %.2f at tick %d, engine x+%.2f moving %.3f".formatted(sample[3], i * 10, ex - x, sample[1]));
@@ -636,6 +640,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(stationStops >= 2, "automatic train stops at the station in both directions (%d stops)".formatted(stationStops));
 		check(cameBack, "automatic train reverses at the buffer stop and heads back");
 		check(maxX < x + 40.6, "automatic train stops short of the buffer stop (furthest x+%.2f, buffer at x+41)".formatted(maxX - x));
+		check(minCoachX > x - 10.2, "pushing its coach, the automatic train stops with the coach short of the buffer stop (coach got to x%.2f, buffer at x-11)".formatted(minCoachX - x));
 		check(minGap >= 1.6, "pushed or pulled, the coach never overlaps the engine (closest %.2f)".formatted(minGap));
 		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
 	}
