@@ -69,6 +69,12 @@ The action bar shows the throttle and fuel gauge.
 
 Couplings snap if two carts end up more than 6 blocks apart (derailment, for instance).
 
+### Mobs on the line
+
+A moving train isn't stopped by a mob on the rails. The engine throws whatever is in its path
+clear to one side, and mobs are hurt, harder the faster the train is going. Players and tamed
+pets are only pushed aside, never hurt. Train cars also don't scoop up mobs as passengers.
+
 ### Building a line
 
 A typical setup: a locomotive, a chest minecart as tender, a couple of passenger coaches and a caboose,
@@ -100,7 +106,7 @@ of the road. Finish each end of the line with a buffer stop.
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
 **Actions** tab and download the `ironhorse-jar` artifact. The file you want is
-`ironhorse-1.1.2+26.3.jar` (not the `-sources` one).
+`ironhorse-1.1.3+26.3.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
