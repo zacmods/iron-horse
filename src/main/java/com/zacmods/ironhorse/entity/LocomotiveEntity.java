@@ -1106,7 +1106,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
 		this.automatic = input.getIntOr("IronHorseAutomatic", 0) == 1;
-		this.cruiseNotch = input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH);
+		this.cruiseNotch = Mth.clamp(input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
 		this.dwellTicks = Math.max(0, input.getIntOr("IronHorseDwell", 0));
 		this.reverseOnDeparture = input.getIntOr("IronHorseReverseOnDeparture", 0) == 1;
 	}

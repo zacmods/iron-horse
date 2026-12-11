@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import net.minecraft.resources.Identifier;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import com.zacmods.ironhorse.network.ModNetworking;
@@ -41,6 +42,7 @@ public class IronHorse implements ModInitializer {
 		TrainInteractions.init();
 		GuideBook.init();
 		// Steer coupled cars after every cart in every level has moved this tick.
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> Couplings.onCartRemoved(entity));
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getAllLevels().forEach(Couplings::steerFollowers));
 
 		LOGGER.info("Iron Horse loaded. All aboard!");

@@ -22,6 +22,8 @@ import com.zacmods.ironhorse.block.FacingShapes;
 import com.zacmods.ironhorse.block.LocomotiveBodyBlock;
 import com.zacmods.ironhorse.block.FreightBodyBlock;
 import com.zacmods.ironhorse.block.GoodsTransferBlock;
+import net.minecraft.world.level.material.PushReaction;
+
 import com.zacmods.ironhorse.block.BridgePierBlock;
 import com.zacmods.ironhorse.block.CoalingStageBlock;
 import com.zacmods.ironhorse.block.DepartureBoardBlock;
@@ -132,7 +134,8 @@ public final class ModBlocks {
 	// ------------------------------------------------------------------
 
 	/** Two blocks high; pours water into a steam engine stopped under its spout. */
-	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F));
+	// A piston breaks it, as it would a door, rather than splitting the two halves.
+	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F).pushReaction(PushReaction.DESTROY));
 
 	/** Fuels a steam or diesel engine stopped under its chute from the container behind it. */
 	public static final Block COALING_STAGE = register(

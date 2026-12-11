@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -231,6 +232,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.bridgeAndTunnelTest(context, singleplayer, x, y, z + 118);
 			this.departureBoardTest(context, singleplayer, x, y, z + 126);
 			this.turntableTest(context, singleplayer, x, y, z + 134);
+			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -1408,6 +1410,89 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return found.isEmpty() ? -1.0 : found.get(0).getX() - (x + 0.5);
 		});
 		check(moved > 3, "the turned engine drives off along the new line (moved %.1f east)".formatted(moved));
+	}
+
+
+	/**
+	 * Unloads a train with its chunks (saving it to disk) and loads it again: couplings, fuel,
+	 * paint, the engine's front and a wagon's goods must all survive, and it must still run.
+	 * Then breaks a car in the middle: the car behind must let go.
+	 */
+	private void saveAndReloadTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 12, y, line, x + 40, y, line));
+		server.runCommand("summon zacs_ironhorse:locomotive %.2f %d %.2f".formatted(x + 0.5, y, line + 0.5));
+		server.runCommand("summon zacs_ironhorse:goods_wagon %.2f %d %.2f".formatted(x - 1.2, y, line + 0.5));
+		server.runCommand("summon zacs_ironhorse:passenger_coach %.2f %d %.2f".formatted(x - 2.9, y, line + 0.5));
+		server.runCommand("summon zacs_ironhorse:caboose %.2f %d %.2f".formatted(x - 4.6, y, line + 0.5));
+		AABB box = new AABB(x - 13, y - 2, line - 2, x + 41, y + 3, line + 3);
+		context.waitTicks(5);
+		String[] before = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
+			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
+			for (int i = 1; i < carts.size(); i++) {
+				Couplings.couple(carts.get(i - 1), carts.get(i));
+			}
+			LocomotiveEntity engine = (LocomotiveEntity) carts.get(0);
+			engine.addFuelUnits(12345);
+			engine.setPaint(15);
+			engine.turnAround(new Vec3(1, 0, 0));
+			fill((Container) carts.get(1), Items.IRON_INGOT, 5);
+			return new String[] {engine.getUUID().toString(), carts.get(1).getUUID().toString(),
+					carts.get(2).getUUID().toString(), carts.get(3).getUUID().toString(), String.valueOf(engine.getFrontYaw())};
+		});
+
+		// Far away: the test area's chunks unload and the train is written to disk.
+		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
+		boolean unloaded = false;
+		for (int i = 0; i < 60 && !unloaded; i++) {
+			context.waitTicks(10);
+			unloaded = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[0])) == null);
+		}
+		check(unloaded, "the train unloads with its chunks when the player goes away");
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 6));
+		boolean back = false;
+		for (int i = 0; i < 60 && !back; i++) {
+			context.waitTicks(10);
+			back = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[3])) != null);
+		}
+		context.waitTicks(20);
+		String after = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			Entity e0 = level.getEntity(java.util.UUID.fromString(before[0]));
+			if (!(e0 instanceof LocomotiveEntity engine)) {
+				return "engine missing";
+			}
+			AbstractMinecart wagon = Couplings.followerOf(engine);
+			AbstractMinecart coach = wagon == null ? null : Couplings.followerOf(wagon);
+			AbstractMinecart caboose = coach == null ? null : Couplings.followerOf(coach);
+			return "fuel=%d paint=%d front=%.0f wagon=%s goods=%d coach=%s caboose=%s".formatted(engine.getFuel(), engine.getPaint(), engine.getFrontYaw(),
+					wagon != null && wagon.getUUID().toString().equals(before[1]), wagon instanceof Container c ? countItems(c) : -1,
+					coach != null && coach.getUUID().toString().equals(before[2]), caboose != null && caboose.getUUID().toString().equals(before[3]));
+		});
+		log("after reloading: " + after + " (front before " + before[4] + ")");
+		check(back && after.equals("fuel=12345 paint=15 front=%.0f wagon=true goods=320 coach=true caboose=true".formatted(Float.parseFloat(before[4]))),
+				"a train comes back from disk coupled, with its fuel, paint, front and goods (" + after + ")");
+
+		server.computeOnServer(s -> ((LocomotiveEntity) singleplayer.getConnection().getServerLevel()
+				.getEntity(java.util.UUID.fromString(before[0]))).toggleAutomatic(new Vec3(1, 0, 0)));
+		context.waitTicks(60);
+		double moved = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+				.getEntity(java.util.UUID.fromString(before[0])).getX() - (x + 0.5));
+		check(moved > 3, "a reloaded train still runs (moved %.1f)".formatted(moved));
+		server.computeOnServer(s -> ((LocomotiveEntity) singleplayer.getConnection().getServerLevel()
+				.getEntity(java.util.UUID.fromString(before[0]))).toggleAutomatic(new Vec3(1, 0, 0)));
+		context.waitTicks(40);
+
+		// Break the coach in the middle: the caboose must let go of it.
+		server.runCommand("kill " + before[2]);
+		context.waitTicks(5);
+		boolean released = server.computeOnServer(s -> {
+			Entity caboose = singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[3]));
+			return caboose != null && Couplings.leaderId(caboose) == null;
+		});
+		check(released, "when a car in the middle is destroyed, the car behind it lets go");
 	}
 
 
