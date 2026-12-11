@@ -17,10 +17,8 @@ jobs:
           set +e
           J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20)
           JAR=$(echo "$J" | xargs ls -S | head -1); echo "USING $JAR"
-          echo "=== ColorCollection"; javap -cp "$JAR" -p net.minecraft.world.level.block.ColorCollection | grep -v lambda
-          echo "=== fuel"; for c in net.minecraft.world.level.Level net.minecraft.server.level.ServerLevel net.minecraft.server.MinecraftServer net.minecraft.world.level.LevelReader net.minecraft.world.level.LevelAccessor; do javap -cp "$JAR" -p $c | grep -i fuel; done
-          javap -cp "$JAR" -p net.minecraft.world.level.block.entity.FuelValues 2>&1 | head -20
-          echo "=== DyeColor"; javap -cp "$JAR" -p net.minecraft.world.item.DyeColor | grep -i -E "static|public" | head -30
-          echo "=== DyeItem"; javap -cp "$JAR" -p net.minecraft.world.item.DyeItem 2>&1 | head -20
-          echo "=== dye item ids"; unzip -l "$JAR" | grep -i -E "dye" | grep -E "items/|models/item" | head -30
-          unzip -l "$JAR" | grep -E "recipe/.*(dye|lever|smoker)" | head -20
+          echo "=== fuel classes"; unzip -l "$JAR" | grep -i fuel | head -20
+          for c in $(unzip -l "$JAR" | grep -i -o "net/minecraft/[A-Za-z/]*Fuel[A-Za-z]*\.class" | sed 's/\.class//; s#/#.#g' | sort -u | head -6); do echo "--- $c"; javap -cp "$JAR" -p $c | grep -v lambda | head -25; done
+          echo "=== who returns fuel"; for c in net.minecraft.world.level.Level net.minecraft.server.level.ServerLevel net.minecraft.server.MinecraftServer net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity; do echo "--- $c"; javap -cp "$JAR" -p $c | grep -i -E "fuel|burn"; done
+          echo "=== dye recipes"; unzip -l "$JAR" | grep -E "data/minecraft/recipe/(lime_dye|red_dye|yellow_dye|blue_dye|white_dye)" | head
+          unzip -p "$JAR" data/minecraft/recipe/lever.json; echo; unzip -p "$JAR" data/minecraft/recipe/red_dye_from_beetroot.json; echo
