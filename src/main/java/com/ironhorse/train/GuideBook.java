@@ -9,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -48,7 +49,8 @@ public final class GuideBook {
 		}
 		ItemStack book = create();
 		if (!player.getInventory().add(book)) {
-			player.drop(book, false);
+			// Inventory full: leave it at their feet.
+			player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), book));
 		}
 		player.sendSystemMessage(Component.translatable("message.ironhorse.guide_given").withStyle(ChatFormatting.GOLD));
 		return true;
