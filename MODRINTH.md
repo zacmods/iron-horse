@@ -29,6 +29,15 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 - **Points Lever**: pull it to switch the junction rail beside it.
 - **Buffer Stop**: a proper end to the line.
 
+### Big structures and gadgets
+- **Water Tower** and **Coaling Stage**: steam engines take water, and steam and diesel engines are fuelled from a chest, when they stop beside them. Automatic trains wait until they're done.
+- **Tunnel Portal**, **Girder Bridge** and **Bridge Pier**: for lines through hills and over valleys.
+- **Departure Board**: shows when the next train is due, when it's in, and when it's gone. Comparators can read it.
+- **Turntable**: turns an engine round, or onto a line at right angles.
+
+### Railway Guide
+- Every player gets the **Iron Horse Railway Guide** the first time they join: a book that explains every piece and recipe. A book and a rail make another.
+
 ### Station
 - **Platform Edge** with a yellow safety line, **Platform Lamp**, **Platform Bench** and **Station Clock**.
 

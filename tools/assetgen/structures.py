@@ -271,9 +271,11 @@ def departure_board_blockstate():
         parts.append(part('departure_board_base'))
         for s in range(4):
             parts.append(part(f'departure_board_status_{s}', status=str(s)))
+        # digits only while a train is due or here; no leading zero
         for d in range(10):
-            parts.append(part(f'departure_board_tens_{d}', tens=str(d)))
-            parts.append(part(f'departure_board_ones_{d}', ones=str(d)))
+            if d > 0:
+                parts.append(part(f'departure_board_tens_{d}', tens=str(d), status='1|2'))
+            parts.append(part(f'departure_board_ones_{d}', ones=str(d), status='1|2'))
     return {'multipart': parts}
 
 
@@ -301,8 +303,10 @@ def main():
     for s in range(4):
         W(f'departure_board_status_{s}', board_panel(f'board_status_{s}', (1, 7.5, 6.9), (9, 12.5, 7), [0, 0, 16, 10]))
     for d in range(10):
-        W(f'departure_board_tens_{d}', board_panel(f'board_digit_{d}', (9.5, 7.5, 6.9), (12, 12.5, 7), [4, 0, 12, 16]))
-        W(f'departure_board_ones_{d}', board_panel(f'board_digit_{d}', (12.5, 7.5, 6.9), (15, 12.5, 7), [4, 0, 12, 16]))
+        # Seen from the front of a north-facing model, higher X is on the viewer's left:
+        # so the tens digit sits at the higher X.
+        W(f'departure_board_tens_{d}', board_panel(f'board_digit_{d}', (12.5, 7.5, 6.9), (15, 12.5, 7), [4, 0, 12, 16]))
+        W(f'departure_board_ones_{d}', board_panel(f'board_digit_{d}', (9.5, 7.5, 6.9), (12, 12.5, 7), [4, 0, 12, 16]))
 
     write_json(os.path.join(bs, 'water_tower.json'), facing_variants(
         lambda c: T('water_tower_' + c['half']), {'half': ['lower', 'upper']}))
