@@ -33,6 +33,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -351,14 +352,13 @@ public class LocomotiveEntity extends Minecart {
 		double ux = v.x / speed;
 		double uz = v.z / speed;
 
-		for (int dx = -6; dx <= 6; dx++) {
+		// Stop boards and whistle posts: right beside the engine.
+		for (int dx = -2; dx <= 2; dx++) {
 			for (int dy = -1; dy <= 1; dy++) {
-				for (int dz = -6; dz <= 6; dz++) {
-					BlockPos pos = new BlockPos(here.getX() + dx, here.getY() + dy, here.getZ() + dz);
+				for (int dz = -2; dz <= 2; dz++) {
+					BlockPos pos = here.offset(dx, dy, dz);
 					BlockState state = level.getBlockState(pos);
-					boolean near = Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
-
-					if (near && state.is(ModBlocks.STATION_STOP_BOARD)) {
+					if (state.is(ModBlocks.STATION_STOP_BOARD)) {
 						if (!pos.equals(this.lastStopBoard)) {
 							this.lastStopBoard = pos;
 							// A powered board shows GO: run straight through.
@@ -366,36 +366,52 @@ public class LocomotiveEntity extends Minecart {
 								this.stationBraking = true;
 							}
 						}
-						continue;
-					}
-					if (near && state.is(ModBlocks.WHISTLE_POST) && !pos.equals(this.lastWhistlePost)) {
+					} else if (state.is(ModBlocks.WHISTLE_POST) && !pos.equals(this.lastWhistlePost)) {
 						this.lastWhistlePost = pos;
 						if (this.whistleCooldown <= 0) {
 							this.blowWhistle(level);
 						}
-						continue;
 					}
+				}
+			}
+		}
 
-					boolean signal = state.is(ModBlocks.RAILWAY_SIGNAL);
-					boolean buffer = this.automatic && state.is(ModBlocks.BUFFER_STOP);
-					if (!signal && !buffer) {
-						continue;
-					}
-					double rx = pos.getX() + 0.5 - this.getX();
-					double rz = pos.getZ() + 0.5 - this.getZ();
-					double along = rx * ux + rz * uz;
-					double lateral = Math.abs(rx * -uz + rz * ux);
-
-					if (signal && this.signalHold == null && along > 0.5 && along < 5.5 && lateral < 2.6
-							&& !state.getValue(PoweredFacingBlock.POWERED)) {
-						// Only signals whose lamps face the train apply to it.
-						Direction facing = state.getValue(PoweredFacingBlock.FACING);
-						if (facing.getStepX() * ux + facing.getStepZ() * uz < -0.5) {
-							this.signalHold = pos;
-							this.resumeNotch = this.notch;
+		// Signals and buffer stops: along the line ahead of the front of the train. When the
+		// engine is pushing, its cars are in front of it, so it looks that much further.
+		double lead = this.pushedLength(ux, uz);
+		double signalRange = 5.5 + lead;
+		double bufferRange = 3.0 + lead;
+		double reach = Math.max(signalRange, this.automatic ? bufferRange : 0.0);
+		int minX = Mth.floor(Math.min(this.getX(), this.getX() + ux * reach) - 3.0);
+		int maxX = Mth.floor(Math.max(this.getX(), this.getX() + ux * reach) + 3.0);
+		int minZ = Mth.floor(Math.min(this.getZ(), this.getZ() + uz * reach) - 3.0);
+		int maxZ = Mth.floor(Math.max(this.getZ(), this.getZ() + uz * reach) + 3.0);
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int bx = minX; bx <= maxX; bx++) {
+			for (int bz = minZ; bz <= maxZ; bz++) {
+				double rx = bx + 0.5 - this.getX();
+				double rz = bz + 0.5 - this.getZ();
+				double along = rx * ux + rz * uz;
+				double lateral = Math.abs(rx * -uz + rz * ux);
+				if (along <= 0.3 || along >= reach || lateral >= 2.6) {
+					continue;
+				}
+				for (int by = here.getY() - 1; by <= here.getY() + 1; by++) {
+					pos.set(bx, by, bz);
+					BlockState state = level.getBlockState(pos);
+					if (state.is(ModBlocks.RAILWAY_SIGNAL)) {
+						if (this.signalHold == null && along > 0.5 && along < signalRange
+								&& !state.getValue(PoweredFacingBlock.POWERED)) {
+							// Only signals whose lamps face the train apply to it.
+							Direction facing = state.getValue(PoweredFacingBlock.FACING);
+							if (facing.getStepX() * ux + facing.getStepZ() * uz < -0.5) {
+								this.signalHold = pos.immutable();
+								this.resumeNotch = this.notch;
+							}
 						}
-					} else if (buffer && along > 0.3 && along < 3.0 && lateral < 0.8 && !pos.equals(this.lastBufferStop)) {
-						this.lastBufferStop = pos;
+					} else if (this.automatic && state.is(ModBlocks.BUFFER_STOP)
+							&& along < bufferRange && lateral < 0.8 && !pos.equals(this.lastBufferStop)) {
+						this.lastBufferStop = pos.immutable();
 						this.bufferBraking = true;
 					}
 				}
@@ -403,11 +419,18 @@ public class LocomotiveEntity extends Minecart {
 		}
 	}
 
-	private static boolean farApart(BlockPos a, BlockPos b) {
-		int dx = a.getX() - b.getX();
-		int dy = a.getY() - b.getY();
-		int dz = a.getZ() - b.getZ();
-		return dx * dx + dy * dy + dz * dz > 25;
+	/** How far the train extends in front of the engine: 0 when pulling, more when pushing. */
+	private double pushedLength(double ux, double uz) {
+		AbstractMinecart first = Couplings.followerOf(this);
+		if (first == null || (first.getX() - this.getX()) * ux + (first.getZ() - this.getZ()) * uz <= 0.0) {
+			return 0.0;
+		}
+		int cars = 0;
+		AbstractMinecart current = this;
+		while (cars < 64 && (current = Couplings.followerOf(current)) != null) {
+			cars++;
+		}
+		return cars * Couplings.SPACING;
 	}
 
 	/** Slows the engine by the station braking rate; returns true once it has stopped. */
