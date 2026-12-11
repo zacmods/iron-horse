@@ -24,7 +24,7 @@ import com.ironhorse.registry.ModItems;
 import com.ironhorse.train.FreightActivity;
 
 /**
- * Goods wagons: an open wagon, a container flat and a box van. Each is a container on wheels,
+ * Goods wagons: an open wagon, a container flat, a box van and a mail van. Each is a container on wheels,
  * opened with a right-click like a chest minecart, and works with hoppers and the goods loader
  * and unloader. What you see shows the load: crates pile up in the open wagon, containers
  * appear on the flat, and the box van's doors slide open while it's being worked.
@@ -51,13 +51,18 @@ public class FreightWagonEntity extends AbstractMinecartContainer {
 	public void tick() {
 		super.tick();
 		if (!this.level().isClientSide() && this.tickCount % 5 == 0) {
-			int load = this.getType() == ModEntities.BOX_VAN
+			int load = this.hasDoors()
 					? (FreightActivity.workedWithin(this, this.level().getGameTime(), DOORS_OPEN_TICKS) ? 1 : 0)
 					: loadLevel(this);
 			if (load != this.entityData.get(DATA_LOAD)) {
 				this.entityData.set(DATA_LOAD, load);
 			}
 		}
+	}
+
+	/** Box vans and mail vans show open doors rather than their load. */
+	private boolean hasDoors() {
+		return this.getType() == ModEntities.BOX_VAN || this.getType() == ModEntities.MAIL_VAN;
 	}
 
 	/** 0 when empty, otherwise 1 to 4 by how full the wagon is (any goods at all show as 1). */
@@ -95,6 +100,9 @@ public class FreightWagonEntity extends AbstractMinecartContainer {
 		if (type == ModEntities.BOX_VAN) {
 			return ModBlocks.BOX_VAN_BODY;
 		}
+		if (type == ModEntities.MAIL_VAN) {
+			return ModBlocks.MAIL_VAN_BODY;
+		}
 		return ModBlocks.GOODS_WAGON_BODY;
 	}
 
@@ -125,6 +133,9 @@ public class FreightWagonEntity extends AbstractMinecartContainer {
 		}
 		if (type == ModEntities.BOX_VAN) {
 			return ModItems.BOX_VAN;
+		}
+		if (type == ModEntities.MAIL_VAN) {
+			return ModItems.MAIL_VAN;
 		}
 		return ModItems.GOODS_WAGON;
 	}

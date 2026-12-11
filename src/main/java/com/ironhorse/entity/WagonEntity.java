@@ -5,6 +5,7 @@ import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.ironhorse.registry.ModBlocks;
@@ -16,7 +17,7 @@ import com.ironhorse.registry.ModItems;
  * minecart that shows its own body model and drops its own item. Couple them behind a
  * locomotive with the Train Coupler. One class serves all four; the entity type decides which.
  */
-public class WagonEntity extends Minecart {
+public class WagonEntity extends PaintableMinecart {
 	public WagonEntity(EntityType<?> type, Level level) {
 		super(type, level);
 	}
@@ -24,16 +25,23 @@ public class WagonEntity extends Minecart {
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		EntityType<?> type = this.getType();
+		Block body;
 		if (type == ModEntities.PASSENGER_COACH) {
-			return ModBlocks.PASSENGER_COACH_BODY.defaultBlockState();
+			body = ModBlocks.PASSENGER_COACH_BODY;
+		} else if (type == ModEntities.CABOOSE) {
+			body = ModBlocks.CABOOSE_BODY;
+		} else if (type == ModEntities.COAL_WAGON) {
+			body = ModBlocks.COAL_WAGON_BODY;
+		} else if (type == ModEntities.DINING_CAR) {
+			body = ModBlocks.DINING_CAR_BODY;
+		} else if (type == ModEntities.SLEEPING_CAR) {
+			body = ModBlocks.SLEEPING_CAR_BODY;
+		} else if (type == ModEntities.OBSERVATION_CAR) {
+			body = ModBlocks.OBSERVATION_CAR_BODY;
+		} else {
+			body = ModBlocks.LOG_WAGON_BODY;
 		}
-		if (type == ModEntities.CABOOSE) {
-			return ModBlocks.CABOOSE_BODY.defaultBlockState();
-		}
-		if (type == ModEntities.COAL_WAGON) {
-			return ModBlocks.COAL_WAGON_BODY.defaultBlockState();
-		}
-		return ModBlocks.LOG_WAGON_BODY.defaultBlockState();
+		return this.painted(body.defaultBlockState());
 	}
 
 	@Override
@@ -50,6 +58,15 @@ public class WagonEntity extends Minecart {
 		}
 		if (type == ModEntities.LOG_WAGON) {
 			return ModItems.LOG_WAGON;
+		}
+		if (type == ModEntities.DINING_CAR) {
+			return ModItems.DINING_CAR;
+		}
+		if (type == ModEntities.SLEEPING_CAR) {
+			return ModItems.SLEEPING_CAR;
+		}
+		if (type == ModEntities.OBSERVATION_CAR) {
+			return ModItems.OBSERVATION_CAR;
 		}
 		return Items.MINECART;
 	}

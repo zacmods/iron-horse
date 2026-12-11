@@ -10,12 +10,15 @@ Iron Horse adds a drivable steam locomotive that runs on the rails you already h
 
 - **Steam Locomotive**: ride it and drive it. Step the throttle through 5 forward and 3 reverse notches with W/S, blow the whistle with Space. It burns coal, puffs smoke and chuffs faster as it picks up speed.
 - **Train Coupler**: link any minecarts into a train, vanilla chest, hopper and TNT carts included. The train follows the engine, pulling and pushing.
-- **Passenger Coach, Caboose, Coal Wagon and Log Wagon**: rideable rolling stock to make up your trains.
+- **Diesel Shunter**: burns anything a furnace does. Exhaust puffs and a two-tone horn.
+- **Electric Locomotive**: no fuel, charges on switched-on powered rails, sparks from the pantograph. The fastest engine.
+- **Passenger Coach, Dining Car, Sleeping Car, Observation Car, Caboose, Coal Wagon and Log Wagon**: rideable rolling stock to make up your trains.
+- **Paint**: right-click any engine or coach with a dye to repaint it in that colour; a water bucket washes it back.
 - **Coal tender**: couple a chest minecart full of coal behind the engine and it refuels itself.
 - **Clears the line**: mobs on the rails are thrown aside and hurt instead of stopping your train. Players and tamed pets only get a shove.
 
 ### Freight
-- **Open Goods Wagon, Container Flat and Box Van**: goods wagons you can fill. The load shows: crates pile up, containers appear, van doors slide open while it's worked.
+- **Open Goods Wagon, Container Flat, Box Van and Mail Van**: goods wagons you can fill. The load shows: crates pile up, containers appear, van doors slide open while it's worked.
 - **Goods Loader and Goods Unloader**: chutes over the track that fill a stopped wagon from a chest, or empty it into one. Automatic trains wait until they're done. Comparators read the wagon's fill.
 
 ### Lineside

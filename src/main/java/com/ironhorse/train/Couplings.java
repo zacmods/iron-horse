@@ -204,7 +204,7 @@ public final class Couplings {
 		}
 		for (int slot = 0; slot < container.getContainerSize(); slot++) {
 			ItemStack stack = container.getItem(slot);
-			int value = LocomotiveEntity.fuelValue(stack);
+			int value = engine.fuelValue(stack);
 			if (value > 0 && engine.hasRoomFor(value)) {
 				container.removeItem(slot, 1);
 				engine.addFuelUnits(value);
