@@ -195,7 +195,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.loopTest(context, singleplayer, x, y, z);
 			this.signalTest(context, singleplayer, x, y, z + 50);
 			this.shuttleTest(context, singleplayer, x, y, z + 58);
-			this.pointsLeverTest(singleplayer, x, y, z + 66);
+			this.pointsLeverTest(context, singleplayer, x, y, z + 66);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -272,29 +272,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		double maxGap = 0;
 		double closestOnStraight = Double.MAX_VALUE;
 		int minCars = Integer.MAX_VALUE;
-		boolean dumped = false;
 		for (int i = 0; i < 160; i++) {
 			context.waitTicks(5);
-			double engineXNow = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
-					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0).getX());
-			if (!dumped && engineXNow > b - 4) {
-				dumped = true;
-				for (int t = 0; t < 40; t++) {
-					String line = server.computeOnServer(s -> {
-						LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
-								.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
-						StringBuilder sb = new StringBuilder();
-						AbstractMinecart cart = engine;
-						for (int k = 0; k < 4 && cart != null; k++) {
-							sb.append("%.3f,%.3f(%+.3f,%+.3f) ".formatted(cart.getX() - x, cart.getZ() - z, cart.getX() - cart.xo, cart.getZ() - cart.zo));
-							cart = Couplings.followerOf(cart);
-						}
-						return sb.toString();
-					});
-					log("corner tick " + t + ": " + line);
-					context.waitTicks(1);
-				}
-			}
 			double[] sample = server.computeOnServer(s -> {
 				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
 						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
@@ -617,7 +596,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		boolean on = server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
 		check(on, "a clock switches the engine to automatic running");
-		server.runCommand("tp @a %.1f %d %.1f 0 30".formatted(x + 15.0, y + 6, line - 8.0));
+		server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
 
 		int stationStops = 0;
 		boolean stoppedLast = false;
@@ -656,6 +635,13 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			if (stopped && !stoppedLast && Math.abs(ex - (x + 15.5)) < 4.5) {
 				stationStops++;
 				log("shuttle stopped at the station (x+%.1f) at tick %d".formatted(ex - x, i * 10));
+				if (stationStops == 1) {
+					// Close up, side on, while it waits: the gap between engine and coach.
+					server.runCommand("tp @a %.2f %.1f %.1f 180 12".formatted(ex - 0.85, y + 1.4, line + 3.3));
+					context.waitTicks(8);
+					context.takeScreenshot("29_coupling_gap_closeup");
+					server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
+				}
 			}
 			stoppedLast = stopped;
 			if (i == 55) {
@@ -672,7 +658,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	}
 
 	/** Pulling the points lever switches the junction rail next to it, and back. */
-	private void pointsLeverTest(TestSingleplayerContext singleplayer, int x, int y, int line) {
+	private void pointsLeverTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
 		TestServerContext server = singleplayer.getServer();
 		server.runCommand("setblock %d %d %d minecraft:rail[shape=north_south]".formatted(x + 31, y, line + 1));
 		server.runCommand("setblock %d %d %d minecraft:rail[shape=east_west]".formatted(x + 30, y, line));
@@ -693,6 +679,14 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return level.getBlockState(junction).toString();
 		});
 		log("points: %s -> %s -> %s".formatted(before, thrown, back));
+		server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
+			return true;
+		});
+		server.runCommand("tp @a %.1f %.1f %.1f -25 35".formatted(x + 30.2, y + 2.2, line - 3.2));
+		context.waitTicks(10);
+		context.takeScreenshot("30_points_lever_thrown");
 		check(!before.equals(thrown) && before.equals(back), "points lever switches the junction and switches it back");
 	}
 
