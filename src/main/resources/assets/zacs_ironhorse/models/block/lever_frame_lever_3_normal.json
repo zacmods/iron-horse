@@ -1,0 +1,164 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "zacs_ironhorse:block/loco_dark",
+    "rod": "minecraft:block/blue_concrete",
+    "bright": "zacs_ironhorse:block/loco_iron"
+  },
+  "elements": [
+    {
+      "from": [
+        5.75,
+        4,
+        7.5
+      ],
+      "to": [
+        6.75,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            10
+          ],
+          "texture": "#rod"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            10
+          ],
+          "texture": "#rod"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            10
+          ],
+          "texture": "#rod"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            10
+          ],
+          "texture": "#rod"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#rod"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            1.0
+          ],
+          "texture": "#rod"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.25,
+          4,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5.55,
+        13,
+        7.3
+      ],
+      "to": [
+        6.95,
+        15,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            2
+          ],
+          "texture": "#bright"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            2
+          ],
+          "texture": "#bright"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            2
+          ],
+          "texture": "#bright"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            2
+          ],
+          "texture": "#bright"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.4
+          ],
+          "texture": "#bright"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.4,
+            1.4
+          ],
+          "texture": "#bright"
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.25,
+          4,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
+}

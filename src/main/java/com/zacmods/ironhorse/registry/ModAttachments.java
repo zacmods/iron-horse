@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.registry;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
@@ -19,6 +21,15 @@ public final class ModAttachments {
 	public static final AttachmentType<UUID> LEADER = AttachmentRegistry.create(
 			IronHorse.id("coupled_leader"),
 			builder -> builder.persistent(UUID_STRING_CODEC)
+	);
+
+	/**
+	 * Stored on a chunk: for each lever frame in it (keyed by its packed position), the packed
+	 * position of the signal or points each of its four levers works (Long.MIN_VALUE for none).
+	 */
+	public static final AttachmentType<Map<String, List<Long>>> LEVER_LINKS = AttachmentRegistry.create(
+			IronHorse.id("lever_links"),
+			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()))
 	);
 
 	private ModAttachments() {

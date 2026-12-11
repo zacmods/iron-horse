@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "zacs_ironhorse:block/telegraph_pole_top"
+    },
+    "axis=z": {
+      "model": "zacs_ironhorse:block/telegraph_pole_top",
+      "y": 90
+    }
+  }
+}

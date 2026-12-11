@@ -1,0 +1,351 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_1": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_normal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_1": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_pulled"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_2": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_normal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_2": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_pulled"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_3": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_normal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_3": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_pulled"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_4": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_normal"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lever_4": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_pulled"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_1": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_normal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_1": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_pulled",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_2": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_normal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_2": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_pulled",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_3": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_normal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_3": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_pulled",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_4": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_normal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lever_4": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_pulled",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_1": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_normal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_1": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_pulled",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_2": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_normal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_2": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_pulled",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_3": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_normal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_3": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_pulled",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_4": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_normal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lever_4": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_pulled",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_1": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_normal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_1": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_1_pulled",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_2": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_normal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_2": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_2_pulled",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_3": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_normal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_3": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_3_pulled",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_4": "false"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_normal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lever_4": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/lever_frame_lever_4_pulled",
+        "y": 270
+      }
+    }
+  ]
+}

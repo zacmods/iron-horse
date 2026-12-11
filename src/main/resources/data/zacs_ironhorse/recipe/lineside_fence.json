@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "W": "minecraft:string"
+  },
+  "pattern": [
+    "SWS",
+    "SWS"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:lineside_fence",
+    "count": 6
+  }
+}

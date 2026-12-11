@@ -1,32 +1,62 @@
 {
   "variants": {
-    "facing=north,powered=false": {
+    "facing=north,lever=false,powered=false": {
       "model": "zacs_ironhorse:block/railway_signal_stop"
     },
-    "facing=north,powered=true": {
+    "facing=north,lever=true,powered=false": {
+      "model": "zacs_ironhorse:block/railway_signal_stop"
+    },
+    "facing=north,lever=false,powered=true": {
       "model": "zacs_ironhorse:block/railway_signal_clear"
     },
-    "facing=east,powered=false": {
+    "facing=north,lever=true,powered=true": {
+      "model": "zacs_ironhorse:block/railway_signal_clear"
+    },
+    "facing=east,lever=false,powered=false": {
       "model": "zacs_ironhorse:block/railway_signal_stop",
       "y": 90
     },
-    "facing=east,powered=true": {
+    "facing=east,lever=true,powered=false": {
+      "model": "zacs_ironhorse:block/railway_signal_stop",
+      "y": 90
+    },
+    "facing=east,lever=false,powered=true": {
       "model": "zacs_ironhorse:block/railway_signal_clear",
       "y": 90
     },
-    "facing=south,powered=false": {
+    "facing=east,lever=true,powered=true": {
+      "model": "zacs_ironhorse:block/railway_signal_clear",
+      "y": 90
+    },
+    "facing=south,lever=false,powered=false": {
       "model": "zacs_ironhorse:block/railway_signal_stop",
       "y": 180
     },
-    "facing=south,powered=true": {
+    "facing=south,lever=true,powered=false": {
+      "model": "zacs_ironhorse:block/railway_signal_stop",
+      "y": 180
+    },
+    "facing=south,lever=false,powered=true": {
       "model": "zacs_ironhorse:block/railway_signal_clear",
       "y": 180
     },
-    "facing=west,powered=false": {
+    "facing=south,lever=true,powered=true": {
+      "model": "zacs_ironhorse:block/railway_signal_clear",
+      "y": 180
+    },
+    "facing=west,lever=false,powered=false": {
       "model": "zacs_ironhorse:block/railway_signal_stop",
       "y": 270
     },
-    "facing=west,powered=true": {
+    "facing=west,lever=true,powered=false": {
+      "model": "zacs_ironhorse:block/railway_signal_stop",
+      "y": 270
+    },
+    "facing=west,lever=false,powered=true": {
+      "model": "zacs_ironhorse:block/railway_signal_clear",
+      "y": 270
+    },
+    "facing=west,lever=true,powered=true": {
       "model": "zacs_ironhorse:block/railway_signal_clear",
       "y": 270
     }

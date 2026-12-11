@@ -24,7 +24,7 @@ public final class GuideBook {
 	public static final String TITLE = "Iron Horse Railway Guide";
 	public static final String AUTHOR = "Iron Horse";
 	/** Set by tools/assetgen/guide.py, which lays the text out into pages. */
-	public static final int PAGE_COUNT = 42;
+	public static final int PAGE_COUNT = 50;
 	/** Player tag marking that they've had their copy. */
 	private static final String GIVEN_TAG = "zacs_ironhorse.guide_given";
 

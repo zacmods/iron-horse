@@ -33,6 +33,13 @@ import com.zacmods.ironhorse.block.TunnelPortalBlock;
 import com.zacmods.ironhorse.block.TurntableBlock;
 import com.zacmods.ironhorse.block.WaterTowerBlock;
 import com.zacmods.ironhorse.block.PointsLeverBlock;
+import com.zacmods.ironhorse.block.GradientPostBlock;
+import com.zacmods.ironhorse.block.LeverFrameBlock;
+import com.zacmods.ironhorse.block.MilePostBlock;
+import com.zacmods.ironhorse.block.PostBlock;
+import com.zacmods.ironhorse.block.RailwaySignalBlock;
+import com.zacmods.ironhorse.block.TelegraphPoleTopBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import com.zacmods.ironhorse.block.PoweredFacingBlock;
 
 public final class ModBlocks {
@@ -76,10 +83,10 @@ public final class ModBlocks {
 			metal(2.0F).lightLevel(CrossingSignalBlock::lightLevel)
 	);
 
-	/** Red normally, green while powered. */
+	/** Red normally, green while powered or while a linked lever frame lever is pulled. */
 	public static final Block RAILWAY_SIGNAL = register(
 			"railway_signal",
-			props -> new PoweredFacingBlock(props, FacingShapes.of(4.5, 0, 5.5, 11.5, 16, 10.5)),
+			props -> new RailwaySignalBlock(props, FacingShapes.of(4.5, 0, 5.5, 11.5, 16, 10.5)),
 			metal(2.0F).lightLevel(state -> 6)
 	);
 
@@ -166,6 +173,55 @@ public final class ModBlocks {
 
 	/** Turns the rail on top, and the engine standing on it, a quarter turn. */
 	public static final Block TURNTABLE = register("turntable", TurntableBlock::new, stone(3.0F));
+
+	// ------------------------------------------------------------------
+	// Lineside
+	// ------------------------------------------------------------------
+
+	/** A length of pole; stack as many as you like and cap them with a pole top. */
+	public static final Block TELEGRAPH_POLE = register(
+			"telegraph_pole",
+			props -> new PostBlock(props, Block.box(6.5, 0, 6.5, 9.5, 16, 9.5)),
+			wood(2.0F)
+	);
+
+	/** Crossarm and insulators; wires string themselves to the next pole top along the line. */
+	// Wires are kept by position, so a piston may not move it.
+	public static final Block TELEGRAPH_POLE_TOP = register("telegraph_pole_top", TelegraphPoleTopBlock::new,
+			wood(2.0F).pushReaction(PushReaction.BLOCK));
+
+	/** Not placeable: the four wires that the wire display entities show. */
+	public static final Block TELEGRAPH_WIRES = registerBlockOnly("telegraph_wires", Block::new,
+			BlockBehaviour.Properties.of().noOcclusion());
+
+	/** Shows a number from 0 to 99; right-click to count up, sneak-click to count down. */
+	public static final Block MILE_POST = register(
+			"mile_post",
+			props -> new MilePostBlock(props, FacingShapes.of(3, 0, 7, 13, 15, 9)),
+			metal(1.5F)
+	);
+
+	/** Two arms showing the gradient each way: L for level, or 1 in 50, 100, 200 or 330. */
+	public static final Block GRADIENT_POST = register(
+			"gradient_post",
+			props -> new GradientPostBlock(props, FacingShapes.of(1, 0, 7, 15, 16, 9)),
+			metal(1.5F)
+	);
+
+	/** Concrete posts and wire; joins up like a fence and keeps mobs off the line. */
+	public static final Block LINESIDE_FENCE = register("lineside_fence", FenceBlock::new,
+			BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+
+	/** Four levers, each linkable to a railway signal or points lever up to 64 blocks away. */
+	public static final Block LEVER_FRAME = register("lever_frame", LeverFrameBlock::new,
+			metal(2.0F).pushReaction(PushReaction.BLOCK));
+
+	/** A three-block-wide SIGNAL BOX board for the front of a signal box; place it against the wall. */
+	public static final Block SIGNAL_BOX_NAMEBOARD = register(
+			"signal_box_nameboard",
+			props -> new DecorativeFacingBlock(props, FacingShapes.of(0, 4, 15, 16, 11, 16), false),
+			wood(1.0F)
+	);
 
 	// ------------------------------------------------------------------
 	// Station

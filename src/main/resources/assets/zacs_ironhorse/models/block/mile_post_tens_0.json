@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "zacs_ironhorse:block/loco_dark",
+    "d": "zacs_ironhorse:block/mile_post_digit_0"
+  },
+  "elements": [
+    {
+      "from": [
+        8.3,
+        8.2,
+        7.4
+      ],
+      "to": [
+        12.3,
+        13.8,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            1,
+            13,
+            15
+          ],
+          "texture": "#d"
+        }
+      }
+    },
+    {
+      "from": [
+        3.7,
+        8.2,
+        8.5
+      ],
+      "to": [
+        7.7,
+        13.8,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3,
+            1,
+            13,
+            15
+          ],
+          "texture": "#d"
+        }
+      }
+    }
+  ]
+}
