@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-RES = sys.argv[1]  # .../assets/ironhorse
+RES = sys.argv[1]  # .../assets/zacs_ironhorse
 OUT = sys.argv[2]
 
 
@@ -17,7 +17,7 @@ def load_model(name):
     textures = dict(m.get('textures', {}))
     elements = m.get('elements')
     parent = m.get('parent', '')
-    if parent.startswith('ironhorse:'):
+    if parent.startswith('zacs_ironhorse:'):
         pt, pe = load_model(parent.split('/')[-1])
         pt.update(textures)
         textures = pt

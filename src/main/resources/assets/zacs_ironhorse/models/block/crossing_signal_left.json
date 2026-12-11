@@ -1,0 +1,7 @@
+{
+  "parent": "zacs_ironhorse:block/crossing_signal_base",
+  "textures": {
+    "left": "zacs_ironhorse:block/lamp_red_on",
+    "right": "zacs_ironhorse:block/lamp_red_off"
+  }
+}

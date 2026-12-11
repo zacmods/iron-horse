@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "load=0": {
+      "model": "zacs_ironhorse:block/mail_van_body_closed"
+    },
+    "load=1": {
+      "model": "zacs_ironhorse:block/mail_van_body_open"
+    },
+    "load=2": {
+      "model": "zacs_ironhorse:block/mail_van_body_open"
+    },
+    "load=3": {
+      "model": "zacs_ironhorse:block/mail_van_body_open"
+    },
+    "load=4": {
+      "model": "zacs_ironhorse:block/mail_van_body_open"
+    }
+  }
+}

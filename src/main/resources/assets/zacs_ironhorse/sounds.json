@@ -1,0 +1,46 @@
+{
+  "locomotive_whistle": {
+    "subtitle": "subtitles.zacs_ironhorse.locomotive_whistle",
+    "sounds": [
+      "zacs_ironhorse:locomotive_whistle"
+    ]
+  },
+  "locomotive_chuff": {
+    "subtitle": "subtitles.zacs_ironhorse.locomotive_chuff",
+    "sounds": [
+      "zacs_ironhorse:locomotive_chuff_1",
+      "zacs_ironhorse:locomotive_chuff_2",
+      "zacs_ironhorse:locomotive_chuff_3"
+    ]
+  },
+  "crossing_bell": {
+    "subtitle": "subtitles.zacs_ironhorse.crossing_bell",
+    "sounds": [
+      "zacs_ironhorse:crossing_bell"
+    ]
+  },
+  "station_chime": {
+    "subtitle": "subtitles.zacs_ironhorse.station_chime",
+    "sounds": [
+      "zacs_ironhorse:station_chime"
+    ]
+  },
+  "diesel_horn": {
+    "subtitle": "subtitles.zacs_ironhorse.diesel_horn",
+    "sounds": [
+      "zacs_ironhorse:diesel_horn"
+    ]
+  },
+  "diesel_engine": {
+    "subtitle": "subtitles.zacs_ironhorse.diesel_engine",
+    "sounds": [
+      "zacs_ironhorse:diesel_engine"
+    ]
+  },
+  "electric_hum": {
+    "subtitle": "subtitles.zacs_ironhorse.electric_hum",
+    "sounds": [
+      "zacs_ironhorse:electric_hum"
+    ]
+  }
+}

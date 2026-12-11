@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zacs_ironhorse:block/whistle_post"
+    },
+    "facing=east": {
+      "model": "zacs_ironhorse:block/whistle_post",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zacs_ironhorse:block/whistle_post",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zacs_ironhorse:block/whistle_post",
+      "y": 270
+    }
+  }
+}

@@ -6,7 +6,7 @@ import sys
 import textures as tx
 
 ROOT = sys.argv[1]
-NS = 'ironhorse'
+NS = 'zacs_ironhorse'
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets', NS)
 DATA = os.path.join(ROOT, 'src/main/resources/data')
 
@@ -300,32 +300,32 @@ def main():
 
     # ---------------- language
     write_json(os.path.join(ASSETS, 'lang/en_us.json'), {
-        'itemGroup.ironhorse': 'Iron Horse',
-        'item.ironhorse.locomotive': 'Steam Locomotive',
-        'item.ironhorse.coupler': 'Train Coupler',
-        'entity.ironhorse.locomotive': 'Steam Locomotive',
-        'block.ironhorse.locomotive_body': 'Locomotive Body',
-        'block.ironhorse.locomotive_cab_view': 'Locomotive Cab View',
-        'block.ironhorse.buffer_stop': 'Buffer Stop',
-        'block.ironhorse.crossing_signal': 'Crossing Signal',
-        'block.ironhorse.railway_signal': 'Railway Signal',
-        'hud.ironhorse.forward': 'Forward %s',
-        'hud.ironhorse.reverse': 'Reverse %s',
-        'hud.ironhorse.idle': 'Idle',
-        'hud.ironhorse.fuel': 'Fuel %s%%',
-        'hud.ironhorse.no_fuel': 'Out of fuel: right-click with coal',
-        'message.ironhorse.selected': 'Cart selected. Now use the coupler on the cart that should follow it.',
-        'message.ironhorse.coupled': 'Coupled!',
-        'message.ironhorse.uncoupled': 'Uncoupled.',
-        'message.ironhorse.not_coupled': "This cart isn't coupled to anything.",
-        'message.ironhorse.too_far': 'Too far apart to couple (4 blocks at most).',
-        'message.ironhorse.already_has_leader': 'That cart is already coupled behind another cart.',
-        'message.ironhorse.already_has_follower': 'The first cart already has a cart coupled behind it.',
-        'message.ironhorse.loop': "Can't couple a train into a loop.",
-        'message.ironhorse.fuel_full': 'The firebox is full.',
-        'subtitles.ironhorse.locomotive_whistle': 'Locomotive whistles',
-        'subtitles.ironhorse.locomotive_chuff': 'Locomotive chuffs',
-        'subtitles.ironhorse.crossing_bell': 'Crossing bell rings',
+        'itemGroup.zacs_ironhorse': 'Iron Horse',
+        'item.zacs_ironhorse.locomotive': 'Steam Locomotive',
+        'item.zacs_ironhorse.coupler': 'Train Coupler',
+        'entity.zacs_ironhorse.locomotive': 'Steam Locomotive',
+        'block.zacs_ironhorse.locomotive_body': 'Locomotive Body',
+        'block.zacs_ironhorse.locomotive_cab_view': 'Locomotive Cab View',
+        'block.zacs_ironhorse.buffer_stop': 'Buffer Stop',
+        'block.zacs_ironhorse.crossing_signal': 'Crossing Signal',
+        'block.zacs_ironhorse.railway_signal': 'Railway Signal',
+        'hud.zacs_ironhorse.forward': 'Forward %s',
+        'hud.zacs_ironhorse.reverse': 'Reverse %s',
+        'hud.zacs_ironhorse.idle': 'Idle',
+        'hud.zacs_ironhorse.fuel': 'Fuel %s%%',
+        'hud.zacs_ironhorse.no_fuel': 'Out of fuel: right-click with coal',
+        'message.zacs_ironhorse.selected': 'Cart selected. Now use the coupler on the cart that should follow it.',
+        'message.zacs_ironhorse.coupled': 'Coupled!',
+        'message.zacs_ironhorse.uncoupled': 'Uncoupled.',
+        'message.zacs_ironhorse.not_coupled': "This cart isn't coupled to anything.",
+        'message.zacs_ironhorse.too_far': 'Too far apart to couple (4 blocks at most).',
+        'message.zacs_ironhorse.already_has_leader': 'That cart is already coupled behind another cart.',
+        'message.zacs_ironhorse.already_has_follower': 'The first cart already has a cart coupled behind it.',
+        'message.zacs_ironhorse.loop': "Can't couple a train into a loop.",
+        'message.zacs_ironhorse.fuel_full': 'The firebox is full.',
+        'subtitles.zacs_ironhorse.locomotive_whistle': 'Locomotive whistles',
+        'subtitles.zacs_ironhorse.locomotive_chuff': 'Locomotive chuffs',
+        'subtitles.zacs_ironhorse.crossing_bell': 'Crossing bell rings',
     })
 
     # ---------------- recipes

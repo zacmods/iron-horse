@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"ironhorse" {
+		"zacs_ironhorse" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -27,7 +27,7 @@ loom {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "ironhorse-test"
+		modId = "zacs_ironhorse-test"
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = true // Setting this to true agrees to the Minecraft EULA, needed to start the test world.

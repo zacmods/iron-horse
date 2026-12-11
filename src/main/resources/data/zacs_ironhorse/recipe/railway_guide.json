@@ -1,0 +1,146 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:rail"
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Iron Horse Railway Guide",
+        "author": "Iron Horse",
+        "resolved": true,
+        "pages": [
+          {
+            "translate": "book.zacs_ironhorse.guide.1"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.2"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.3"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.4"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.5"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.6"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.7"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.8"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.9"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.10"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.11"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.12"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.13"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.14"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.15"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.16"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.17"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.18"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.19"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.20"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.21"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.22"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.23"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.24"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.25"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.26"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.27"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.28"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.29"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.30"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.31"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.32"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.33"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.34"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.35"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.36"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.37"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.38"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.39"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.40"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.41"
+          },
+          {
+            "translate": "book.zacs_ironhorse.guide.42"
+          }
+        ]
+      }
+    }
+  }
+}

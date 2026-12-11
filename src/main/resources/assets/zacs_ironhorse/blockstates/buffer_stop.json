@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zacs_ironhorse:block/buffer_stop"
+    },
+    "facing=east": {
+      "model": "zacs_ironhorse:block/buffer_stop",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zacs_ironhorse:block/buffer_stop",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zacs_ironhorse:block/buffer_stop",
+      "y": 270
+    }
+  }
+}

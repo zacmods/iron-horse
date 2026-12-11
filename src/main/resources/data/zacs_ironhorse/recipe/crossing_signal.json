@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "W": "minecraft:white_concrete",
+    "L": "minecraft:redstone_lamp",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "W W",
+    "LIL",
+    " I "
+  ],
+  "result": {
+    "id": "zacs_ironhorse:crossing_signal"
+  }
+}

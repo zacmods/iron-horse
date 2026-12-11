@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hopper",
+    "P": "#minecraft:planks",
+    "C": "minecraft:coal_block"
+  },
+  "pattern": [
+    "IHI",
+    "PCP"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:coaling_stage"
+  }
+}

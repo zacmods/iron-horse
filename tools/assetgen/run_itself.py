@@ -36,13 +36,13 @@ def main():
                {'model': {'type': 'minecraft:model', 'model': T('points_lever_normal')}})
 
     merge_json(os.path.join(ASSETS, 'lang/en_us.json'), {
-        'block.ironhorse.points_lever': 'Points Lever',
-        'hud.ironhorse.signal_hold': 'Held at red signal',
-        'hud.ironhorse.auto_running': 'Automatic',
-        'hud.ironhorse.auto_waiting': 'Automatic: departing in %ss',
-        'message.ironhorse.auto_on': 'Automatic running on: stops at stations, obeys signals, reverses at buffer stops.',
-        'message.ironhorse.auto_off': 'Automatic running off.',
-        'message.ironhorse.auto_takeover': 'You have the controls: automatic running off.',
+        'block.zacs_ironhorse.points_lever': 'Points Lever',
+        'hud.zacs_ironhorse.signal_hold': 'Held at red signal',
+        'hud.zacs_ironhorse.auto_running': 'Automatic',
+        'hud.zacs_ironhorse.auto_waiting': 'Automatic: departing in %ss',
+        'message.zacs_ironhorse.auto_on': 'Automatic running on: stops at stations, obeys signals, reverses at buffer stops.',
+        'message.zacs_ironhorse.auto_off': 'Automatic running off.',
+        'message.zacs_ironhorse.auto_takeover': 'You have the controls: automatic running off.',
     })
 
     write_json(os.path.join(DATA, NS, 'recipe/points_lever.json'), {

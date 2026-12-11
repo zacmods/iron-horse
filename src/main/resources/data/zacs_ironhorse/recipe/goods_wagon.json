@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "I": "minecraft:iron_ingot",
+    "M": "minecraft:minecart"
+  },
+  "pattern": [
+    "PCP",
+    "IMI"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:goods_wagon"
+  }
+}
