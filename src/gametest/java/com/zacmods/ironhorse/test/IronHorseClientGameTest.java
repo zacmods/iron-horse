@@ -1597,7 +1597,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int counted = MilePostBlock.number(stateAt(singleplayer, mile));
 		BlockPos grad = new BlockPos(x + 5, y, sideZ);
 		// facing north: the left arm, seen from the front, is towards +X
-		clickOn(context, server, x + 5.5, y, sideZ - 2.0, x + 6.2, y + 0.8, sideZ + 0.45);
+		clickOn(context, server, x + 5.5, y, sideZ - 2.0, x + 5.75, y + 0.8, sideZ + 0.45);
 		BlockState gs = stateAt(singleplayer, grad);
 		BlockState fence = stateAt(singleplayer, new BlockPos(x, y, line + 4));
 		BlockState fenceEnd = stateAt(singleplayer, new BlockPos(x + 29, y, line + 4));
