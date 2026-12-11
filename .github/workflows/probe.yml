@@ -17,8 +17,7 @@ jobs:
           set +e
           J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20)
           JAR=$(echo "$J" | xargs ls -S | head -1); echo "USING $JAR"
-          echo "=== fuel classes"; unzip -l "$JAR" | grep -i fuel | head -20
-          for c in $(unzip -l "$JAR" | grep -i -o "net/minecraft/[A-Za-z/]*Fuel[A-Za-z]*\.class" | sed 's/\.class//; s#/#.#g' | sort -u | head -6); do echo "--- $c"; javap -cp "$JAR" -p $c | grep -v lambda | head -25; done
-          echo "=== who returns fuel"; for c in net.minecraft.world.level.Level net.minecraft.server.level.ServerLevel net.minecraft.server.MinecraftServer net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity; do echo "--- $c"; javap -cp "$JAR" -p $c | grep -i -E "fuel|burn"; done
-          echo "=== dye recipes"; unzip -l "$JAR" | grep -E "data/minecraft/recipe/(lime_dye|red_dye|yellow_dye|blue_dye|white_dye)" | head
-          unzip -p "$JAR" data/minecraft/recipe/lever.json; echo; unzip -p "$JAR" data/minecraft/recipe/red_dye_from_beetroot.json; echo
+          echo "=== furnace getBurnDuration"; javap -cp "$JAR" -p -c net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity | sed -n '/protected int getBurnDuration/,/ireturn/p' | head -40
+          echo "=== DataComponents fuel"; javap -cp "$JAR" -p net.minecraft.core.component.DataComponents | grep -i fuel
+          echo "=== ResolvableInt"; javap -cp "$JAR" -p net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt | grep -v lambda
+          echo "=== isFuel users"; javap -cp "$JAR" -p net.minecraft.world.item.ItemStack | grep -i -E "fuel|burn"
