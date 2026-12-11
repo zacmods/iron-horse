@@ -65,6 +65,10 @@ jobs:
             "data get entity @e[type=zacs_ironhorse:locomotive,x=0,y=-62,z=0,dx=80,dy=4,dz=1,limit=1] Pos" \
             "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] Pos" | tee rcon.out
           for s in $STOCK; do python3 tools/ci/rcon.py "execute if entity @e[type=zacs_ironhorse:$s]" | tee -a rcon.out; done
+          # telegraph wires string themselves on a dedicated server too
+          python3 tools/ci/rcon.py "setblock 0 $((Y+2)) -6 zacs_ironhorse:telegraph_pole_top[axis=x]" "setblock 8 $((Y+2)) -6 zacs_ironhorse:telegraph_pole_top[axis=x]"
+          sleep 1
+          python3 tools/ci/rcon.py "execute if entity @e[type=block_display,tag=zacs_ironhorse.wire]" | tee wires.out
           python3 tools/ci/rcon.py "stop" || true
           wait || true
       - name: Check the log
@@ -82,5 +86,6 @@ jobs:
           x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
           echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
           python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
+          if grep -q "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi
           [ $fail -eq 0 ] && echo "SERVER CHECKS PASSED"
           exit $fail
