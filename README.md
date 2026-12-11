@@ -47,12 +47,24 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25). MIT licensed
 | Thing | What it does |
 |---|---|
 | **Buffer Stop** | The red-and-white bumper for the end of a line. |
-| **Railway Signal** | Two-aspect signal: red normally, green while powered. Trains obey it: an engine stops before a red signal whose lamps face it, and moves off when it turns green. |
+| **Railway Signal** | Two-aspect signal: red normally, green while powered or while a linked lever frame lever is pulled. Trains obey it: an engine stops before a red signal whose lamps face it, and moves off when it turns green. |
 | **Points Lever** | Ground-frame lever. Put it beside a junction rail and pull it to switch the route; the disc shows green for the main line and yellow for the branch. |
 | **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. Power it with redstone and it shows **GO**: trains run straight through. |
 | **Whistle Post** | The classic "W" sign. Locomotives passing it blow their whistle automatically. |
 | **Crossing Signal** | Crossbuck with two red lamps. Give it redstone (a detector rail is perfect) and the lamps flash alternately while a bell rings. |
 | **Crossing Gate** | Barrier arm that lowers across the road while powered. Wire it to the same detector rail as the crossing signal. The arm is for show: it doesn't stop players or mobs. |
+
+**Lineside and signal box**
+
+| Thing | What it does |
+|---|---|
+| **Telegraph Pole** | A length of pole. Stack as many as you like. |
+| **Telegraph Pole Top** | Crossarm with four insulators. Wires string themselves to the next pole top along the line (up to 12 blocks on, 3 up or down) and re-string when poles are added or removed. The wires are vanilla block display entities. |
+| **Mile Post** | Cast-iron post with a number from 0 to 99 on both faces. Right-click to count up, sneak-click to count down. |
+| **Gradient Post** | Two arms, each showing L (level) or 1 in 50, 100, 200 or 330, tilted up or down. Click an arm to change it. |
+| **Lineside Fence** | Concrete posts and wire; joins up like a fence and keeps mobs off the line. |
+| **Lever Frame** | Four levers (two red, two blue). Each can be linked to a railway signal or points lever up to 64 blocks away; pulling it clears the signal or throws the points. |
+| **Signal Box Nameboard** | Three-block-wide SIGNAL BOX board; place it against the front wall. |
 
 **Freight**
 
@@ -143,6 +155,14 @@ Vanilla rails already switch at T-junctions when they're powered. Put a **Points
 junction rail and pull it: the junction switches to the branch and the disc turns yellow. Pull it
 back for the main line.
 
+### Signal boxes
+
+Put a **Lever Frame** in your signal box. To link a lever, click it with the **Train Coupler**, then
+click the railway signal or points lever it should work (within 64 blocks). Sneak-click a lever with
+the coupler to unlink it. Right-click a lever to pull it: its signal clears (redstone can still clear
+it too) or its points switch. The links are saved in the frame's chunk; break the frame and its
+signals go back to red.
+
 ### The Railway Guide
 
 Every player gets the **Iron Horse Railway Guide** the first time they join a world with the mod:
@@ -221,6 +241,13 @@ of the road. Finish each end of the line with a buffer stop.
 - **Bridge Pier** (x3): 3 stone bricks in a column.
 - **Departure Board**: 3 iron ingots, 2 glowstone dust, comparator (`III / GCG`).
 - **Turntable**: 3 rails, piston, 2 smooth stone (`RRR / SPS`).
+- **Telegraph Pole** (x3): 3 logs in a column.
+- **Telegraph Pole Top**: telegraph pole, stick, 4 iron nuggets (`NSN / NPN`).
+- **Mile Post**: white dye, iron ingot, stick (vertical).
+- **Gradient Post**: 2 iron ingots, white dye, stick (`IWI /  S `).
+- **Lineside Fence** (x6): 4 smooth stone, 2 string (`SWS / SWS`).
+- **Lever Frame**: 3 levers, 2 iron ingots, redstone (`LLL / IRI`).
+- **Signal Box Nameboard**: 3 planks, red dye (`PPP /  D `).
 - **Railway Guide**: book + rail (shapeless).
 
 ## Building the jar
@@ -263,6 +290,8 @@ Every texture, block model, sound and data file is produced by the Python script
 cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
+python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock.py ../..
+python3 structures.py ../.. && python3 lineside.py ../.. && python3 guide.py ../..
 python3 sounds.py ../../src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
