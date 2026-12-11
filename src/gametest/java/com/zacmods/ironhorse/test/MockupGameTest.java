@@ -75,7 +75,8 @@ public class MockupGameTest implements FabricClientGameTest {
 			for (int i = -11; i <= 11; i++) {
 				show(server, "canopy", x + i + 0.5, y + 3.0, z + 8.5);
 			}
-			show(server, "name_sign", x + 14.5, y + 1.5, z + 8.5);
+			server.runCommand(("summon item_display %.3f %.3f %.3f {Rotation:[180f,0f],item:{id:\"minecraft:stick\",count:1,components:{\"minecraft:item_model\":"
+					+ "\"zacs_ironhorse:mockup_name_sign\"}},item_display:\"none\",brightness:{block:0,sky:15}}").formatted(x + 14.5, y + 1.5, z + 8.5));
 			show(server, "luggage_trolley", x + 4.5, y + 1.5, z + 9.5);
 			show(server, "milk_churns", x + 6.5, y + 1.5, z + 9.5);
 			show(server, "milk_churns", x + 7.3, y + 1.5, z + 10.3);
@@ -128,7 +129,7 @@ public class MockupGameTest implements FabricClientGameTest {
 			shot(context, server, "m01_station_overview", x + 21, y + 4, z - 3, x + 2, y + 2, z + 9);
 			shot(context, server, "m02_under_the_canopy", x - 15, y + 1.3, z + 8.5, x + 4, y + 2.6, z + 8.5);
 			shot(context, server, "m03_name_sign", x + 14.5, y + 1.4, z + 3.2, x + 14.5, y + 2.3, z + 8.5);
-			shot(context, server, "m04_ticket_window_trolley_churns", x + 3, y + 1.6, z + 5.6, x + 3, y + 1.4, z + 10);
+			shot(context, server, "m04_ticket_window_trolley_churns", x + 3, y + 2.1, z + 5.8, x + 3, y + 2.0, z + 10.5);
 			shot(context, server, "m05_lineside_overview", x - 22, y + 4, l - 8, x + 4, y + 1.5, l + 4);
 			shot(context, server, "m06_mile_and_gradient_posts", x - 1, y + 0.2, l - 1.5, x - 1, y + 1.4, l + 2.5);
 			shot(context, server, "m07_signal_box", x + 16.5, y + 1.8, l - 4, x + 16.5, y + 2.8, l + 4);
