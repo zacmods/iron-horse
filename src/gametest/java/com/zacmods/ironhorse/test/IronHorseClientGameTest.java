@@ -1584,6 +1584,21 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		long strays = server.computeOnServer(s -> (long) singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
 				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.entityTags().contains(TelegraphWires.TAG)).size());
 		check(strays == 9, "no stray wires are left behind (found " + strays + " segments, expected 9)");
+		String shown = server.computeOnServer(s -> {
+			try {
+				var getter = net.minecraft.world.entity.Display.BlockDisplay.class.getDeclaredMethod("getBlockState");
+				getter.setAccessible(true);
+				StringBuilder blocks = new StringBuilder();
+				for (var wire : singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
+						new AABB(p0), e -> e.entityTags().contains(TelegraphWires.TAG))) {
+					blocks.append(((BlockState) getter.invoke(wire)).is(ModBlocks.TELEGRAPH_WIRES) ? "wire " : "EMPTY ");
+				}
+				return blocks.toString().trim();
+			} catch (ReflectiveOperationException e) {
+				return "unreadable: " + e;
+			}
+		});
+		check(shown.equals("wire wire wire"), "each wire segment shows the wire block (" + shown + ")");
 
 		// mile post, gradient post and fence, on the other side of the line
 		int sideZ = line + 2;
@@ -1655,7 +1670,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(!pointsBefore && pts.getValue(PoweredFacingBlock.POWERED) && fr.getValue(LeverFrameBlock.LEVERS[2]),
 				"right-clicking lever 3 throws its points");
 
-		server.runCommand("tp @a %.1f %.1f %.1f -35 22".formatted(x - 7.5, y + 4.5, line - 10.5));
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x - 5.5, y + 2.5, line - 9.5, x + 14, y + 1, line));
 		context.waitTicks(10);
 		cleanScreenshot(context, "42_lineside");
 		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.8, y + 1.2, sideZ - 2.8, x + 4, y, sideZ));
