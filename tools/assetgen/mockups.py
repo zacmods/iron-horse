@@ -100,7 +100,7 @@ def name_sign():
     t = {'particle': T('mock_cast_iron'), 'post': T('mock_cast_iron'), 'board': T('mock_name_board')}
     e = [box((-11, 0, 8.75), (-9, 24, 10.75), 'post'), box((25, 0, 8.75), (27, 24, 10.75), 'post'),
          box((-16, 12, 7.25), (32, 24, 8.75), 'board', uvs={'north': [0, 0, 16, 4], 'south': [0, 0, 16, 4]}),
-         box((-16.2, 24, 7), (32.2, 24.6, 10.75), 'post')]
+         box((-16, 24, 7), (32, 24.6, 10.75), 'post')]
     return g.model(t, e)
 
 
@@ -133,7 +133,21 @@ def ticket_window():
          box((2, 3, -0.4), (14, 14, 0), 'glass', skip=('up', 'down', 'east', 'west', 'south')),
          box((0, 4, -3.5), (16, 5, 0), 'ledge'),
          box((-2, 15.5, -1), (18, 19, 0), 'sign', uvs={'north': [0, 0, 16, 2.5]}, skip=('south',))]
+    # mirror onto the other face too, so it shows whichever way the display turns the model
+    e += [mirror_z(el) for el in e]
     return g.model(t, e)
+
+
+def mirror_z(el):
+    import copy
+    m = copy.deepcopy(el)
+    m['from'][2], m['to'][2] = 16 - el['to'][2], 16 - el['from'][2]
+    faces = m.get('faces', {})
+    if 'north' in faces or 'south' in faces:
+        n, so = faces.pop('north', None), faces.pop('south', None)
+        if n is not None: faces['south'] = n
+        if so is not None: faces['north'] = so
+    return m
 
 
 def luggage_trolley():

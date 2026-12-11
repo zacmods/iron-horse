@@ -128,11 +128,14 @@ public class MockupGameTest implements FabricClientGameTest {
 			shot(context, server, "m01_station_overview", x + 21, y + 4, z - 3, x + 2, y + 2, z + 9);
 			shot(context, server, "m02_under_the_canopy", x - 15, y + 1.3, z + 8.5, x + 4, y + 2.6, z + 8.5);
 			shot(context, server, "m03_name_sign", x + 14.5, y + 1.4, z + 3.2, x + 14.5, y + 2.3, z + 8.5);
-			shot(context, server, "m04_ticket_window_trolley_churns", x + 3.5, y + 1.3, z + 6.5, x + 2, y + 1.9, z + 10.5);
+			shot(context, server, "m04_ticket_window_trolley_churns", x + 3, y + 1.6, z + 5.6, x + 3, y + 1.4, z + 10);
 			shot(context, server, "m05_lineside_overview", x - 22, y + 4, l - 8, x + 4, y + 1.5, l + 4);
 			shot(context, server, "m06_mile_and_gradient_posts", x - 1, y + 0.2, l - 1.5, x - 1, y + 1.4, l + 2.5);
 			shot(context, server, "m07_signal_box", x + 16.5, y + 1.8, l - 4, x + 16.5, y + 2.8, l + 4);
-			shot(context, server, "m08_signal_box_inside", x + 16.5, y + 2.0, l + 3.8, x + 16.5, y + 2.6, l + 4.6);
+			// cutaway: lift out the back windows to look inside
+			server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(x + 15, y + 2, l + 5, x + 17, y + 3, l + 5));
+			context.waitTicks(10);
+			shot(context, server, "m08_signal_box_inside", x + 16.5, y + 3.4, l + 7.6, x + 16.5, y + 2.4, l + 4.5);
 			log("mockups photographed");
 		}
 	}
