@@ -66,6 +66,42 @@ public final class ModItems {
 			new Item.Properties().stacksTo(1)
 	);
 
+	public static final Item DIESEL_SHUNTER = register(
+			"diesel_shunter",
+			props -> new MinecartItem(ModEntities.DIESEL_SHUNTER, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item ELECTRIC_LOCOMOTIVE = register(
+			"electric_locomotive",
+			props -> new MinecartItem(ModEntities.ELECTRIC_LOCOMOTIVE, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item DINING_CAR = register(
+			"dining_car",
+			props -> new MinecartItem(ModEntities.DINING_CAR, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item SLEEPING_CAR = register(
+			"sleeping_car",
+			props -> new MinecartItem(ModEntities.SLEEPING_CAR, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item OBSERVATION_CAR = register(
+			"observation_car",
+			props -> new MinecartItem(ModEntities.OBSERVATION_CAR, props),
+			new Item.Properties().stacksTo(1)
+	);
+
+	public static final Item MAIL_VAN = register(
+			"mail_van",
+			props -> new MinecartItem(ModEntities.MAIL_VAN, props),
+			new Item.Properties().stacksTo(1)
+	);
+
 	/** Reusable tool: use on two minecarts to couple them, sneak-use to uncouple. */
 	public static final Item COUPLER = register(
 			"coupler",
@@ -82,13 +118,19 @@ public final class ModItems {
 			.displayItems((params, output) -> {
 				// Rolling stock
 				output.accept(LOCOMOTIVE);
+				output.accept(DIESEL_SHUNTER);
+				output.accept(ELECTRIC_LOCOMOTIVE);
 				output.accept(PASSENGER_COACH);
+				output.accept(DINING_CAR);
+				output.accept(SLEEPING_CAR);
+				output.accept(OBSERVATION_CAR);
 				output.accept(CABOOSE);
 				output.accept(COAL_WAGON);
 				output.accept(LOG_WAGON);
 				output.accept(GOODS_WAGON);
 				output.accept(CONTAINER_FLAT);
 				output.accept(BOX_VAN);
+				output.accept(MAIL_VAN);
 				output.accept(COUPLER);
 				// Track and lineside
 				output.accept(ModBlocks.BUFFER_STOP);

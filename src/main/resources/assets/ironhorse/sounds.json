@@ -24,5 +24,23 @@
     "sounds": [
       "ironhorse:station_chime"
     ]
+  },
+  "diesel_horn": {
+    "subtitle": "subtitles.ironhorse.diesel_horn",
+    "sounds": [
+      "ironhorse:diesel_horn"
+    ]
+  },
+  "diesel_engine": {
+    "subtitle": "subtitles.ironhorse.diesel_engine",
+    "sounds": [
+      "ironhorse:diesel_engine"
+    ]
+  },
+  "electric_hum": {
+    "subtitle": "subtitles.ironhorse.electric_hum",
+    "sounds": [
+      "ironhorse:electric_hum"
+    ]
   }
 }

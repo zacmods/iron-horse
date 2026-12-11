@@ -12,6 +12,9 @@ public final class ModSounds {
 	public static final SoundEvent LOCOMOTIVE_CHUFF = register("locomotive_chuff");
 	public static final SoundEvent CROSSING_BELL = register("crossing_bell");
 	public static final SoundEvent STATION_CHIME = register("station_chime");
+	public static final SoundEvent DIESEL_HORN = register("diesel_horn");
+	public static final SoundEvent DIESEL_ENGINE = register("diesel_engine");
+	public static final SoundEvent ELECTRIC_HUM = register("electric_hum");
 
 	private ModSounds() {
 	}
