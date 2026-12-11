@@ -61,7 +61,8 @@ def wrap(paragraph):
 
 H = '§4§l'   # heading: dark red, bold
 B = '§l'     # bold
-R = '§r'
+# Back to plain black text. (A reset, §r, would turn book text white.)
+R = '§0'
 
 SECTIONS = [
     ('Getting started', [
@@ -202,7 +203,8 @@ def paginate():
             lines = wrap(paragraph)
             gap = [''] if page and not (len(page) == 1 and page[0].startswith(H)) else []
             if len(page) + len(gap) + len(lines) > PAGE_LINES:
-                if len(lines) > PAGE_LINES - 1:
+                room = PAGE_LINES - len(page) - len(gap)
+                if len(lines) > PAGE_LINES - 1 or (len(lines) >= 5 and room >= 3 and len(lines) - room >= 2):
                     take = PAGE_LINES - len(page) - len(gap)
                     page += gap + lines[:take]
                     lines = lines[take:]
