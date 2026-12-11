@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 import com.ironhorse.client.RailVehicleRenderer;
+import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.entity.LocomotiveEntity;
 import com.ironhorse.registry.ModBlocks;
 import com.ironhorse.train.Couplings;
@@ -192,6 +193,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 
 			this.loopTest(context, singleplayer, x, y, z);
+			this.signalTest(context, singleplayer, x, y, z + 50);
+			this.shuttleTest(context, singleplayer, x, y, z + 58);
+			this.pointsLeverTest(singleplayer, x, y, z + 66);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -266,6 +270,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		double straightSpeedSum = 0;
 		int straightSamples = 0;
 		double maxGap = 0;
+		double closestOnStraight = Double.MAX_VALUE;
 		int minCars = Integer.MAX_VALUE;
 		for (int i = 0; i < 160; i++) {
 			context.waitTicks(5);
@@ -274,15 +279,17 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
 				Vec3 v = engine.getDeltaMovement();
 				double gap = 0;
+				double closest = Double.MAX_VALUE;
 				int count = 1;
 				AbstractMinecart current = engine;
 				AbstractMinecart next;
 				while ((next = Couplings.followerOf(current)) != null && count < 10) {
 					gap = Math.max(gap, next.distanceTo(current));
+					closest = Math.min(closest, next.distanceTo(current));
 					current = next;
 					count++;
 				}
-				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count, engine.getYRot()};
+				return new double[] {engine.getId(), engine.getX(), engine.getZ(), v.x, v.z, gap, count, engine.getYRot(), closest};
 			});
 			Float drawnYaw = context.computeOnClient(client -> RailVehicleRenderer.RENDERED_LOCOMOTIVE_YAW.get((int) sample[0]));
 			String clientView = context.computeOnClient(client -> {
@@ -320,6 +327,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 					curveSpeedSum += speed;
 					curveSamples++;
 				} else {
+					closestOnStraight = Math.min(closestOnStraight, sample[8]);
 					straightSpeedSum += speed;
 					straightSamples++;
 				}
@@ -336,6 +344,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(loopFrontWrong == 0, "drawn front matches the engine's real front round the loop (%d of %d samples wrong)".formatted(loopFrontWrong, samples));
 		check(minSpeed > 0.2, "train keeps its speed through curves (slowest %.3f blocks/tick, full speed 0.36)".formatted(minSpeed));
 		check(minCars == 4 && maxGap < 3.0, "loop train stays coupled (min cars %d, widest gap %.2f)".formatted(minCars, maxGap));
+		// Each body is 1.6 blocks long buffer to buffer: closer than that and the models overlap.
+		check(closestOnStraight >= 1.6, "coupled cars never overlap on straight track (closest %.2f, bodies are 1.6 long)".formatted(closestOnStraight));
 
 		// ---- turn the engine around, then W must drive the other way
 		server.runCommand("ride @p dismount"); // dead man's switch closes the throttle
@@ -479,6 +489,168 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(drawnSamples > 20 && drawnWrong == 0, "in reverse, the engine is drawn with its front facing its cars (%d of %d samples drawn backwards)".formatted(drawnWrong, drawnSamples));
 		server.runCommand("ride @p dismount");
 	}
+
+	private static LocomotiveEntity engineNear(TestSingleplayerContext singleplayer, AABB box) {
+		List<LocomotiveEntity> engines = singleplayer.getConnection().getServerLevel()
+				.getEntitiesOfClass(LocomotiveEntity.class, box, e -> true);
+		if (engines.isEmpty()) {
+			throw new AssertionError("no locomotive in " + box);
+		}
+		return engines.get(0);
+	}
+
+	/** Spawns an engine and coach on a straight east-west line and couples them. */
+	private static void spawnPair(TestServerContext server, TestSingleplayerContext singleplayer, double engineX, int y, int line, AABB box) {
+		server.runCommand("summon ironhorse:locomotive %.2f %d %.2f".formatted(engineX, y, line + 0.5));
+		server.runCommand("summon ironhorse:passenger_coach %.2f %d %.2f".formatted(engineX - 1.7, y, line + 0.5));
+		server.computeOnServer(s -> {
+			List<AbstractMinecart> carts = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
+			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
+			for (int i = 1; i < carts.size(); i++) {
+				Couplings.couple(carts.get(i - 1), carts.get(i));
+			}
+			((LocomotiveEntity) carts.get(0)).addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 10);
+			return carts.size();
+		});
+	}
+
+	/** A driven train stops before a red signal facing it, waits, and goes when it turns green. */
+	private void signalTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 10, y, line, x + 45, y, line));
+		// Red, lamps facing west: applies to eastbound trains.
+		server.runCommand("setblock %d %d %d ironhorse:railway_signal[facing=west]".formatted(x + 20, y, line - 2));
+		// Red but facing east: for westbound trains only, so ours must ignore it.
+		server.runCommand("setblock %d %d %d ironhorse:railway_signal[facing=east]".formatted(x + 30, y, line - 2));
+		AABB box = new AABB(x - 12, y - 2, line - 3, x + 47, y + 3, line + 3);
+		spawnPair(server, singleplayer, x - 4.5, y, line, box);
+		context.waitTicks(5);
+
+		server.runCommand("tp @a %.1f %d %.1f -90 10".formatted(x - 4.5, y + 1, line + 0.5));
+		context.waitTicks(5);
+		server.runCommand("execute as @p at @s run ride @s mount @e[type=ironhorse:locomotive,limit=1,sort=nearest]");
+		context.waitTicks(10);
+		context.getInput().lookAt(-90.0F, 10.0F);
+		for (int i = 0; i < 3; i++) {
+			context.getInput().holdKeyFor(options -> options.keyUp, 3);
+			context.waitTicks(4);
+		}
+
+		try {
+			server.waitFor(s -> {
+				LocomotiveEntity e = engineNear(singleplayer, box);
+				Vec3 v = e.getDeltaMovement();
+				return e.getX() > x + 5 && v.x * v.x + v.z * v.z < 1.0E-6;
+			}, 400);
+		} catch (AssertionError | RuntimeException e) {
+			check(false, "train stops for a red signal (" + e.getMessage() + ")");
+			server.runCommand("ride @p dismount");
+			return;
+		}
+		context.waitTicks(60);
+		double heldX = server.computeOnServer(s -> engineNear(singleplayer, box).getX());
+		check(heldX > x + 12 && heldX < x + 19.5, "train stops short of a red signal and stays there (engine at x+%.1f, signal at x+20)".formatted(heldX - x));
+		context.takeScreenshot("27_held_at_red_signal");
+
+		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x + 20, y - 1, line - 2));
+		try {
+			server.waitFor(s -> engineNear(singleplayer, box).getX() > x + 35, 600);
+			check(true, "train moves off when the signal turns green, and ignores a signal facing the other way");
+		} catch (AssertionError | RuntimeException e) {
+			double nowX = server.computeOnServer(s -> engineNear(singleplayer, box).getX());
+			check(false, "train moves off when the signal turns green, and ignores a signal facing the other way (engine at x+%.1f)".formatted(nowX - x));
+		}
+		server.runCommand("ride @p dismount");
+		context.waitTicks(5);
+	}
+
+	/**
+	 * Automatic running with nobody aboard: a line with a buffer stop at each end and a station
+	 * in the middle. The train must stop at the station, run on, stop short of the far buffer,
+	 * reverse, and stop at the station again on the way back.
+	 */
+	private void shuttleTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 10, y, line, x + 40, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=east]".formatted(x - 11, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:buffer_stop[facing=west]".formatted(x + 41, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:station_stop_board[facing=west]".formatted(x + 15, y, line - 2));
+		AABB box = new AABB(x - 12, y - 2, line - 3, x + 43, y + 3, line + 3);
+		spawnPair(server, singleplayer, x + 5.5, y, line, box);
+		context.waitTicks(5);
+		boolean on = server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+		check(on, "a clock switches the engine to automatic running");
+		server.runCommand("tp @a %.1f %d %.1f 0 30".formatted(x + 15.0, y + 6, line - 8.0));
+
+		int stationStops = 0;
+		boolean stoppedLast = false;
+		boolean wentEast = false;
+		boolean cameBack = false;
+		double maxX = -Double.MAX_VALUE;
+		double minGap = Double.MAX_VALUE;
+		for (int i = 0; i < 110; i++) {
+			context.waitTicks(10);
+			double[] sample = server.computeOnServer(s -> {
+				LocomotiveEntity e = engineNear(singleplayer, box);
+				AbstractMinecart coach = Couplings.followerOf(e);
+				return new double[] {e.getX(), e.getDeltaMovement().x, e.getDeltaMovement().z,
+						coach == null ? -1 : coach.distanceTo(e), e.isAutomatic() ? 1 : 0};
+			});
+			double ex = sample[0];
+			double speed = Math.sqrt(sample[1] * sample[1] + sample[2] * sample[2]);
+			maxX = Math.max(maxX, ex);
+			if (sample[3] > 0) {
+				minGap = Math.min(minGap, sample[3]);
+			}
+			if (sample[1] > 0.05) {
+				wentEast = true;
+			}
+			if (wentEast && maxX > x + 30 && sample[1] < -0.05) {
+				cameBack = true;
+			}
+			boolean stopped = speed < 1.0E-3;
+			if (stopped && !stoppedLast && Math.abs(ex - (x + 15.5)) < 4.5) {
+				stationStops++;
+				log("shuttle stopped at the station (x+%.1f) at tick %d".formatted(ex - x, i * 10));
+			}
+			stoppedLast = stopped;
+			if (i == 55) {
+				context.takeScreenshot("28_shuttle");
+			}
+		}
+		log("shuttle: station stops %d, furthest east x+%.2f, reversed %s, closest gap %.2f".formatted(stationStops, maxX - x, cameBack, minGap));
+		check(stationStops >= 2, "automatic train stops at the station in both directions (%d stops)".formatted(stationStops));
+		check(cameBack, "automatic train reverses at the buffer stop and heads back");
+		check(maxX < x + 40.6, "automatic train stops short of the buffer stop (furthest x+%.2f, buffer at x+41)".formatted(maxX - x));
+		check(minGap >= 1.6, "pushed or pulled, the coach never overlaps the engine (closest %.2f)".formatted(minGap));
+		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
+	}
+
+	/** Pulling the points lever switches the junction rail next to it, and back. */
+	private void pointsLeverTest(TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=north_south]".formatted(x + 31, y, line + 1));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=east_west]".formatted(x + 30, y, line));
+		server.runCommand("setblock %d %d %d minecraft:rail[shape=east_west]".formatted(x + 32, y, line));
+		server.runCommand("setblock %d %d %d minecraft:rail".formatted(x + 31, y, line));
+		server.runCommand("setblock %d %d %d ironhorse:points_lever[facing=north]".formatted(x + 31, y, line - 1));
+		BlockPos junction = new BlockPos(x + 31, y, line);
+		BlockPos lever = new BlockPos(x + 31, y, line - 1);
+		String before = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockState(junction).toString());
+		String thrown = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
+			return level.getBlockState(junction).toString();
+		});
+		String back = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
+			return level.getBlockState(junction).toString();
+		});
+		log("points: %s -> %s -> %s".formatted(before, thrown, back));
+		check(!before.equals(thrown) && before.equals(back), "points lever switches the junction and switches it back");
+	}
+
 
 	private static void buildScene(TestServerContext server, int x, int y, int z, int track) {
 		server.runCommand("time set noon");

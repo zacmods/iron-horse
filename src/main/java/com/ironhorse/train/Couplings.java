@@ -1,8 +1,11 @@
 package com.ironhorse.train;
 
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import net.minecraft.server.level.ServerLevel;
@@ -23,8 +26,11 @@ import com.ironhorse.registry.ModAttachments;
  * and pushes. A chain of these is a train.
  */
 public final class Couplings {
-	/** Centre-to-centre distance between coupled carts, in blocks. */
-	public static final double SPACING = 1.6;
+	/**
+	 * Centre-to-centre distance between coupled carts, in blocks. Every body model is 1.6 blocks
+	 * long buffer to buffer, so this leaves a small gap between buffers.
+	 */
+	public static final double SPACING = 1.7;
 	/** Further apart than this and the coupling snaps (derailment, teleport, and so on). */
 	public static final double BREAK_DISTANCE = 6.0;
 	/** How far apart two carts may be when you couple them. */
@@ -34,6 +40,9 @@ public final class Couplings {
 
 	/** Each follower's record of its leader's path. Server thread only; forgotten with the cart. */
 	private static final Map<AbstractMinecart, LeaderTrail> TRAILS = new WeakHashMap<>();
+
+	/** Coupled carts seen ticking, to be steered at the end of the world tick. Server thread only. */
+	private static final Set<AbstractMinecart> FOLLOWERS = Collections.newSetFromMap(new WeakHashMap<>());
 	private static final double MAX_FOLLOW_SPEED = 0.6;
 
 	private Couplings() {
@@ -103,15 +112,38 @@ public final class Couplings {
 		return changed;
 	}
 
-	/** Runs at the start of every minecart's tick, on the server only. */
+	/**
+	 * Runs at the start of every minecart's tick. Coupled carts are only noted here; they are
+	 * steered once per game tick in {@link #steerFollowers}, after every cart has moved.
+	 */
 	public static void tick(AbstractMinecart cart) {
-		if (!(cart.level() instanceof ServerLevel level)) {
-			return;
+		if (cart.level() instanceof ServerLevel && leaderId(cart) != null) {
+			FOLLOWERS.add(cart);
 		}
-		if (leaderId(cart) == null) {
-			return;
-		}
+	}
 
+	/**
+	 * Called at the end of each world tick. Steering here, after all carts have moved, means every
+	 * follower sees its leader's final position for the tick. Steering inside each cart's own tick
+	 * made the result depend on which of the two happened to tick first: when the leader went
+	 * first, the follower added the leader's speed twice and crept a step too close.
+	 */
+	public static void steerFollowers(ServerLevel level) {
+		Iterator<AbstractMinecart> it = FOLLOWERS.iterator();
+		while (it.hasNext()) {
+			AbstractMinecart cart = it.next();
+			if (cart.level() != level) {
+				continue;
+			}
+			if (cart.isRemoved() || leaderId(cart) == null) {
+				it.remove();
+				continue;
+			}
+			steer(level, cart);
+		}
+	}
+
+	private static void steer(ServerLevel level, AbstractMinecart cart) {
 		AbstractMinecart leader = leaderOf(cart);
 		if (leader == null) {
 			// Leader is in an unloaded chunk or gone. Keep the link; it is ignored until it loads.

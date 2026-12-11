@@ -20,6 +20,7 @@ import com.ironhorse.block.CrossingSignalBlock;
 import com.ironhorse.block.DecorativeFacingBlock;
 import com.ironhorse.block.FacingShapes;
 import com.ironhorse.block.LocomotiveBodyBlock;
+import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.block.PoweredFacingBlock;
 
 public final class ModBlocks {
@@ -77,6 +78,13 @@ public final class ModBlocks {
 	public static final Block WHISTLE_POST = register(
 			"whistle_post",
 			props -> new DecorativeFacingBlock(props, FacingShapes.of(3, 0, 6.5, 13, 16, 9.5), false),
+			metal(1.5F)
+	);
+
+	/** Pull it to switch the junction rail next to it. */
+	public static final Block POINTS_LEVER = register(
+			"points_lever",
+			props -> new PointsLeverBlock(props, FacingShapes.of(4, 0, 4, 12, 13, 12)),
 			metal(1.5F)
 	);
 
