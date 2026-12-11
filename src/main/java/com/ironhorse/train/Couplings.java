@@ -171,11 +171,18 @@ public final class Couplings {
 		Vec3 target = trail.pointBehind(SPACING, cart.position());
 
 		// Close the gap to the target, plus keep pace with the leader. The leader's pace is how far
-		// it actually moved this tick, not its velocity: vanilla moves a minecart with a rider only
-		// three quarters of its velocity, so a ridden engine's velocity overstates its speed (and
-		// the car behind crept up and overlapped it).
-		double vx = (target.x - cart.getX()) * CATCH_UP + (leader.getX() - leader.xo);
-		double vz = (target.z - cart.getZ()) * CATCH_UP + (leader.getZ() - leader.zo);
+		// it actually moved along its track this tick:
+		//  - not its velocity: vanilla moves a minecart with a rider only three quarters of its
+		//    velocity, so a ridden engine's velocity overstates its speed (the car behind crept up
+		//    and overlapped it);
+		//  - and only the part along the track: leaving a corner, vanilla snaps a cart sideways
+		//    back onto the rail, and copying that snap jerked each car behind backwards in turn.
+		Vec3 moved = new Vec3(leader.getX() - leader.xo, 0.0, leader.getZ() - leader.zo);
+		Vec3 along = trail.targetDirection;
+		Vec3 head = trail.headDirection();
+		double pace = moved.dot(head != null ? head : along);
+		double vx = (target.x - cart.getX()) * CATCH_UP + along.x * pace;
+		double vz = (target.z - cart.getZ()) * CATCH_UP + along.z * pace;
 		double speed = Math.sqrt(vx * vx + vz * vz);
 		if (speed > MAX_FOLLOW_SPEED) {
 			vx *= MAX_FOLLOW_SPEED / speed;
