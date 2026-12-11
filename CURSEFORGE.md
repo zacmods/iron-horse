@@ -1,0 +1,71 @@
+# CurseForge page: Iron Horse
+
+## Form
+
+| Field | Value |
+|---|---|
+| Project name | Iron Horse |
+| Class | Mods |
+| Main category | Player Transport |
+| Additional categories | Technology, Redstone |
+| Logo | `docs/curseforge-logo.png` (512×512) |
+| License | MIT |
+| Distribution | Allow |
+| Game version | 26.3 |
+| Mod loader | Fabric |
+| Java | 25 |
+| Environment | Client and Server (both needed) |
+| Relations | Fabric API: Required Dependency |
+| Gallery | the images in `docs/screenshots` |
+
+## Summary
+
+Drivable steam, diesel and electric trains on vanilla rails: coupled coaches and freight, signals, stations, turntables and trains that run themselves.
+
+## Description (switch the editor to Markdown)
+
+```markdown
+By **ZacMods**
+
+Rails have always been there. Now there's something to run on them.
+
+**Iron Horse** adds real trains to ordinary rails: engines you drive, coaches and wagons you couple behind them, and the signals, stations and lineside pieces to build a working railway. Every new player gets an **Iron Horse Railway Guide** book the first time they join, so you can start straight away.
+
+## Engines
+- **Steam Locomotive**: burns coal, smokes and chuffs faster as it speeds up, and whistles.
+- **Diesel Shunter**: burns anything a furnace does, quick off the mark, with a two-tone horn.
+- **Electric Locomotive**: no fuel; it charges on switched-on powered rails and throws sparks from its pantograph. The fastest of the three.
+
+Sit in the cab and drive: **W** and **S** step the throttle through 5 forward and 3 reverse notches, **Space** sounds the whistle or horn. Mobs on the line are thrown aside instead of stopping your train.
+
+## Rolling stock
+- **Passenger Coach, Dining Car, Sleeping Car, Observation Car** and **Caboose**: all rideable.
+- **Coal Wagon** and **Log Wagon**, with their loads on show.
+- **Open Goods Wagon, Container Flat, Box Van** and **Mail Van**: they hold goods, and the load shows as they fill.
+- **Train Coupler**: links any minecarts into a train, vanilla chest and hopper carts included. Cars follow the engine round curves, pulled or pushed.
+- **Paint**: right-click any engine or coach with a dye to repaint it; a water bucket washes it off.
+
+## A railway that runs itself
+- Right-click an engine with a **clock** and it runs on its own: it stops at stations, waits at red signals, and reverses at the end of the line.
+- **Goods Loader** and **Goods Unloader** fill and empty wagons from chests. Automatic trains wait until the work is done.
+- **Coaling Stage** and **Water Tower** fuel and water engines that stop beside them.
+
+## Signals, stations and structures
+- **Railway Signal**: trains stop at red and go on green. **Points Lever** switches junctions.
+- **Station Stop Board**, **Whistle Post**, **Buffer Stop**, **Crossing Signal** and **Crossing Gate**.
+- **Departure Board**: shows when the next train is due, when it's in and when it's gone. Comparators can read it.
+- **Turntable**: turns an engine round, or onto a line at right angles.
+- **Tunnel Portal**, **Girder Bridge** and **Bridge Pier**.
+- **Platform Edge**, **Platform Lamp**, **Platform Bench** and **Station Clock**.
+
+Every recipe is listed in the Railway Guide. Lost it? A book and a rail make another.
+
+## Requirements
+- Fabric Loader and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
+- Java 25
+- Install on both the client and the server.
+```
+
+## Changelog
+
+Initial release.
