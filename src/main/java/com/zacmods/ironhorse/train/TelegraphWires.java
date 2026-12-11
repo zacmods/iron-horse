@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -79,11 +79,11 @@ public final class TelegraphWires {
 
 	/** How many wire segments start at this pole (0 or 3). */
 	public static int count(Level level, BlockPos pole) {
-		return level.getEntities(EntityType.BLOCK_DISPLAY, new AABB(pole), e -> e.entityTags().contains(TAG)).size();
+		return level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.entityTags().contains(TAG)).size();
 	}
 
 	private static void unwire(ServerLevel level, BlockPos pole) {
-		for (Entity wire : level.getEntities(EntityType.BLOCK_DISPLAY, new AABB(pole), e -> e.entityTags().contains(TAG))) {
+		for (Entity wire : level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.entityTags().contains(TAG))) {
 			wire.discard();
 		}
 	}

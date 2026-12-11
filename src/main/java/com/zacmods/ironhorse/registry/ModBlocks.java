@@ -188,7 +188,7 @@ public final class ModBlocks {
 	/** Crossarm and insulators; wires string themselves to the next pole top along the line. */
 	// Wires are kept by position, so a piston may not move it.
 	public static final Block TELEGRAPH_POLE_TOP = register("telegraph_pole_top", TelegraphPoleTopBlock::new,
-			wood(2.0F).pushReaction(PushReaction.BLOCK));
+			wood(2.0F).pushReaction(PushReaction.IMMOVEABLE));
 
 	/** Not placeable: the four wires that the wire display entities show. */
 	public static final Block TELEGRAPH_WIRES = registerBlockOnly("telegraph_wires", Block::new,
@@ -214,7 +214,7 @@ public final class ModBlocks {
 
 	/** Four levers, each linkable to a railway signal or points lever up to 64 blocks away. */
 	public static final Block LEVER_FRAME = register("lever_frame", LeverFrameBlock::new,
-			metal(2.0F).pushReaction(PushReaction.BLOCK));
+			metal(2.0F).pushReaction(PushReaction.IMMOVEABLE));
 
 	/** A three-block-wide SIGNAL BOX board for the front of a signal box; place it against the wall. */
 	public static final Block SIGNAL_BOX_NAMEBOARD = register(
