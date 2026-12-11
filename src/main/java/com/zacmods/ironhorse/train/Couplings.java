@@ -130,6 +130,25 @@ public final class Couplings {
 	 * made the result depend on which of the two happened to tick first: when the leader went
 	 * first, the follower added the leader's speed twice and crept a step too close.
 	 */
+	/**
+	 * When a car is gone for good (broken, blown up, killed, or off through a portal), the car
+	 * behind it lets go. A car that has merely unloaded with its chunk keeps its train: the link
+	 * picks up again when it loads.
+	 */
+	public static void onCartRemoved(Entity entity) {
+		if (!(entity instanceof AbstractMinecart cart)) {
+			return;
+		}
+		Entity.RemovalReason reason = cart.getRemovalReason();
+		if (reason == null || reason == Entity.RemovalReason.UNLOADED_TO_CHUNK || reason == Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
+			return;
+		}
+		AbstractMinecart follower = followerOf(cart);
+		if (follower != null) {
+			follower.removeAttached(ModAttachments.LEADER);
+		}
+	}
+
 	public static void steerFollowers(ServerLevel level) {
 		Iterator<AbstractMinecart> it = FOLLOWERS.iterator();
 		while (it.hasNext()) {
