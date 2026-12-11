@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "zacs_ironhorse:block/mock_box_board",
+    "board": "zacs_ironhorse:block/mock_box_board"
+  },
+  "elements": [
+    {
+      "from": [
+        -16,
+        4,
+        7.5
+      ],
+      "to": [
+        32,
+        11,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2.5
+          ],
+          "texture": "#board"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2.5
+          ],
+          "texture": "#board"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            7
+          ],
+          "texture": "#board"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1.0,
+            7
+          ],
+          "texture": "#board"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.0
+          ],
+          "texture": "#board"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            1.0
+          ],
+          "texture": "#board"
+        }
+      }
+    }
+  ]
+}

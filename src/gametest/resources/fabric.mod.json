@@ -6,7 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
-			"com.zacmods.ironhorse.test.IronHorseClientGameTest"
+			"com.zacmods.ironhorse.test.MockupGameTest"
 		]
 	},
 	"depends": {
