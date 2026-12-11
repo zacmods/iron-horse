@@ -70,9 +70,29 @@ final class LeaderTrail {
 	}
 
 	/**
+	 * Direction the leader is travelling forward along its trail, measured over its last
+	 * quarter block or so (a single tick's step is too short to be reliable at corners).
+	 * Null if the trail is a single point.
+	 */
+	Vec3 headDirection() {
+		Vec3 newest = this.points.get(this.points.size() - 1);
+		for (int i = this.points.size() - 2; i >= 0; i--) {
+			Vec3 d = newest.subtract(this.points.get(i));
+			double len = Math.sqrt(d.x * d.x + d.z * d.z);
+			if (len >= 0.25 || i == 0) {
+				return len > 1.0E-4 ? new Vec3(d.x / len, 0.0, d.z / len) : null;
+			}
+		}
+		return null;
+	}
+
+	/** Forward direction of the trail at the point the last {@link #pointBehind} call returned. */
+	Vec3 targetDirection = Vec3.ZERO;
+
+	/**
 	 * The point {@code distance} back along the trail from the leader. If the trail is shorter
 	 * than that (fresh coupling, or the leader backed up), it carries on to the follower's own
-	 * position and, if need be, straight on past it.
+	 * position and, if need be, straight on past it. Also sets {@link #targetDirection}.
 	 */
 	Vec3 pointBehind(double distance, Vec3 follower) {
 		double left = distance;
@@ -81,6 +101,7 @@ final class LeaderTrail {
 			Vec3 to = i >= 0 ? this.points.get(i) : follower;
 			double step = from.distanceTo(to);
 			if (step >= left && step > 1.0E-6) {
+				this.targetDirection = from.subtract(to).scale(1.0 / step);
 				return from.add(to.subtract(from).scale(left / step));
 			}
 			left -= step;
@@ -89,9 +110,11 @@ final class LeaderTrail {
 			} else {
 				// Past the follower: keep going in the same direction.
 				Vec3 dir = step > 1.0E-6 ? to.subtract(from).scale(1.0 / step) : Vec3.ZERO;
+				this.targetDirection = dir.scale(-1.0);
 				return to.add(dir.scale(left));
 			}
 		}
+		this.targetDirection = Vec3.ZERO;
 		return follower;
 	}
 }
