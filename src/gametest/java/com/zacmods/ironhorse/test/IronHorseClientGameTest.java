@@ -1524,7 +1524,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	/** Stands the player a little way in front of a block, looking at a point on it, and right-clicks. */
 	private static void clickOn(ClientGameTestContext context, TestServerContext server, double px, double py, double pz,
 			double tx, double ty, double tz) {
-		server.runCommand("tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f".formatted(px, py, pz, tx, ty, tz));
+		// Aim from the eyes (tp's "facing" aims from the feet).
+		double dx = tx - px, dy = ty - (py + 1.62), dz = tz - pz;
+		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+		server.runCommand("tp @a %.2f %.2f %.2f %.2f %.2f".formatted(px, py, pz, yaw, pitch));
 		context.waitTicks(8);
 		// Right-click whatever the crosshair is on, the way the use key does.
 		String aimed = context.computeOnClient(client -> {
