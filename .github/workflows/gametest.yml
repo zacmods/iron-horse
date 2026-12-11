@@ -20,6 +20,8 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: Cache Gradle downloads
+        uses: gradle/actions/setup-gradle@v6
       - name: install virtual display and graphics drivers
         run: |
           sudo apt-get update
