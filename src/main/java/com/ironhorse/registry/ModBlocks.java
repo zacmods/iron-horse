@@ -22,7 +22,14 @@ import com.ironhorse.block.FacingShapes;
 import com.ironhorse.block.LocomotiveBodyBlock;
 import com.ironhorse.block.FreightBodyBlock;
 import com.ironhorse.block.GoodsTransferBlock;
+import com.ironhorse.block.BridgePierBlock;
+import com.ironhorse.block.CoalingStageBlock;
+import com.ironhorse.block.DepartureBoardBlock;
+import com.ironhorse.block.GirderBridgeBlock;
 import com.ironhorse.block.PaintableBodyBlock;
+import com.ironhorse.block.TunnelPortalBlock;
+import com.ironhorse.block.TurntableBlock;
+import com.ironhorse.block.WaterTowerBlock;
 import com.ironhorse.block.PointsLeverBlock;
 import com.ironhorse.block.PoweredFacingBlock;
 
@@ -121,6 +128,43 @@ public final class ModBlocks {
 	);
 
 	// ------------------------------------------------------------------
+	// Big structures and working gadgets
+	// ------------------------------------------------------------------
+
+	/** Two blocks high; pours water into a steam engine stopped under its spout. */
+	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F));
+
+	/** Fuels a steam or diesel engine stopped under its chute from the container behind it. */
+	public static final Block COALING_STAGE = register(
+			"coaling_stage",
+			props -> new CoalingStageBlock(props, FacingShapes.of(1, 0, 3, 15, 16, 15)),
+			wood(2.0F)
+	);
+
+	/** Stone tunnel mouth, placed in the block above the rail; trains pass through it. */
+	public static final Block TUNNEL_PORTAL = register(
+			"tunnel_portal",
+			props -> new TunnelPortalBlock(props, FacingShapes.of(0, 12, 0, 16, 16, 4)),
+			stone(2.0F)
+	);
+
+	/** Steel deck girders and low side trusses; lay the rail on top. */
+	public static final Block GIRDER_BRIDGE = register("girder_bridge", GirderBridgeBlock::new, metal(4.0F));
+
+	/** Stone pier to hold a bridge up. */
+	public static final Block BRIDGE_PIER = register("bridge_pier", BridgePierBlock::new, stone(2.0F));
+
+	/** Shows the next train: due (with seconds), at the platform, or just gone. */
+	public static final Block DEPARTURE_BOARD = register(
+			"departure_board",
+			props -> new DepartureBoardBlock(props, FacingShapes.of(0, 0, 6, 16, 16, 10)),
+			metal(1.5F)
+	);
+
+	/** Turns the rail on top, and the engine standing on it, a quarter turn. */
+	public static final Block TURNTABLE = register("turntable", TurntableBlock::new, stone(3.0F));
+
+	// ------------------------------------------------------------------
 	// Station
 	// ------------------------------------------------------------------
 
@@ -150,6 +194,21 @@ public final class ModBlocks {
 	);
 
 	private ModBlocks() {
+	}
+
+	private static BlockBehaviour.Properties wood(float hardness) {
+		return BlockBehaviour.Properties.of()
+				.strength(hardness, 3.0F)
+				.sound(SoundType.WOOD)
+				.noOcclusion();
+	}
+
+	private static BlockBehaviour.Properties stone(float hardness) {
+		return BlockBehaviour.Properties.of()
+				.strength(hardness, 6.0F)
+				.sound(SoundType.STONE)
+				.requiresCorrectToolForDrops()
+				.noOcclusion();
 	}
 
 	private static BlockBehaviour.Properties metal(float hardness) {

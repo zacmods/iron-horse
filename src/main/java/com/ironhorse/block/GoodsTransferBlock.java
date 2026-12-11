@@ -3,6 +3,7 @@ package com.ironhorse.block;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -100,11 +101,19 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 
 	/** The stopped wagon with an inventory nearest the point under the chute, if any. */
 	public static AbstractMinecart wagonUnderChute(Level level, BlockPos pos, BlockState state) {
-		BlockPos track = pos.relative(state.getValue(FACING));
+		return stoppedUnder(level, pos.relative(state.getValue(FACING)), AbstractMinecart.class, cart -> cart instanceof Container);
+	}
+
+	/**
+	 * The stopped cart of the given kind nearest the middle of the track block {@code track}
+	 * (within about a block and a half along the line), if any. Shared by every lineside block
+	 * that works on a train standing next to it.
+	 */
+	public static <T extends AbstractMinecart> T stoppedUnder(Level level, BlockPos track, Class<T> type, Predicate<T> filter) {
 		Vec3 centre = Vec3.atBottomCenterOf(track);
 		AABB box = new AABB(track).inflate(1.0, 0.75, 1.0);
-		List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, box, cart -> {
-			if (!(cart instanceof Container) || !cart.isAlive()) {
+		List<T> carts = level.getEntitiesOfClass(type, box, cart -> {
+			if (!cart.isAlive() || !filter.test(cart)) {
 				return false;
 			}
 			Vec3 v = cart.getDeltaMovement();
@@ -114,7 +123,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	/** Moves up to {@link #ITEMS_PER_MOVE} items from one container to the other; returns how many. */
-	private static int move(Container from, Direction fromFace, Container to, Direction toFace) {
+	static int move(Container from, Direction fromFace, Container to, Direction toFace) {
 		int budget = ITEMS_PER_MOVE;
 		int[] slots = slotsOf(from, fromFace);
 		for (int slot : slots) {

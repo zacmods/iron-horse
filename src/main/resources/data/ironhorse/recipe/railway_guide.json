@@ -1,0 +1,146 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:rail"
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Iron Horse Railway Guide",
+        "author": "Iron Horse",
+        "resolved": true,
+        "pages": [
+          {
+            "translate": "book.ironhorse.guide.1"
+          },
+          {
+            "translate": "book.ironhorse.guide.2"
+          },
+          {
+            "translate": "book.ironhorse.guide.3"
+          },
+          {
+            "translate": "book.ironhorse.guide.4"
+          },
+          {
+            "translate": "book.ironhorse.guide.5"
+          },
+          {
+            "translate": "book.ironhorse.guide.6"
+          },
+          {
+            "translate": "book.ironhorse.guide.7"
+          },
+          {
+            "translate": "book.ironhorse.guide.8"
+          },
+          {
+            "translate": "book.ironhorse.guide.9"
+          },
+          {
+            "translate": "book.ironhorse.guide.10"
+          },
+          {
+            "translate": "book.ironhorse.guide.11"
+          },
+          {
+            "translate": "book.ironhorse.guide.12"
+          },
+          {
+            "translate": "book.ironhorse.guide.13"
+          },
+          {
+            "translate": "book.ironhorse.guide.14"
+          },
+          {
+            "translate": "book.ironhorse.guide.15"
+          },
+          {
+            "translate": "book.ironhorse.guide.16"
+          },
+          {
+            "translate": "book.ironhorse.guide.17"
+          },
+          {
+            "translate": "book.ironhorse.guide.18"
+          },
+          {
+            "translate": "book.ironhorse.guide.19"
+          },
+          {
+            "translate": "book.ironhorse.guide.20"
+          },
+          {
+            "translate": "book.ironhorse.guide.21"
+          },
+          {
+            "translate": "book.ironhorse.guide.22"
+          },
+          {
+            "translate": "book.ironhorse.guide.23"
+          },
+          {
+            "translate": "book.ironhorse.guide.24"
+          },
+          {
+            "translate": "book.ironhorse.guide.25"
+          },
+          {
+            "translate": "book.ironhorse.guide.26"
+          },
+          {
+            "translate": "book.ironhorse.guide.27"
+          },
+          {
+            "translate": "book.ironhorse.guide.28"
+          },
+          {
+            "translate": "book.ironhorse.guide.29"
+          },
+          {
+            "translate": "book.ironhorse.guide.30"
+          },
+          {
+            "translate": "book.ironhorse.guide.31"
+          },
+          {
+            "translate": "book.ironhorse.guide.32"
+          },
+          {
+            "translate": "book.ironhorse.guide.33"
+          },
+          {
+            "translate": "book.ironhorse.guide.34"
+          },
+          {
+            "translate": "book.ironhorse.guide.35"
+          },
+          {
+            "translate": "book.ironhorse.guide.36"
+          },
+          {
+            "translate": "book.ironhorse.guide.37"
+          },
+          {
+            "translate": "book.ironhorse.guide.38"
+          },
+          {
+            "translate": "book.ironhorse.guide.39"
+          },
+          {
+            "translate": "book.ironhorse.guide.40"
+          },
+          {
+            "translate": "book.ironhorse.guide.41"
+          },
+          {
+            "translate": "book.ironhorse.guide.42"
+          }
+        ]
+      }
+    }
+  }
+}

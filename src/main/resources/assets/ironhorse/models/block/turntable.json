@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "ironhorse:block/turntable_side",
+    "up": "ironhorse:block/turntable_top",
+    "down": "minecraft:block/smooth_stone",
+    "north": "ironhorse:block/turntable_side",
+    "south": "ironhorse:block/turntable_side",
+    "east": "ironhorse:block/turntable_side",
+    "west": "ironhorse:block/turntable_side"
+  }
+}

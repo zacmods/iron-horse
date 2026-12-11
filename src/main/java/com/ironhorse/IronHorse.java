@@ -15,6 +15,7 @@ import com.ironhorse.registry.ModEntities;
 import com.ironhorse.registry.ModItems;
 import com.ironhorse.registry.ModSounds;
 import com.ironhorse.train.Couplings;
+import com.ironhorse.train.GuideBook;
 import com.ironhorse.train.TrainInteractions;
 
 /**
@@ -38,6 +39,7 @@ public class IronHorse implements ModInitializer {
 		ModAttachments.init();
 		ModNetworking.init();
 		TrainInteractions.init();
+		GuideBook.init();
 		// Steer coupled cars after every cart in every level has moved this tick.
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getAllLevels().forEach(Couplings::steerFollowers));
 
