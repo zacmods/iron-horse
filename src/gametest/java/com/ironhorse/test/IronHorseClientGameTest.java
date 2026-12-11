@@ -783,9 +783,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		context.waitTicks(40);
 		int doorsWhileWorking = clientLoad(context, ids[2]);
-		server.runCommand("tp @a %.1f %.1f %.1f 0 18".formatted(x + 6.5, y + 2.3, line - 4.5));
 		// The container flat takes longest: 1280 logs at 4 a tick is 320 ticks.
 		context.waitTicks(340);
+		// Teleport right before each shot: the player falls if left in mid-air.
+		server.runCommand("tp @a %.1f %.1f %.1f 0 25".formatted(x + 6.5, y + 2.5, line - 5.0));
+		context.waitTicks(1);
 		cleanScreenshot(context, "31_goods_loaders");
 
 		int[] counts = server.computeOnServer(s -> {
@@ -846,7 +848,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(right, "open wagons holding 0, 3, 10, 17 and 27 stacks show load levels 0 to 4 (saw %s)".formatted(seen.toString().trim()));
 		// Eye 1.62 above the feet: looking down 30 degrees to the middle of the five open wagons.
 		server.runCommand("tp @a %.1f %.1f %.1f 180 30".formatted(x + 5.5, y + 3.5, line + 8.0));
-		context.waitTicks(10);
+		context.waitTicks(1);
 		cleanScreenshot(context, "32_freight_lineup");
 	}
 
@@ -910,8 +912,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			}
 			if (stationStopped >= 0 && !screenshot && tick - stationStopped >= 100) {
 				screenshot = true;
-				server.runCommand("tp @a %.1f %.1f %.1f 20 18".formatted(x + 14.0, y + 2.4, line - 4.5));
-				context.waitTicks(5);
+				server.runCommand("tp @a %.1f %.1f %.1f 20 25".formatted(x + 14.0, y + 2.5, line - 4.5));
+				context.waitTicks(1);
 				cleanScreenshot(context, "33_goods_train_loading");
 				server.runCommand("tp @a %.1f %d %.1f 180 30".formatted(x + 15.0, y + 6, line + 9.0));
 			}
