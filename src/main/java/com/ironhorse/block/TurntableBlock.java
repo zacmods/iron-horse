@@ -105,7 +105,7 @@ public class TurntableBlock extends Block {
 			if (v.x * v.x + v.z * v.z > 0.01 * 0.01) {
 				return "message.ironhorse.turntable_moving";
 			}
-			if (Couplings.isInTrain(cart)) {
+			if (Couplings.leaderOf(cart) != null || Couplings.followerOf(cart) != null) {
 				return "message.ironhorse.turntable_coupled";
 			}
 		}
