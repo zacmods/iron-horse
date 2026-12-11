@@ -1568,7 +1568,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("wires: pole put in between " + between + ", two taken out " + gap + ", put back " + mended);
 		check(between.equals("3 3 3") && gap.equals("0 0") && mended.equals("3 3"),
 				"wires restring when a pole is put in, take down when the gap is too wide, and come back");
-		long strays = server.computeOnServer(s -> (long) singleplayer.getConnection().getServerLevel().getEntities(EntityType.BLOCK_DISPLAY,
+		long strays = server.computeOnServer(s -> (long) singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
 				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.entityTags().contains(TelegraphWires.TAG)).size());
 		check(strays == 9, "no stray wires are left behind (found " + strays + " segments, expected 9)");
 
