@@ -20,7 +20,7 @@
 
 ## Summary
 
-Drivable steam, diesel and electric trains on vanilla rails: coupled coaches and freight, signals, stations, turntables and trains that run themselves.
+Drivable steam, diesel and electric trains on vanilla rails: coupled coaches and freight, signals and signal boxes, stations, telegraph lines and trains that run themselves.
 
 ## Description (switch the editor to Markdown)
 
@@ -58,6 +58,13 @@ Sit in the cab and drive: **W** and **S** step the throttle through 5 forward an
 - **Tunnel Portal**, **Girder Bridge** and **Bridge Pier**.
 - **Platform Edge**, **Platform Lamp**, **Platform Bench** and **Station Clock**.
 
+## Lineside and signal boxes
+- **Telegraph Poles**: stack them, cap them with a pole top, and the wires string themselves from pole to pole.
+- **Mile Post** and **Gradient Post**: click to set the number, or the gradient each way.
+- **Lineside Fence**: concrete posts and wire that keep mobs off the line.
+- **Lever Frame**: link each of its four levers to a signal or points lever up to 64 blocks away, then work the whole station from the signal box. No redstone to run.
+- **Signal Box Nameboard** for the front of your box.
+
 Every recipe is listed in the Railway Guide. Lost it? A book and a rail make another.
 
 ## Requirements
@@ -68,4 +75,15 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Changelog
 
+### 1.1.0
+- New: Telegraph Pole and Telegraph Pole Top. Wires string themselves to the next pole along the line, up to 12 blocks away.
+- New: Mile Post and Gradient Post. Click to change the number or the gradient.
+- New: Lineside Fence.
+- New: Lever Frame. Link its levers to railway signals and points levers with the Train Coupler and work them from the signal box.
+- New: Signal Box Nameboard.
+- Railway signals can now be cleared by a lever frame as well as by redstone.
+- Railway Guide: new Lineside and Signal box chapters and recipes.
+- Worlds from 1.0.0 carry over unchanged.
+
+### 1.0.0
 Initial release.
