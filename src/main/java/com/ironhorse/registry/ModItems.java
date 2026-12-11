@@ -74,6 +74,7 @@ public final class ModItems {
 				output.accept(ModBlocks.RAILWAY_SIGNAL);
 				output.accept(ModBlocks.STATION_STOP_BOARD);
 				output.accept(ModBlocks.WHISTLE_POST);
+				output.accept(ModBlocks.POINTS_LEVER);
 				output.accept(ModBlocks.CROSSING_SIGNAL);
 				output.accept(ModBlocks.CROSSING_GATE);
 				// Station

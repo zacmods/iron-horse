@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ironhorse:block/points_lever_normal"
+  }
+}
