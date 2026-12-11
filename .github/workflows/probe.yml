@@ -14,9 +14,10 @@ jobs:
         with: { cache-read-only: false }
       - run: ./gradlew compileJava --no-daemon -q || true
       - run: |
+          set +e
           J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20)
           JAR=$(echo "$J" | xargs ls -S | head -1); echo "USING $JAR"
-          echo "=== Items dye"; javap -cp "$JAR" -p net.minecraft.world.item.Items | grep -i -E "dye|DYE" | head -20
+          echo "=== ColorCollection"; javap -cp "$JAR" -p net.minecraft.world.level.block.ColorCollection | grep -v lambda
           echo "=== fuel"; for c in net.minecraft.world.level.Level net.minecraft.server.level.ServerLevel net.minecraft.server.MinecraftServer net.minecraft.world.level.LevelReader net.minecraft.world.level.LevelAccessor; do javap -cp "$JAR" -p $c | grep -i fuel; done
           javap -cp "$JAR" -p net.minecraft.world.level.block.entity.FuelValues 2>&1 | head -20
           echo "=== DyeColor"; javap -cp "$JAR" -p net.minecraft.world.item.DyeColor | grep -i -E "static|public" | head -30
