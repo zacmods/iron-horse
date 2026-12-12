@@ -46,6 +46,10 @@ import com.zacmods.ironhorse.block.MilePostBlock;
 import com.zacmods.ironhorse.block.PoweredFacingBlock;
 import com.zacmods.ironhorse.block.RailwaySignalBlock;
 import com.zacmods.ironhorse.train.LeverLinks;
+import com.zacmods.ironhorse.train.StationNames;
+import com.zacmods.ironhorse.block.LuggageTrolleyBlockEntity;
+import com.zacmods.ironhorse.block.MilkChurnsBlock;
+import com.zacmods.ironhorse.block.PlatformCanopyBlock;
 import com.zacmods.ironhorse.train.TelegraphWires;
 import net.minecraft.world.level.block.FenceBlock;
 import com.zacmods.ironhorse.entity.FreightWagonEntity;
@@ -241,8 +245,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.departureBoardTest(context, singleplayer, x, y, z + 126);
 			this.turntableTest(context, singleplayer, x, y, z + 134);
 			this.linesideTest(context, singleplayer, x, y, z + 150);
+			this.stationDressingTest(context, singleplayer, x, y, z + 170);
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
+			this.stationAfterReloadTest(context, singleplayer);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -1707,6 +1713,155 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		List<BlockPos> gone = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame));
 		check(!after.getValue(PoweredFacingBlock.POWERED) && !after.getValue(RailwaySignalBlock.LEVER) && gone.stream().allMatch(t -> t == null),
 				"breaking the lever frame forgets its links and its signal goes back to red");
+	}
+
+
+	// ---------------------------------------------------------------- station dressing
+
+	private BlockPos stationSign;
+	private BlockPos stationTrolley;
+
+	/**
+	 * The name sign shows a name on both faces and takes a new one from a name tag; the ticket
+	 * window swaps paper for a ticket to that station; the trolley opens and holds goods; churns
+	 * stack up to four; canopy squares join and keep a valance only on open edges.
+	 */
+	private void stationDressingTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("ride @p dismount");
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 12, y, line, x + 30, y, line));
+		server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:platform_edge[facing=south]".formatted(x - 6, y - 1, line - 1, x + 26, y - 1, line - 1));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:smooth_stone".formatted(x - 6, y - 1, line - 6, x + 26, y - 1, line - 2));
+
+		BlockPos sign = new BlockPos(x + 4, y, line - 3);
+		this.stationSign = sign;
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south]".formatted(sign.getX(), sign.getY(), sign.getZ()));
+		context.waitTicks(3);
+		String before = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
+		int textsBefore = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name=\"Ironbridge\"]");
+		context.waitTicks(3);
+		clickOn(context, server, sign.getX() + 0.5, y, sign.getZ() + 2.6, sign.getX() + 0.5, y + 1.4, sign.getZ() + 0.45);
+		String after = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
+		int textsAfter = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		log("name sign: %s (%d texts) -> %s (%d texts)".formatted(before, textsBefore, after, textsAfter));
+		check(before.equals(StationNames.DEFAULT) && textsBefore == 2, "a new station name sign shows STATION on both faces");
+		check(after.equals("Ironbridge") && textsAfter == 2, "clicking the sign with a named name tag renames it, with no old text left behind");
+
+		// ticket office window on a wall behind the platform
+		BlockPos window = new BlockPos(x + 9, y + 1, line - 3);
+		server.runCommand("fill %d %d %d %d %d %d minecraft:bricks".formatted(x + 7, y, line - 4, x + 11, y + 2, line - 4));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:ticket_office_window[facing=south]".formatted(window.getX(), window.getY(), window.getZ()));
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:paper 3");
+		context.waitTicks(3);
+		clickOn(context, server, window.getX() + 0.5, y, window.getZ() + 2.1, window.getX() + 0.5, window.getY() + 0.5, window.getZ() + 0.25);
+		String tickets = server.computeOnServer(s -> {
+			var player = s.getPlayerList().getPlayers().get(0);
+			int paper = player.getMainHandItem().is(net.minecraft.world.item.Items.PAPER) ? player.getMainHandItem().getCount() : 0;
+			String ticket = "none";
+			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+				ItemStack stack = player.getInventory().getItem(i);
+				if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && stack.getHoverName().getString().startsWith("Ticket")) {
+					ticket = stack.getHoverName().getString();
+				}
+			}
+			return paper + " paper, ticket: " + ticket;
+		});
+		log("ticket window: " + tickets);
+		check(tickets.equals("2 paper, ticket: Ticket to Ironbridge"), "the ticket window swaps a paper for a ticket to the nearest station (" + tickets + ")");
+
+		// luggage trolley: opens like a dispenser and keeps what's put in it
+		BlockPos trolley = new BlockPos(x + 13, y, line - 3);
+		this.stationTrolley = trolley;
+		server.runCommand("setblock %d %d %d zacs_ironhorse:luggage_trolley[facing=south]".formatted(trolley.getX(), trolley.getY(), trolley.getZ()));
+		context.waitTicks(3);
+		boolean stocked = server.computeOnServer(s -> {
+			if (singleplayer.getConnection().getServerLevel().getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t) {
+				t.setItem(4, new ItemStack(net.minecraft.world.item.Items.APPLE, 5));
+				return true;
+			}
+			return false;
+		});
+		check(stocked, "the luggage trolley has its 9-slot store");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		context.waitTicks(3);
+		clickOn(context, server, trolley.getX() + 0.5, y, trolley.getZ() + 2.2, trolley.getX() + 0.5, y + 0.5, trolley.getZ() + 0.5);
+		context.waitForScreen(net.minecraft.client.gui.screens.inventory.DispenserScreen.class);
+		cleanScreenshot(context, "46_luggage_trolley_open");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		check(true, "right-clicking the luggage trolley opens its 9 slots");
+
+		// milk churns: click one with churns in hand to add another
+		BlockPos churns = new BlockPos(x + 16, y, line - 3);
+		server.runCommand("setblock %d %d %d zacs_ironhorse:milk_churns".formatted(churns.getX(), churns.getY(), churns.getZ()));
+		server.runCommand("item replace entity @a weapon.mainhand with zacs_ironhorse:milk_churns 4");
+		context.waitTicks(3);
+		clickOn(context, server, churns.getX() + 0.5, y, churns.getZ() + 1.8, churns.getX() + 0.5, y + 0.74, churns.getZ() + 0.5);
+		int count = stateAt(singleplayer, churns).getValue(MilkChurnsBlock.CHURNS);
+		check(count == 2, "placing milk churns on churns adds one to the group (now " + count + ")");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		server.runCommand("setblock %d %d %d zacs_ironhorse:milk_churns[churns=3]".formatted(churns.getX() + 1, y, churns.getZ()));
+
+		// canopy: three squares in a known order, held up by columns
+		int roof = y + 3;
+		BlockPos first = new BlockPos(x - 2, roof, line - 3);
+		for (int[] at : new int[][] {{x - 2, line - 3}, {x - 1, line - 3}, {x - 2, line - 2}}) {
+			server.runCommand("setblock %d %d %d zacs_ironhorse:platform_canopy".formatted(at[0], roof, at[1]));
+		}
+		server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:platform_canopy".formatted(x - 5, roof, line - 3, x - 3, roof, line - 2));
+		server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:platform_canopy".formatted(x, roof, line - 3, x + 2, roof, line - 2));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:platform_canopy".formatted(x - 1, roof, line - 2));
+		context.waitTicks(3);
+		BlockState c = stateAt(singleplayer, first);
+		log("canopy corner: " + c);
+		check(c.getValue(PlatformCanopyBlock.EAST) == false && c.getValue(PlatformCanopyBlock.SOUTH) == false,
+				"canopy squares join: no valance between neighbouring squares");
+		for (int cx : new int[] {x - 4, x + 1}) {
+			server.runCommand("fill %d %d %d %d %d %d zacs_ironhorse:canopy_column".formatted(cx, y, line - 3, cx, roof - 1, line - 3));
+		}
+		server.runCommand("setblock %d %d %d zacs_ironhorse:platform_bench[facing=south]".formatted(x + 6, y, line - 3));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:platform_lamp".formatted(x + 11, y, line - 2));
+
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 6.5, y + 1.0, line + 6.5, x + 6, y + 1, line - 3));
+		context.waitTicks(10);
+		cleanScreenshot(context, "47_station_dressing");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(sign.getX() + 0.5, y + 0.2, sign.getZ() + 4.5, sign.getX(), y + 1, sign.getZ()));
+		context.waitTicks(10);
+		cleanScreenshot(context, "48_name_sign_front");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(sign.getX() + 0.5, y + 0.2, sign.getZ() - 4.0, sign.getX(), y + 1, sign.getZ()));
+		context.waitTicks(10);
+		cleanScreenshot(context, "49_name_sign_back");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 12.5, y + 0.6, line + 0.5, x + 13, y, line - 3));
+		context.waitTicks(10);
+		cleanScreenshot(context, "50_window_trolley_churns");
+	}
+
+	/** After the save-and-reload test: the station name and the trolley's goods came back; then break the trolley. */
+	private void stationAfterReloadTest(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		TestServerContext server = singleplayer.getServer();
+		BlockPos sign = this.stationSign;
+		BlockPos trolley = this.stationTrolley;
+		server.runCommand("tp @a %d %d %d".formatted(trolley.getX(), trolley.getY() + 1, trolley.getZ() + 3));
+		context.waitTicks(40);
+		String name = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
+		int texts = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		String goods = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t
+				? t.getItem(4).getCount() + " " + t.getItem(4).getItem() : "no trolley");
+		log("after reloading: station %s (%d texts), trolley %s".formatted(name, texts, goods));
+		check(name.equals("Ironbridge") && texts == 2, "the station name comes back from disk");
+		check(goods.equals("5 minecraft:apple"), "the trolley's goods come back from disk");
+
+		server.runCommand("setblock %d %d %d minecraft:air destroy".formatted(trolley.getX(), trolley.getY(), trolley.getZ()));
+		context.waitTicks(5);
+		int apples = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new AABB(trolley).inflate(3), e -> e.getItem().is(net.minecraft.world.item.Items.APPLE)).stream().mapToInt(e -> e.getItem().getCount()).sum());
+		check(apples == 5, "breaking the trolley drops what was in it (" + apples + " apples)");
+
+		server.runCommand("setblock %d %d %d minecraft:air".formatted(sign.getX(), sign.getY(), sign.getZ()));
+		context.waitTicks(3);
+		int left = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		check(left == 0, "taking the sign down takes its name text with it");
 	}
 
 

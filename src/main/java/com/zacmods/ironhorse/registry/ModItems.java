@@ -157,6 +157,13 @@ public final class ModItems {
 				output.accept(ModBlocks.LINESIDE_FENCE);
 				output.accept(ModBlocks.LEVER_FRAME);
 				output.accept(ModBlocks.SIGNAL_BOX_NAMEBOARD);
+				// Station dressing
+				output.accept(ModBlocks.STATION_NAME_SIGN);
+				output.accept(ModBlocks.PLATFORM_CANOPY);
+				output.accept(ModBlocks.CANOPY_COLUMN);
+				output.accept(ModBlocks.TICKET_OFFICE_WINDOW);
+				output.accept(ModBlocks.LUGGAGE_TROLLEY);
+				output.accept(ModBlocks.MILK_CHURNS);
 				// Station
 				output.accept(ModBlocks.PLATFORM_EDGE);
 				output.accept(ModBlocks.PLATFORM_LAMP);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "#minecraft:signs",
+    "B": "minecraft:iron_bars",
+    "G": "minecraft:glass_pane"
+  },
+  "pattern": [
+    "S",
+    "B",
+    "G"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:ticket_office_window"
+  }
+}

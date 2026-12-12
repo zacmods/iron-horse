@@ -37,6 +37,11 @@ import com.zacmods.ironhorse.block.GradientPostBlock;
 import com.zacmods.ironhorse.block.LeverFrameBlock;
 import com.zacmods.ironhorse.block.MilePostBlock;
 import com.zacmods.ironhorse.block.PostBlock;
+import com.zacmods.ironhorse.block.LuggageTrolleyBlock;
+import com.zacmods.ironhorse.block.MilkChurnsBlock;
+import com.zacmods.ironhorse.block.PlatformCanopyBlock;
+import com.zacmods.ironhorse.block.StationNameSignBlock;
+import com.zacmods.ironhorse.block.TicketWindowBlock;
 import com.zacmods.ironhorse.block.RailwaySignalBlock;
 import com.zacmods.ironhorse.block.TelegraphPoleTopBlock;
 import net.minecraft.world.level.block.FenceBlock;
@@ -226,6 +231,29 @@ public final class ModBlocks {
 	// ------------------------------------------------------------------
 	// Station
 	// ------------------------------------------------------------------
+
+	/** Three-block running-in board; shows the name given in an anvil or by a name tag. */
+	public static final Block STATION_NAME_SIGN = register("station_name_sign", StationNameSignBlock::new,
+			metal(2.0F).pushReaction(PushReaction.IMMOVEABLE));
+
+	/** A square of canopy roof; squares join, with a valance round the open edges. */
+	public static final Block PLATFORM_CANOPY = register("platform_canopy", PlatformCanopyBlock::new, wood(1.5F));
+
+	/** Cast-iron column to hold the canopy up. */
+	public static final Block CANOPY_COLUMN = register(
+			"canopy_column",
+			props -> new PostBlock(props, Block.box(5.5, 0, 5.5, 10.5, 16, 10.5)),
+			metal(2.0F)
+	);
+
+	/** Barred window for the booking hall wall; swaps paper for a ticket. */
+	public static final Block TICKET_OFFICE_WINDOW = register("ticket_office_window", TicketWindowBlock::new, wood(1.5F));
+
+	/** A trolley piled with trunks; holds 9 stacks. */
+	public static final Block LUGGAGE_TROLLEY = register("luggage_trolley", LuggageTrolleyBlock::new, wood(1.5F));
+
+	/** One to four milk churns. */
+	public static final Block MILK_CHURNS = register("milk_churns", MilkChurnsBlock::new, metal(1.0F));
 
 	/** Full block with a yellow safety line along the edge you face when placing it. */
 	public static final Block PLATFORM_EDGE = register(

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "PCP",
+    "N N"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:luggage_trolley"
+  }
+}

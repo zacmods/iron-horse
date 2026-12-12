@@ -2,10 +2,13 @@
   "replace": false,
   "values": [
     "zacs_ironhorse:coaling_stage",
+    "zacs_ironhorse:luggage_trolley",
     "zacs_ironhorse:platform_bench",
+    "zacs_ironhorse:platform_canopy",
     "zacs_ironhorse:signal_box_nameboard",
     "zacs_ironhorse:telegraph_pole",
     "zacs_ironhorse:telegraph_pole_top",
+    "zacs_ironhorse:ticket_office_window",
     "zacs_ironhorse:water_tower"
   ]
 }

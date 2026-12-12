@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.zacmods.ironhorse.network.ModNetworking;
 import com.zacmods.ironhorse.registry.ModAttachments;
 import com.zacmods.ironhorse.registry.ModBlocks;
+import com.zacmods.ironhorse.registry.ModBlockEntities;
 import com.zacmods.ironhorse.registry.ModEntities;
 import com.zacmods.ironhorse.registry.ModItems;
 import com.zacmods.ironhorse.registry.ModSounds;
@@ -36,6 +37,7 @@ public class IronHorse implements ModInitializer {
 		// Order matters: items reference blocks and entity types.
 		ModSounds.init();
 		ModBlocks.init();
+		ModBlockEntities.init();
 		ModEntities.init();
 		ModItems.init();
 		ModAttachments.init();

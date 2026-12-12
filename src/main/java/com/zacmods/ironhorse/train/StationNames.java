@@ -1,0 +1,169 @@
+package com.zacmods.ironhorse.train;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+
+import com.zacmods.ironhorse.block.StationNameSignBlock;
+import com.zacmods.ironhorse.registry.ModAttachments;
+import com.zacmods.ironhorse.registry.ModBlocks;
+
+/**
+ * Station names, as shown on station name signs. The name is kept in the sign's chunk (saved
+ * with the world) and shown on both faces of the board by vanilla text display entities, so
+ * no custom renderer is needed and nothing is left behind if the mod is removed.
+ */
+public final class StationNames {
+	public static final String TAG = "zacs_ironhorse.sign_text";
+	public static final String DEFAULT = "STATION";
+	public static final int MAX_LENGTH = 20;
+	/** How far the ticket office looks for a station name sign. */
+	public static final int TICKET_RANGE = 48;
+
+	private StationNames() {
+	}
+
+	private static AttachmentTarget chunk(Level level, BlockPos pos) {
+		LevelChunk chunk = level.getChunkAt(pos);
+		return (AttachmentTarget) (Object) chunk;
+	}
+
+	private static String key(BlockPos pos) {
+		return Long.toString(pos.asLong());
+	}
+
+	/** Letters, digits, spaces and simple punctuation only; never empty. */
+	public static String clean(String raw) {
+		StringBuilder out = new StringBuilder();
+		for (char c : raw.trim().toCharArray()) {
+			if (out.length() >= MAX_LENGTH) {
+				break;
+			}
+			if (Character.isLetterOrDigit(c) || " -'&.,!()".indexOf(c) >= 0) {
+				out.append(c);
+			}
+		}
+		String name = out.toString().trim();
+		return name.isEmpty() ? DEFAULT : name;
+	}
+
+	/** The name on the sign at this position (DEFAULT if it has none). */
+	public static String nameAt(Level level, BlockPos pos) {
+		Map<String, String> all = chunk(level, pos).getAttached(ModAttachments.STATION_NAMES);
+		return all == null ? DEFAULT : all.getOrDefault(key(pos), DEFAULT);
+	}
+
+	/** Names the sign and puts its board text up again. */
+	public static void setName(ServerLevel level, BlockPos pos, String raw) {
+		String name = clean(raw);
+		AttachmentTarget chunk = chunk(level, pos);
+		Map<String, String> all = chunk.getAttached(ModAttachments.STATION_NAMES);
+		Map<String, String> next = all == null ? new HashMap<>() : new HashMap<>(all);
+		next.put(key(pos), name);
+		chunk.setAttached(ModAttachments.STATION_NAMES, Map.copyOf(next));
+		level.getChunkAt(pos).markUnsaved();
+		show(level, pos);
+	}
+
+	/** The sign has gone: forget its name and take its text down. */
+	public static void forget(ServerLevel level, BlockPos pos) {
+		AttachmentTarget chunk = chunk(level, pos);
+		Map<String, String> all = chunk.getAttached(ModAttachments.STATION_NAMES);
+		if (all != null && all.containsKey(key(pos))) {
+			Map<String, String> next = new HashMap<>(all);
+			next.remove(key(pos));
+			if (next.isEmpty()) {
+				chunk.removeAttached(ModAttachments.STATION_NAMES);
+			} else {
+				chunk.setAttached(ModAttachments.STATION_NAMES, Map.copyOf(next));
+			}
+			level.getChunkAt(pos).markUnsaved();
+		}
+		clearText(level, pos);
+	}
+
+	private static AABB textBox(BlockPos pos) {
+		return new AABB(pos).inflate(0.2).expandTowards(0, 1.2, 0);
+	}
+
+	/** How many text displays the sign at this position has up (2 when it's showing its name). */
+	public static int textCount(Level level, BlockPos pos) {
+		return level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.entityTags().contains(TAG)).size();
+	}
+
+	private static void clearText(ServerLevel level, BlockPos pos) {
+		for (Entity text : level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.entityTags().contains(TAG))) {
+			text.discard();
+		}
+	}
+
+	/** Puts the name on both faces of the board. */
+	public static void show(ServerLevel level, BlockPos pos) {
+		clearText(level, pos);
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(ModBlocks.STATION_NAME_SIGN)) {
+			return;
+		}
+		Direction front = state.getValue(StationNameSignBlock.FACING);
+		String name = nameAt(level, pos);
+		// One text pixel is 1/40 of a block at scale 1; characters are about 6 pixels wide.
+		// The board face is 2.8 blocks across inside its border.
+		float scale = (float) Math.min(2.2, 2.7 / (name.length() * 6 / 40.0));
+		double textHeight = 8 / 40.0 * scale;
+		double y = pos.getY() + 22.0 / 16.0 - textHeight / 2.0;
+		var server = level.getServer();
+		var source = server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
+		String safe = name.replace("\\", "").replace("\"", "");
+		for (Direction face : new Direction[] {front, front.getOpposite()}) {
+			double x = pos.getX() + 0.5 + face.getStepX() * 0.058;
+			double z = pos.getZ() + 0.5 + face.getStepZ() * 0.058;
+			String command = String.format(Locale.ROOT,
+					"summon minecraft:text_display %.4f %.4f %.4f {Tags:[\"%s\"],Rotation:[%.1ff,0f],text:{text:\"%s\",color:\"white\",bold:true},"
+							+ "background:0,line_width:400,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff]}}",
+					x, y, z, TAG, face.toYRot(), safe, scale, scale, scale);
+			server.getCommands().performPrefixedCommand(source, command);
+		}
+	}
+
+	/** The name on the nearest station name sign within TICKET_RANGE blocks, or null if there is none. */
+	public static String nearest(Level level, BlockPos from) {
+		String best = null;
+		double bestDistance = (double) TICKET_RANGE * TICKET_RANGE;
+		int reach = (TICKET_RANGE >> 4) + 1;
+		int cx = from.getX() >> 4;
+		int cz = from.getZ() >> 4;
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				if (!level.hasChunk(cx + dx, cz + dz)) {
+					continue;
+				}
+				LevelChunk chunk = level.getChunk(cx + dx, cz + dz);
+				Map<String, String> all = ((AttachmentTarget) (Object) chunk).getAttached(ModAttachments.STATION_NAMES);
+				if (all == null) {
+					continue;
+				}
+				for (Map.Entry<String, String> entry : all.entrySet()) {
+					BlockPos sign = BlockPos.of(Long.parseLong(entry.getKey()));
+					double distance = sign.distSqr(from);
+					if (distance <= bestDistance) {
+						bestDistance = distance;
+						best = entry.getValue();
+					}
+				}
+			}
+		}
+		return best;
+	}
+}

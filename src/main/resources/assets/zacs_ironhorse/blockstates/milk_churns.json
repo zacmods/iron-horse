@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "churns=1": {
+      "model": "zacs_ironhorse:block/milk_churns_1"
+    },
+    "churns=2": {
+      "model": "zacs_ironhorse:block/milk_churns_2"
+    },
+    "churns=3": {
+      "model": "zacs_ironhorse:block/milk_churns_3"
+    },
+    "churns=4": {
+      "model": "zacs_ironhorse:block/milk_churns_4"
+    }
+  }
+}
