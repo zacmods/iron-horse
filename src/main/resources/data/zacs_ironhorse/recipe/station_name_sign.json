@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "S": "#minecraft:signs",
+    "B": "minecraft:blue_dye"
+  },
+  "pattern": [
+    "ISI",
+    " B "
+  ],
+  "result": {
+    "id": "zacs_ironhorse:station_name_sign"
+  }
+}

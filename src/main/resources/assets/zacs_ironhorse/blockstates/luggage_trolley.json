@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zacs_ironhorse:block/luggage_trolley"
+    },
+    "facing=east": {
+      "model": "zacs_ironhorse:block/luggage_trolley",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zacs_ironhorse:block/luggage_trolley",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zacs_ironhorse:block/luggage_trolley",
+      "y": 270
+    }
+  }
+}

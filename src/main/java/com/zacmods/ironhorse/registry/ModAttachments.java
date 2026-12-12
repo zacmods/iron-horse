@@ -32,6 +32,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()))
 	);
 
+	/** Stored on a chunk: the name of each station name sign in it, keyed by its packed position. */
+	public static final AttachmentType<Map<String, String>> STATION_NAMES = AttachmentRegistry.create(
+			IronHorse.id("station_names"),
+			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING))
+	);
+
 	private ModAttachments() {
 	}
 

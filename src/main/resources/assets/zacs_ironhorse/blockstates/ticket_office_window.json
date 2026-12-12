@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zacs_ironhorse:block/ticket_office_window"
+    },
+    "facing=east": {
+      "model": "zacs_ironhorse:block/ticket_office_window",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zacs_ironhorse:block/ticket_office_window",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zacs_ironhorse:block/ticket_office_window",
+      "y": 270
+    }
+  }
+}

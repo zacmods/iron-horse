@@ -69,6 +69,10 @@ jobs:
           python3 tools/ci/rcon.py "setblock 0 $((Y+2)) -6 zacs_ironhorse:telegraph_pole_top[axis=x]" "setblock 8 $((Y+2)) -6 zacs_ironhorse:telegraph_pole_top[axis=x]"
           sleep 1
           python3 tools/ci/rcon.py "execute if entity @e[type=block_display,tag=zacs_ironhorse.wire]" | tee wires.out
+          # the station name sign puts its name up on a dedicated server too
+          python3 tools/ci/rcon.py "setblock 20 $Y -6 zacs_ironhorse:station_name_sign[facing=south]"
+          sleep 1
+          python3 tools/ci/rcon.py "execute if entity @e[type=text_display,tag=zacs_ironhorse.sign_text]" | tee sign.out
           python3 tools/ci/rcon.py "stop" || true
           wait || true
       - name: Check the log
@@ -87,5 +91,6 @@ jobs:
           echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
           python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
           if grep -qi "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi
+          if grep -qi "count: 2" sign.out; then echo "PASS station name sign text shown on the dedicated server"; else echo "FAIL station name sign"; cat sign.out || true; fail=1; fi
           [ $fail -eq 0 ] && echo "SERVER CHECKS PASSED"
           exit $fail

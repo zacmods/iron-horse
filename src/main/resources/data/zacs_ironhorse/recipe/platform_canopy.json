@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "SSS",
+    "I I"
+  ],
+  "result": {
+    "id": "zacs_ironhorse:platform_canopy",
+    "count": 4
+  }
+}

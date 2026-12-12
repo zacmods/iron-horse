@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "zacs_ironhorse:block/platform_canopy_roof"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/platform_canopy_valance"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/platform_canopy_valance",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/platform_canopy_valance",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/platform_canopy_valance",
+        "y": 270
+      }
+    }
+  ]
+}

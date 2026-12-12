@@ -129,6 +129,12 @@ SECTIONS = [
         'To link a lever, click it with the ' + B + 'Train Coupler,' + R + ' then click the signal or points lever. Sneak-click the lever with the coupler to unlink it.',
         'Pull a lever (right-click) to clear its signal or switch its points. Pull it back to put them back. Red levers are usually signals and blue ones points, but any lever works either.',
     ]),
+    ('Station dressing', [
+        B + 'Station Name Sign:' + R + ' a board three blocks wide. Rename it in an anvil before you place it, or click it with a named name tag, and it shows that name on both sides.',
+        B + 'Platform Canopy:' + R + ' squares of roof that join up, with a valance round the open edges. Hold it up with ' + B + 'Canopy Columns.' + R,
+        B + 'Ticket Office Window:' + R + ' hang it on a wall. Hand it a piece of paper and get a ticket to the nearest station.',
+        B + 'Luggage Trolley:' + R + ' holds 9 stacks. ' + B + 'Milk Churns:' + R + ' place up to 4 in one spot.',
+    ]),
     ('Stations', [
         B + 'Station Stop Board:' + R + ' trains stop beside it with a chime. Power it to wave trains through.',
         B + 'Departure Board:' + R + ' shows the next train. See Gadgets.',
@@ -199,6 +205,14 @@ SECTIONS = [
         B + 'Lineside Fence:' + R + ' 4 smooth stone, 2 string (makes 6).',
         B + 'Lever Frame:' + R + ' 3 levers, 2 iron ingots, redstone.',
         B + 'Signal Box Nameboard:' + R + ' 3 planks, red dye.',
+    ]),
+    ('Recipes 7', [
+        B + 'Station Name Sign:' + R + ' 2 iron ingots, a sign, blue dye.',
+        B + 'Platform Canopy:' + R + ' 3 wooden slabs, 2 iron ingots (makes 4).',
+        B + 'Canopy Column:' + R + ' 2 iron ingots, green dye (makes 2).',
+        B + 'Ticket Office Window:' + R + ' sign, iron bars, glass pane in a column.',
+        B + 'Luggage Trolley:' + R + ' chest, 2 planks, 2 iron nuggets.',
+        B + 'Milk Churns:' + R + ' bucket, 2 iron ingots (makes 2).',
     ]),
 ]
 
