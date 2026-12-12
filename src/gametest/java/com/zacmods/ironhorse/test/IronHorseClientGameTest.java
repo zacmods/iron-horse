@@ -47,6 +47,7 @@ import com.zacmods.ironhorse.block.PoweredFacingBlock;
 import com.zacmods.ironhorse.block.RailwaySignalBlock;
 import com.zacmods.ironhorse.train.LeverLinks;
 import com.zacmods.ironhorse.train.StationNames;
+import com.zacmods.ironhorse.train.TrainChunkLoading;
 import com.zacmods.ironhorse.block.LuggageTrolleyBlockEntity;
 import com.zacmods.ironhorse.block.MilkChurnsBlock;
 import com.zacmods.ironhorse.block.PlatformCanopyBlock;
@@ -246,6 +247,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.turntableTest(context, singleplayer, x, y, z + 134);
 			this.linesideTest(context, singleplayer, x, y, z + 150);
 			this.stationDressingTest(context, singleplayer, x, y, z + 170);
+			this.chunkLoadingTest(context, singleplayer, x, y, z + 190);
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
 			this.stationAfterReloadTest(context, singleplayer);
@@ -1870,6 +1872,50 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		int left = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
 		check(left == 0 && !stateAt(singleplayer, sign).is(ModBlocks.STATION_NAME_SIGN), "taking the sign's top down takes the whole sign and its name text with it");
+	}
+
+
+	// ---------------------------------------------------------------- chunk loading
+
+	/**
+	 * An automatic train keeps running with nobody near it, because it keeps its chunks loaded;
+	 * with the gamerule off it unloads like anything else.
+	 */
+	private void chunkLoadingTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("ride @p dismount");
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 300, y, line));
+		server.runCommand("summon zacs_ironhorse:diesel_shunter %.1f %d %.1f {Tags:[\\"ih_far_train\\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
+				.formatted(x + 0.5, y, line + 0.5));
+		context.waitTicks(20);
+		java.util.UUID id = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
+				new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.entityTags().contains("ih_far_train")).get(0).getUUID());
+		String rule = server.computeOnServer(s -> TrainChunkLoading.KEEP_LOADED.id() + " / " + TrainChunkLoading.KEEP_LOADED.getDescriptionId());
+		log("gamerule: " + rule);
+
+		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
+		context.waitTicks(40);
+		double start = server.computeOnServer(s -> {
+			var e = singleplayer.getConnection().getServerLevel().getEntity(id);
+			return e == null ? Double.NaN : e.getX();
+		});
+		context.waitTicks(100);
+		double later = server.computeOnServer(s -> {
+			var e = singleplayer.getConnection().getServerLevel().getEntity(id);
+			return e == null ? Double.NaN : e.getX();
+		});
+		log("automatic train with nobody near: x %.1f -> %.1f".formatted(start, later));
+		check(!Double.isNaN(later) && later > start + 15, "an automatic train keeps running with nobody near it");
+
+		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded false");
+		context.waitTicks(200);
+		boolean gone = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(id) == null);
+		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
+		check(gone, "with the gamerule off, a train with nobody near unloads with its chunks");
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		context.waitTicks(40);
+		server.runCommand("kill @e[tag=ih_far_train]");
+		context.waitTicks(5);
 	}
 
 

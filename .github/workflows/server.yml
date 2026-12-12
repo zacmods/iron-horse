@@ -73,8 +73,29 @@ jobs:
           python3 tools/ci/rcon.py "setblock 20 $Y -6 zacs_ironhorse:station_name_sign[facing=south,half=lower]" "setblock 20 $((Y+1)) -6 zacs_ironhorse:station_name_sign[facing=south,half=upper]"
           sleep 1
           python3 tools/ci/rcon.py "execute if entity @e[type=text_display,tag=zacs_ironhorse.sign_text]" | tee sign.out
+          # chunk loading: an automatic train on a line well away from the forceloaded area,
+          # set going while its chunks are forceloaded, then left with no forceload and no players
+          python3 tools/ci/rcon.py "forceload add 1000 32 1800 48" "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west]" \
+            "summon zacs_ironhorse:diesel_shunter 1002.5 $Y 40.5 {Tags:[\"far\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
+          sleep 3
+          python3 tools/ci/rcon.py "forceload remove 1000 32 1800 48"
+          sleep 20
+          python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far1.out
+          python3 tools/ci/rcon.py "save-all flush" "stop" || true
+          wait || true
+          # restart: the train should be woken where it was and carry on
+          ./gradlew runServer --args="nogui" > server2.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 120); do
+            grep -q "Done (" server2.log && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 5
+          done
+          sleep 20
+          python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far2.out
           python3 tools/ci/rcon.py "stop" || true
           wait || true
+          cat server2.log >> server.log
       - name: Check the log
         if: always()
         run: |
@@ -92,5 +113,9 @@ jobs:
           python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
           if grep -qi "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi
           if grep -qi "count: 2" sign.out; then echo "PASS station name sign text shown on the dedicated server"; else echo "FAIL station name sign"; cat sign.out || true; fail=1; fi
+          f1=$(grep -oE "\[[-0-9.]+d" far1.out | head -1 | tr -d '[d'); f2=$(grep -oE "\[[-0-9.]+d" far2.out | head -1 | tr -d '[d')
+          echo "far train: x=$f1 after 20 s alone (started 1002.5), x=$f2 after a restart"
+          python3 -c "import sys; a,b=float('$f1' or 0),float('$f2' or 0); sys.exit(0 if a>1040 else 1)" && echo "PASS an automatic train runs with no players and no forceload" || { echo "FAIL far train did not keep running"; fail=1; }
+          python3 -c "import sys; a,b=float('$f1' or 0),float('$f2' or 0); sys.exit(0 if b>a+20 else 1)" && echo "PASS the train carries on after a server restart" || { echo "FAIL far train did not carry on after restart"; fail=1; }
           [ $fail -eq 0 ] && echo "SERVER CHECKS PASSED"
           exit $fail
