@@ -8,7 +8,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "zacs_ironhorse:station_name_sign"
+          "name": "zacs_ironhorse:station_name_sign",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:station_name_sign",
+            "state": {
+              "half": "lower"
+            }
+          }
         }
       ],
       "rolls": 1

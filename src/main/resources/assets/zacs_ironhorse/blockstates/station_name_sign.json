@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "zacs_ironhorse:block/station_name_sign"
+    "facing=north,half=lower": {
+      "model": "zacs_ironhorse:block/station_name_sign_lower"
     },
-    "facing=east": {
-      "model": "zacs_ironhorse:block/station_name_sign",
+    "facing=north,half=upper": {
+      "model": "zacs_ironhorse:block/station_name_sign_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "zacs_ironhorse:block/station_name_sign_lower",
       "y": 90
     },
-    "facing=south": {
-      "model": "zacs_ironhorse:block/station_name_sign",
+    "facing=east,half=upper": {
+      "model": "zacs_ironhorse:block/station_name_sign_upper",
+      "y": 90
+    },
+    "facing=south,half=lower": {
+      "model": "zacs_ironhorse:block/station_name_sign_lower",
       "y": 180
     },
-    "facing=west": {
-      "model": "zacs_ironhorse:block/station_name_sign",
+    "facing=south,half=upper": {
+      "model": "zacs_ironhorse:block/station_name_sign_upper",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "zacs_ironhorse:block/station_name_sign_lower",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "zacs_ironhorse:block/station_name_sign_upper",
       "y": 270
     }
   }

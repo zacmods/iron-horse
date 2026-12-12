@@ -67,14 +67,20 @@ def textures():
 
 # ------------------------------------------------------------------ models (north-facing)
 
-def name_sign():
-    """Board 3 blocks wide on end posts; the name is put on both faces by text displays."""
+def name_sign_lower():
+    """The two end posts, a block either side; the board is in the top half."""
+    t = {'particle': T('loco_dark'), 'iron': T('loco_dark')}
+    return g.model(t, [box((-16, 0, 7), (-14, 16, 9), 'iron'), box((30, 0, 7), (32, 16, 9), 'iron')])
+
+
+def name_sign_upper():
+    """Board 3 blocks wide on the end posts; the name is put on both faces by text displays."""
     t = {'particle': T('name_board'), 'board': T('name_board'), 'iron': T('loco_dark')}
     uv = {'north': [0, 0, 11, 2.5], 'south': [0, 0, 11, 2.5]}
     return g.model(t, [
-        box((-14, 17, 7.25), (30, 27, 8.75), 'iron', {'north': 'board', 'south': 'board'}, uvs=uv),
-        box((-16, 0, 7), (-14, 29, 9), 'iron'), box((30, 0, 7), (32, 29, 9), 'iron'),
-        box((-14, 27, 7.5), (30, 27.5, 8.5), 'iron'), box((-14, 16.5, 7.5), (30, 17, 8.5), 'iron'),
+        box((-14, 1, 7.25), (30, 11, 8.75), 'iron', {'north': 'board', 'south': 'board'}, uvs=uv),
+        box((-16, 0, 7), (-14, 13, 9), 'iron'), box((30, 0, 7), (32, 13, 9), 'iron'),
+        box((-14, 11, 7.5), (30, 11.5, 8.5), 'iron'), box((-14, 0.5, 7.5), (30, 1, 8.5), 'iron'),
     ])
 
 
@@ -143,7 +149,8 @@ def main():
     mdir = os.path.join(ASSETS, 'models/block')
     bs = os.path.join(ASSETS, 'blockstates')
     W = lambda name, m: write_json(os.path.join(mdir, name + '.json'), m)
-    W('station_name_sign', name_sign())
+    W('station_name_sign_lower', name_sign_lower())
+    W('station_name_sign_upper', name_sign_upper())
     W('platform_canopy_roof', canopy_roof())
     W('platform_canopy_valance', canopy_valance())
     W('canopy_column', column())
@@ -154,7 +161,7 @@ def main():
     W('platform_canopy_item', {'parent': 'minecraft:block/block', 'textures': canopy_roof()['textures'] | canopy_valance()['textures'],
                                'elements': canopy_roof()['elements'] + canopy_valance()['elements']})
 
-    write_json(os.path.join(bs, 'station_name_sign.json'), facing_variants(lambda c: T('station_name_sign')))
+    write_json(os.path.join(bs, 'station_name_sign.json'), facing_variants(lambda c: T('station_name_sign_' + c['half']), {'half': ['lower', 'upper']}))
     write_json(os.path.join(bs, 'ticket_office_window.json'), facing_variants(lambda c: T('ticket_office_window')))
     write_json(os.path.join(bs, 'luggage_trolley.json'), facing_variants(lambda c: T('luggage_trolley')))
     write_json(os.path.join(bs, 'canopy_column.json'), {'variants': {'': {'model': T('canopy_column')}}})
@@ -177,7 +184,13 @@ def main():
                {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/station_name_sign'}})
 
     loot = os.path.join(DATA, NS, 'loot_table/blocks')
-    for name in ('station_name_sign', 'platform_canopy', 'canopy_column', 'ticket_office_window', 'luggage_trolley'):
+    write_json(os.path.join(loot, 'station_name_sign.json'), {
+        'type': 'minecraft:block',
+        'pools': [{'condition': {'type': 'minecraft:survives_explosion'},
+                   'entries': [{'type': 'minecraft:item', 'name': f'{NS}:station_name_sign',
+                                'condition': {'type': 'minecraft:match_block', 'blocks': f'{NS}:station_name_sign', 'state': {'half': 'lower'}}}],
+                   'rolls': 1}]})
+    for name in ('platform_canopy', 'canopy_column', 'ticket_office_window', 'luggage_trolley'):
         write_json(os.path.join(loot, name + '.json'), {
             'type': 'minecraft:block',
             'pools': [{'condition': {'type': 'minecraft:survives_explosion'},

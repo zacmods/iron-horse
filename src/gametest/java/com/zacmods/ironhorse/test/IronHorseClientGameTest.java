@@ -1735,7 +1735,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		BlockPos sign = new BlockPos(x + 4, y, line - 3);
 		this.stationSign = sign;
-		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south]".formatted(sign.getX(), sign.getY(), sign.getZ()));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south,half=lower]".formatted(sign.getX(), sign.getY(), sign.getZ()));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south,half=upper]".formatted(sign.getX(), sign.getY() + 1, sign.getZ()));
 		context.waitTicks(3);
 		String before = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
 		int textsBefore = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
@@ -1753,16 +1754,22 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("fill %d %d %d %d %d %d minecraft:bricks".formatted(x + 7, y, line - 4, x + 11, y + 2, line - 4));
 		server.runCommand("setblock %d %d %d zacs_ironhorse:ticket_office_window[facing=south]".formatted(window.getX(), window.getY(), window.getZ()));
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:paper 3");
+		// in survival, so the paper is really used up
+		server.runCommand("gamemode survival @a");
 		context.waitTicks(3);
 		clickOn(context, server, window.getX() + 0.5, y, window.getZ() + 2.1, window.getX() + 0.5, window.getY() + 0.5, window.getZ() + 0.25);
+		server.runCommand("gamemode creative @a");
 		String tickets = server.computeOnServer(s -> {
 			var player = s.getPlayerList().getPlayers().get(0);
 			int paper = player.getMainHandItem().is(net.minecraft.world.item.Items.PAPER) ? player.getMainHandItem().getCount() : 0;
 			String ticket = "none";
 			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				ItemStack stack = player.getInventory().getItem(i);
-				if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && stack.getHoverName().getString().startsWith("Ticket")) {
-					ticket = stack.getHoverName().getString();
+				// the server has no English text for the mod, so read the name's key and station
+				var label = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+				if (label != null && label.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+						&& t.getKey().equals("item.zacs_ironhorse.ticket_to")) {
+					ticket = "Ticket to " + t.getArgs()[0];
 				}
 			}
 			return paper + " paper, ticket: " + ticket;
@@ -1858,10 +1865,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				new AABB(trolley).inflate(3), e -> e.getItem().is(net.minecraft.world.item.Items.APPLE)).stream().mapToInt(e -> e.getItem().getCount()).sum());
 		check(apples == 5, "breaking the trolley drops what was in it (" + apples + " apples)");
 
-		server.runCommand("setblock %d %d %d minecraft:air".formatted(sign.getX(), sign.getY(), sign.getZ()));
+		// take the top half down: the bottom goes with it, and the name text with that
+		server.runCommand("setblock %d %d %d minecraft:air".formatted(sign.getX(), sign.getY() + 1, sign.getZ()));
 		context.waitTicks(3);
 		int left = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
-		check(left == 0, "taking the sign down takes its name text with it");
+		check(left == 0 && !stateAt(singleplayer, sign).is(ModBlocks.STATION_NAME_SIGN), "taking the sign's top down takes the whole sign and its name text with it");
 	}
 
 

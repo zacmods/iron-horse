@@ -70,7 +70,7 @@ jobs:
           sleep 1
           python3 tools/ci/rcon.py "execute if entity @e[type=block_display,tag=zacs_ironhorse.wire]" | tee wires.out
           # the station name sign puts its name up on a dedicated server too
-          python3 tools/ci/rcon.py "setblock 20 $Y -6 zacs_ironhorse:station_name_sign[facing=south]"
+          python3 tools/ci/rcon.py "setblock 20 $Y -6 zacs_ironhorse:station_name_sign[facing=south,half=lower]" "setblock 20 $((Y+1)) -6 zacs_ironhorse:station_name_sign[facing=south,half=upper]"
           sleep 1
           python3 tools/ci/rcon.py "execute if entity @e[type=text_display,tag=zacs_ironhorse.sign_text]" | tee sign.out
           python3 tools/ci/rcon.py "stop" || true
