@@ -34,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import com.zacmods.ironhorse.train.TrainChunkLoading;
 import com.zacmods.ironhorse.registry.ModEntities;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -366,6 +367,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	}
 
 	private void serverTick(ServerLevel level) {
+		TrainChunkLoading.tick(level, this);
 		Entity rider = this.getFirstPassenger();
 		ServerPlayer driver = rider instanceof ServerPlayer player ? player : null;
 

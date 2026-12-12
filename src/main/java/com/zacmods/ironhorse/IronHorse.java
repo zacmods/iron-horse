@@ -19,6 +19,7 @@ import com.zacmods.ironhorse.registry.ModSounds;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.GuideBook;
 import com.zacmods.ironhorse.train.LeverLinks;
+import com.zacmods.ironhorse.train.TrainChunkLoading;
 import com.zacmods.ironhorse.train.TrainInteractions;
 
 /**
@@ -47,6 +48,8 @@ public class IronHorse implements ModInitializer {
 		LeverLinks.init();
 		// Steer coupled cars after every cart in every level has moved this tick.
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> Couplings.onCartRemoved(entity));
+		ServerEntityEvents.ENTITY_UNLOAD.register(TrainChunkLoading::onRemoved);
+		TrainChunkLoading.init();
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getAllLevels().forEach(Couplings::steerFollowers));
 
 		LOGGER.info("Iron Horse loaded. All aboard!");

@@ -38,6 +38,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING))
 	);
 
+	/** Stored on a level: the chunk (x in the high half, z in the low) of each automatic engine, by its UUID. */
+	public static final AttachmentType<Map<String, Long>> TRAIN_CHUNKS = AttachmentRegistry.create(
+			IronHorse.id("train_chunks"),
+			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG))
+	);
+
 	private ModAttachments() {
 	}
 
