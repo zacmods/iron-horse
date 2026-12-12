@@ -118,9 +118,9 @@ public final class StationNames {
 		}
 		Direction front = state.getValue(StationNameSignBlock.FACING);
 		String name = nameAt(level, pos);
-		// One text pixel is 1/40 of a block at scale 1; characters are about 6 pixels wide.
-		// The board face is 2.8 blocks across inside its border.
-		float scale = (float) Math.min(2.2, 2.7 / (name.length() * 6 / 40.0));
+		// One text pixel is 1/40 of a block at scale 1; bold characters are about 7 pixels wide.
+		// The board face is 2.75 blocks across inside its border; keep a margin.
+		float scale = (float) Math.min(1.9, 2.4 / (name.length() * 7 / 40.0));
 		double textHeight = 8 / 40.0 * scale;
 		double y = pos.getY() + 22.0 / 16.0 - textHeight / 2.0;
 		var server = level.getServer();

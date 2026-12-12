@@ -86,15 +86,15 @@ def name_sign_upper():
 
 def canopy_roof():
     t = {'particle': MC('deepslate_tiles'), 'top': MC('deepslate_tiles'), 'under': T('canopy_soffit'), 'edge': T('loco_dark')}
-    return g.model(t, [box((0, 13, 0), (16, 16, 16), 'edge', {'up': 'top', 'down': 'under'})])
+    return g.model(t, [box((0, 0, 0), (16, 3, 16), 'edge', {'up': 'top', 'down': 'under'})])
 
 
 def canopy_valance():
     """Valance along the north edge: a board with a row of dagger points below it."""
     t = {'particle': T('canopy_valance'), 'v': T('canopy_valance')}
-    e = [box((0, 9.5, 0), (16, 13, 0.5), 'v')]
+    e = [box((0, -3.5, 0), (16, 0, 0.5), 'v')]
     for k in range(8):
-        e.append(box((2 * k + 0.5, 8, 0), (2 * k + 1.5, 9.5, 0.5), 'v'))
+        e.append(box((2 * k + 0.5, -5, 0), (2 * k + 1.5, -3.5, 0.5), 'v'))
     return g.model(t, e, ao=False)
 
 

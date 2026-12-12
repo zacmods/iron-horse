@@ -24,7 +24,8 @@ public class PlatformCanopyBlock extends Block {
 	public static final BooleanProperty EAST = BooleanProperty.create("east");
 	public static final BooleanProperty SOUTH = BooleanProperty.create("south");
 	public static final BooleanProperty WEST = BooleanProperty.create("west");
-	private static final VoxelShape ROOF = Block.box(0, 13, 0, 16, 16, 16);
+	// The roof is at the bottom of its block so it rests on columns below; the valance hangs under it.
+	private static final VoxelShape ROOF = Block.box(0, 0, 0, 16, 3, 16);
 
 	public PlatformCanopyBlock(Properties properties) {
 		super(properties);
