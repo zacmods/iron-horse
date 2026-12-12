@@ -1,0 +1,35 @@
+name: probe
+on:
+  push:
+    branches: [feature/chunk-loading]
+    paths: [.github/workflows/probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { cache-read-only: false }
+      - run: ./gradlew compileJava --no-daemon -q || true
+      - run: |
+          set +e
+          J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20)
+          JAR=$(echo "$J" | xargs ls -S | head -1)
+          echo "JAR $JAR"
+          P() { echo "=== $1 $2"; javap -cp "$JAR" -p "$1" | grep -E "$2"; }
+          javap -cp "$JAR" -p net.minecraft.server.level.TicketType
+          P net.minecraft.server.level.ServerChunkCache 'Ticket|ticket'
+          P net.minecraft.core.registries.BuiltInRegistries 'TICKET|GAME_RULE'
+          P net.minecraft.world.level.ChunkPos 'ChunkPos\(|toLong|containing'
+          P net.minecraft.server.level.ServerLevel 'getGameRules|gameRules|getChunkSource'
+          javap -cp "$JAR" -p net.minecraft.world.level.gamerules.GameRules 2>&1 | head -30
+          javap -cp "$JAR" -p net.minecraft.world.level.gamerules.GameRule 2>&1 | head -30
+          javap -cp "$JAR" -p net.minecraft.world.level.GameRules 2>&1 | head -12
+          P net.minecraft.world.level.gamerules.GameRuleCategory 'public static final'
+          F=$(find ~/.gradle -name 'fabric-game-rule-api-v1*.jar' | grep -v sources | head -1); echo "GR $F"
+          unzip -l "$F" | grep -E "api/.*class" 
+          for c in $(unzip -l "$F" | grep -oE "net/fabricmc/fabric/api/[^ ]*\.class" | sed 's/\.class//;s#/#.#g'); do javap -cp "$F:$JAR" -p $c | grep -E "public static|class|interface" | head -12; done
+          F2=$(find ~/.gradle -name 'fabric-lifecycle-events-v1*.jar' | grep -v sources | head -1)
+          javap -cp "$F2" -p net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents | head
