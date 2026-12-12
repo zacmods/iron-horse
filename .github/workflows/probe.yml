@@ -1,0 +1,44 @@
+name: probe
+on:
+  push:
+    branches: [feature/station-dressing]
+    paths: [.github/workflows/probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { cache-read-only: false }
+      - run: ./gradlew compileJava --no-daemon -q || true
+      - run: |
+          set +e
+          J=$(find ~/.gradle /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | grep -i -E 'merged|common|minecraft-[0-9]' | grep -v sources | head -20)
+          JAR=$(echo "$J" | xargs ls -S | head -1)
+          echo "JAR $JAR"
+          P() { echo "=== $1 $2"; javap -cp "$JAR" -p "$1" | grep -E "$2"; }
+          P net.minecraft.world.level.block.entity.BlockEntity 'BlockEntity\(|saveAdditional|loadAdditional|setChanged|preRemoveSideEffects|getUpdatePacket|getUpdateTag'
+          P net.minecraft.world.level.block.entity.BlockEntityType 'BlockEntityType\(|create'
+          P 'net.minecraft.world.level.block.entity.BlockEntityType$BlockEntitySupplier' 'create'
+          P net.minecraft.world.level.block.entity.BaseContainerBlockEntity 'abstract|protected|public'
+          P net.minecraft.world.inventory.DispenserMenu 'DispenserMenu\('
+          P net.minecraft.world.ContainerHelper 'saveAllItems|loadAllItems'
+          P net.minecraft.world.Containers 'static'
+          P net.minecraft.world.level.block.EntityBlock 'newBlockEntity|getTicker'
+          P net.minecraft.world.level.block.BaseEntityBlock 'BaseEntityBlock\(|codec|getRenderShape'
+          P net.minecraft.world.level.storage.ValueOutput 'putString|store|putInt'
+          P net.minecraft.world.level.storage.ValueInput 'getString|getStringOr|read'
+          P net.minecraft.world.level.block.state.BlockBehaviour 'canBeReplaced|getMenuProvider|setPlacedBy'
+          P net.minecraft.world.level.block.Block 'setPlacedBy|canBeReplaced'
+          P net.minecraft.world.item.ItemStack 'getCustomName|getHoverName|has\(|consume|shrink'
+          P net.minecraft.core.component.DataComponents 'CUSTOM_NAME|ITEM_NAME'
+          P net.minecraft.world.entity.player.Player 'openMenu|getAbilities|hasInfiniteMaterials|addItem|getInventory'
+          P net.minecraft.world.level.block.ChestBlock 'useWithoutItem|getMenuProvider|affectNeighborsAfterRemoval'
+          P net.minecraft.world.level.block.BarrelBlock 'BarrelBlock\(|useWithoutItem|affectNeighborsAfterRemoval|newBlockEntity|getAnalog'
+          P net.minecraft.world.level.block.entity.BarrelBlockEntity 'BarrelBlockEntity\(|createMenu|getDefaultName|getItems|setItems|getContainerSize'
+          P net.minecraft.world.level.block.SeaPickleBlock 'canBeReplaced|getStateForPlacement|PICKLES'
+          F=$(find ~/.gradle -name 'fabric-object-builder-api-v1*.jar' | grep -v sources | head -1); echo "OB $F"
+          unzip -l "$F" | grep -i blockentity
+          javap -cp "$F" -p net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder 2>&1 | head -20
