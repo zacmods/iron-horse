@@ -93,6 +93,12 @@ A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25). MIT licensed
 | **Platform Lamp** | Lantern on a post. Light level 15. |
 | **Platform Bench** | Wooden bench on cast-iron ends. |
 | **Station Clock** | Double-sided platform clock. |
+| **Station Name Sign** | Enamel running-in board, two blocks high and three wide. Rename it in an anvil before placing, or click it with a named name tag, and it shows that name on both faces (vanilla text displays). |
+| **Platform Canopy** | A square of slate roof. Squares join up; a dagger-board valance hangs along every open edge. The roof sits at the bottom of its block, so it rests on columns below. |
+| **Canopy Column** | Green cast-iron column to hold up the canopy. |
+| **Ticket Office Window** | Hangs on a wall. Click it with paper to get a ticket to the nearest station (a renamed paper, a keepsake). |
+| **Luggage Trolley** | Piled with trunks; holds 9 stacks like a dispenser. |
+| **Milk Churns** | One to four churns; place more on the same spot to add one. |
 
 ### Driving
 
@@ -248,6 +254,12 @@ of the road. Finish each end of the line with a buffer stop.
 - **Lineside Fence** (x6): 4 smooth stone, 2 string (`SWS / SWS`).
 - **Lever Frame**: 3 levers, 2 iron ingots, redstone (`LLL / IRI`).
 - **Signal Box Nameboard**: 3 planks, red dye (`PPP /  D `).
+- **Station Name Sign**: 2 iron ingots, a sign, blue dye (`ISI /  B `).
+- **Platform Canopy** (x4): 3 wooden slabs, 2 iron ingots (`SSS / I I`).
+- **Canopy Column** (x2): iron ingot, green dye, iron ingot (vertical).
+- **Ticket Office Window**: sign, iron bars, glass pane (vertical).
+- **Luggage Trolley**: chest, 2 planks, 2 iron nuggets (`PCP / N N`).
+- **Milk Churns** (x2): iron ingot, bucket, iron ingot (vertical).
 - **Railway Guide**: book + rail (shapeless).
 
 ## Building the jar
@@ -291,7 +303,7 @@ cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
 python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock.py ../..
-python3 structures.py ../.. && python3 lineside.py ../.. && python3 guide.py ../..
+python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 guide.py ../..
 python3 sounds.py ../../src/main/resources/assets/zacs_ironhorse/sounds
 ```
 

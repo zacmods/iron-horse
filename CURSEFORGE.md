@@ -57,6 +57,10 @@ Sit in the cab and drive: **W** and **S** step the throttle through 5 forward an
 - **Turntable**: turns an engine round, or onto a line at right angles.
 - **Tunnel Portal**, **Girder Bridge** and **Bridge Pier**.
 - **Platform Edge**, **Platform Lamp**, **Platform Bench** and **Station Clock**.
+- **Station Name Sign**: a three-block enamel running-in board. Rename it in an anvil, or click it with a name tag, and it shows your station's name.
+- **Platform Canopy** that joins up into one long roof with a dagger-board valance, on cast-iron **Canopy Columns**.
+- **Ticket Office Window**: hand it a piece of paper and get a ticket to the nearest station.
+- **Luggage Trolley** (holds 9 stacks) and **Milk Churns** (up to 4 in a spot).
 
 ## Lineside and signal boxes
 - **Telegraph Poles**: stack them, cap them with a pole top, and the wires string themselves from pole to pole.
@@ -74,6 +78,15 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 ```
 
 ## Changelog
+
+### 1.2.0
+- New: Station Name Sign. A three-block board that shows the name you give it in an anvil or with a name tag.
+- New: Platform Canopy and Canopy Column. Canopy squares join into one roof, with a valance round the open edges.
+- New: Ticket Office Window. Swap a piece of paper for a ticket to the nearest station.
+- New: Luggage Trolley, which holds 9 stacks.
+- New: Milk Churns, up to 4 in a spot.
+- Railway Guide: new Station dressing chapter and recipes.
+- Worlds from earlier versions carry over unchanged.
 
 ### 1.1.0
 - New: Telegraph Pole and Telegraph Pole Top. Wires string themselves to the next pole along the line, up to 12 blocks away.
