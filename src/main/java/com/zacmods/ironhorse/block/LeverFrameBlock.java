@@ -86,7 +86,7 @@ public class LeverFrameBlock extends Block {
 		boolean pulled = !state.getValue(LEVERS[lever]);
 		level.setBlock(pos, state.setValue(LEVERS[lever], pulled), Block.UPDATE_ALL);
 		level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-				SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, pulled ? 0.8F : 0.65F);
+				SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, pulled ? 0.8F : 0.65F);
 		LeverLinks.work(level, pos, lever, pulled, player);
 	}
 

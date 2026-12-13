@@ -33,7 +33,7 @@ public class PointsLeverBlock extends PoweredFacingBlock {
 		level.setBlock(pos, next, UPDATE_ALL);
 		level.updateNeighborsAt(pos, next.getBlock());
 		level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-				SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, next.getValue(POWERED) ? 1.1F : 0.9F);
+				SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, next.getValue(POWERED) ? 1.1F : 0.9F);
 	}
 
 	@Override
