@@ -107,6 +107,7 @@ SECTIONS = [
         'It stops 8 seconds at each station stop board and waits at red signals. At a buffer stop it waits, then heads back.',
         'It also waits while it is loaded, unloaded, fuelled or watered.',
         'Clock it again to stop it. If you are riding it, press W or S to take over.',
+        'A train running on its own keeps the land round it loaded, so it carries on while you are far away. To stop that, turn off the ' + B + 'Trains keep chunks loaded' + R + ' game rule.',
     ]),
     ('Signals and points', [
         B + 'Railway Signal:' + R + ' red unless powered, or cleared from a lever frame. A train stops at a red signal facing it and goes when it turns green. Wire it to a lever, button or detector rail.',

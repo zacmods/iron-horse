@@ -46,7 +46,7 @@ Sit in the cab and drive: **W** and **S** step the throttle through 5 forward an
 - **Paint**: right-click any engine or coach with a dye to repaint it; a water bucket washes it off.
 
 ## A railway that runs itself
-- Right-click an engine with a **clock** and it runs on its own: it stops at stations, waits at red signals, and reverses at the end of the line.
+- Right-click an engine with a **clock** and it runs on its own: it stops at stations, waits at red signals, and reverses at the end of the line. It keeps working the line while you are far away (game rule `zacs_ironhorse:trains_keep_chunks_loaded`, on by default).
 - **Goods Loader** and **Goods Unloader** fill and empty wagons from chests. Automatic trains wait until the work is done.
 - **Coaling Stage** and **Water Tower** fuel and water engines that stop beside them.
 
@@ -78,6 +78,11 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 ```
 
 ## Changelog
+
+### 1.3.0
+- Trains running automatically now keep the chunks round them loaded, so they carry on working the line while you are far away, and pick up again after the world is reloaded.
+- To turn it off: /gamerule zacs_ironhorse:trains_keep_chunks_loaded false
+- Railway Guide: a line about this in Running itself.
 
 ### 1.2.0
 - New: Station Name Sign. A three-block board that shows the name you give it in an anvil or with a name tag.

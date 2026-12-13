@@ -230,6 +230,8 @@ def main():
         'container.zacs_ironhorse.luggage_trolley': 'Luggage Trolley',
         'item.zacs_ironhorse.ticket_to': 'Ticket to %s',
         'item.zacs_ironhorse.platform_ticket': 'Platform Ticket',
+        'gamerule.zacs_ironhorse.trains_keep_chunks_loaded': 'Trains keep chunks loaded',
+        'gamerule.zacs_ironhorse.trains_keep_chunks_loaded.description': 'Engines running automatically keep the chunks round them loaded, so trains carry on with nobody near.',
     })
     print('station dressing written')
 
