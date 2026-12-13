@@ -1461,7 +1461,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 					carts.get(2).getUUID().toString(), carts.get(3).getUUID().toString(), String.valueOf(engine.getFrontYaw())};
 		});
 
-		// Far away: the test area's chunks unload and the train is written to disk.
+		// Far away: the test area's chunks unload and the train is written to disk. Earlier tests
+		// leave automatic trains running, which would keep the area loaded: switch that off here.
+		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded false");
 		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
 		boolean unloaded = false;
 		for (int i = 0; i < 60 && !unloaded; i++) {
@@ -1469,6 +1471,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			unloaded = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[0])) == null);
 		}
 		check(unloaded, "the train unloads with its chunks when the player goes away");
+		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
 		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 6));
 		boolean back = false;
 		for (int i = 0; i < 60 && !back; i++) {
