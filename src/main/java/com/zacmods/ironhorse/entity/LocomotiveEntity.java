@@ -733,7 +733,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private boolean stepNotch(int delta, ServerPlayer driver) {
 		if (this.signalHold != null) {
 			// Held at a red signal: the driver sets the notch to move off with once it clears.
-			int resume = Mth.clamp(this.resumeNotch + delta, MIN_NOTCH, MAX_NOTCH);
+			int resume = Math.clamp(this.resumeNotch + delta, MIN_NOTCH, MAX_NOTCH);
 			if (resume == this.resumeNotch) {
 				return false;
 			}
@@ -742,7 +742,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 					SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.5F, 0.9F);
 			return true;
 		}
-		int next = Mth.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
+		int next = Math.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
 		if (next == this.notch) {
 			return false;
 		}
@@ -953,7 +953,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 			}
 
 			// Chuffs come faster as the engine picks up speed.
-			int interval = Mth.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
+			int interval = Math.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
 			if (--this.chuffTimer <= 0) {
 				this.chuffTimer = interval;
 				float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
@@ -1103,12 +1103,12 @@ public class LocomotiveEntity extends PaintableMinecart {
 	@Override
 	public void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		this.fuel = Mth.clamp(input.getIntOr("IronHorseFuel", 0), 0, this.kind.maxFuel);
+		this.fuel = Math.clamp(input.getIntOr("IronHorseFuel", 0), 0, this.kind.maxFuel);
 		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
 		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
 		this.automatic = input.getIntOr("IronHorseAutomatic", 0) == 1;
-		this.cruiseNotch = Mth.clamp(input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
+		this.cruiseNotch = Math.clamp(input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
 		this.dwellTicks = Math.max(0, input.getIntOr("IronHorseDwell", 0));
 		this.reverseOnDeparture = input.getIntOr("IronHorseReverseOnDeparture", 0) == 1;
 	}
