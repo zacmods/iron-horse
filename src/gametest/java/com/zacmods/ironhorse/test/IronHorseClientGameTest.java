@@ -1887,7 +1887,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	private void chunkLoadingTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
 		TestServerContext server = singleplayer.getServer();
 		server.runCommand("ride @p dismount");
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		context.waitTicks(60);
+		server.runCommand("forceload add %d %d %d %d".formatted(x - 4, line, x + 300, line));
 		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 300, y, line));
+		server.runCommand("forceload remove %d %d %d %d".formatted(x - 4, line, x + 300, line));
 		server.runCommand("summon zacs_ironhorse:diesel_shunter %.1f %d %.1f {Tags:[\"ih_far_train\"]}".formatted(x + 0.5, y, line + 0.5));
 		context.waitTicks(10);
 		java.util.UUID id = server.computeOnServer(s -> {
