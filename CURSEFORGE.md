@@ -11,7 +11,7 @@
 | Logo | `docs/curseforge-logo.png` (512×512) |
 | License | MIT |
 | Distribution | Allow |
-| Game version | 26.3 |
+| Game version | 26.4 (the 26.3 build is a separate file, from the `26.3` branch) |
 | Mod loader | Fabric |
 | Java | 25 |
 | Environment | Client and Server (both needed) |
@@ -78,6 +78,9 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 ```
 
 ## Changelog
+
+### 1.3.0 for Minecraft 26.4
+- The first version for Minecraft 26.4, with everything in 1.3.0 for 26.3 (below). Same blocks, trains and saves.
 
 ### 1.3.0
 - Trains running automatically now keep the chunks round them loaded, so they carry on working the line while you are far away, and pick up again after the world is reloaded.

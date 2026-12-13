@@ -2,7 +2,8 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-A Fabric mod for **Minecraft 26.3** (requires Fabric API, Java 25). MIT licensed.
+A Fabric mod for **Minecraft 26.4** (requires Fabric API, Java 25). MIT licensed.
+The Minecraft 26.3 version lives on the `26.3` branch.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -271,8 +272,8 @@ of the road. Finish each end of the line with a buffer stop.
 
 **Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
 workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
-**Actions** tab and download the `zacs_ironhorse-jar` artifact. The file you want is
-`zacs_ironhorse-1.1.3+26.3.jar` (not the `-sources` one).
+**Actions** tab and download the `iron-horse-jar` artifact. The file you want is
+`iron-horse-1.3.0+26.4.jar` (not the `-sources` one).
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
