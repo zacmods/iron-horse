@@ -247,10 +247,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.turntableTest(context, singleplayer, x, y, z + 134);
 			this.linesideTest(context, singleplayer, x, y, z + 150);
 			this.stationDressingTest(context, singleplayer, x, y, z + 170);
-			this.chunkLoadingTest(context, singleplayer, x, y, z + 190);
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
 			this.stationAfterReloadTest(context, singleplayer);
+			this.chunkLoadingTest(context, singleplayer, x, y, z + 400);
 		}
 
 		if (!this.failures.isEmpty()) {
@@ -1885,11 +1885,21 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		TestServerContext server = singleplayer.getServer();
 		server.runCommand("ride @p dismount");
 		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 300, y, line));
-		server.runCommand("summon zacs_ironhorse:diesel_shunter %.1f %d %.1f {Tags:[\"ih_far_train\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
-				.formatted(x + 0.5, y, line + 0.5));
-		context.waitTicks(20);
-		java.util.UUID id = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
-				new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.entityTags().contains("ih_far_train")).get(0).getUUID());
+		server.runCommand("summon zacs_ironhorse:diesel_shunter %.1f %d %.1f {Tags:[\"ih_far_train\"]}".formatted(x + 0.5, y, line + 0.5));
+		context.waitTicks(10);
+		java.util.UUID id = server.computeOnServer(s -> {
+			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
+					new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.entityTags().contains("ih_far_train")).get(0);
+			engine.addFuelUnits(24000);
+			engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0));
+			return engine.getUUID();
+		});
+		context.waitTicks(40);
+		String state = server.computeOnServer(s -> {
+			var e = (LocomotiveEntity) singleplayer.getConnection().getServerLevel().getEntity(id);
+			return "automatic=%s fuel=%d x=%.1f".formatted(e.isAutomatic(), e.getFuel(), e.getX());
+		});
+		log("far train set going: " + state);
 		String rule = server.computeOnServer(s -> TrainChunkLoading.KEEP_LOADED.id() + " / " + TrainChunkLoading.KEEP_LOADED.getDescriptionId());
 		log("gamerule: " + rule);
 
