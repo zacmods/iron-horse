@@ -1,6 +1,10 @@
 package com.zacmods.ironhorse.client;
 
+import java.util.Objects;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -27,7 +31,15 @@ public class IronHorseClient implements ClientModInitializer {
 		// The cast lets the stock minecart renderer (typed for AbstractMinecart) draw our subclasses.
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
 			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
-			EntityRenderers.register(type, RailVehicleRenderer::new);
+			// Since 26.4 renderers live in a client registry that refuses the same provider object
+			// twice. A method reference is one shared object, so this lambda captures the vehicle
+			// type to make a separate provider for each type.
+			EntityType<?> owner = vehicle;
+			EntityRendererProvider<AbstractMinecart> provider = context -> {
+				Objects.requireNonNull(owner);
+				return new RailVehicleRenderer(context);
+			};
+			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider);
 		}
 
 		// Driving in first person, you see the cab view of your engine: no chimney or dome in your sightline.
