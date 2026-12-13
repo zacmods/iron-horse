@@ -118,17 +118,17 @@ The action bar shows the throttle and fuel gauge.
 Right-click an engine with a **clock** to put it in automatic mode; it heads off the way you're
 looking along the track, at a steady speed, with nobody aboard. It:
 
-While it runs automatically an engine keeps the chunks round it loaded (a 9 x 9 chunk area, with
-things moving in the middle 5 x 5), so a train keeps working its line when nobody is near, and
-automatic trains pick up again after the world is reloaded. Turn it off with
-`/gamerule zacs_ironhorse:trains_keep_chunks_loaded false`.
-
 - stops at every station stop board for 8 seconds, then whistles and departs;
 - stops at red signals facing it and waits for green;
 - stops at a buffer stop, waits 5 seconds, and heads back the other way (so a line with a buffer
   stop at each end becomes a shuttle);
 - keeps the right distance when it's pushing its train, so the front car stops short of the
   buffer stop.
+
+While it runs automatically an engine keeps the chunks round it loaded (a 9 x 9 chunk area, with
+things moving in the middle 5 x 5), so a train keeps working its line when nobody is near, and
+automatic trains pick up again after the world is reloaded. Turn it off with
+`/gamerule zacs_ironhorse:trains_keep_chunks_loaded false`.
 
 Right-click it with the clock again to switch it off. If you're riding it, pressing W or S takes
 the controls back.
