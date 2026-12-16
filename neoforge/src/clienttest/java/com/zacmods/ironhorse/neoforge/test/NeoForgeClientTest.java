@@ -172,20 +172,29 @@ public final class NeoForgeClientTest {
 				this.driveStartX = findEngine(server).getX();
 			});
 		});
-		step("hold W", 0, mc -> mc.options.keyUp.setDown(true));
-		for (int i = 0; i < 12; i++) {
-			// Keep the key held for about six seconds.
-			step("keep holding W", 10, mc -> mc.options.keyUp.setDown(true));
+		step("check the player is riding", 5, mc -> check(mc.player.getVehicle() instanceof LocomotiveEntity,
+				"the player is riding the engine", "vehicle: " + mc.player.getVehicle()));
+		for (int i = 0; i < 3; i++) {
+			// Three taps of W, three notches of throttle, the same as the Fabric test.
+			step("press W", 3, mc -> mc.options.keyUp.setDown(true));
+			step("release W", 4, mc -> mc.options.keyUp.setDown(false));
 		}
+		step("let it run", 60, mc -> { });
 		step("screenshot from the cab", 5, mc -> screenshot(mc, "neo_02_driving"));
-		step("let go of W", 40, mc -> {
-			mc.options.keyUp.setDown(false);
+		step("measure", 2, mc -> {
 			MinecraftServer server = mc.getSingleplayerServer();
-			server.execute(() -> this.driveEndX = findEngine(server).getX());
+			server.execute(() -> {
+				LocomotiveEntity engine = findEngine(server);
+				this.driveEndX = engine.getX();
+				StringBuilder out = new StringBuilder();
+				run(server, "data get entity @e[type=zacs_ironhorse:locomotive,tag=drive,limit=1]", out);
+				String data = out.toString().replaceAll("(?s).*?(IronHorse)", "$1");
+				this.coupledData = data.length() > 400 ? data.substring(0, 400) : data;
+			});
 		});
 		step("check the engine moved", 2, mc -> check(this.driveEndX > this.driveStartX + 3,
 				"driving with W moves the engine (messages from client to server work)",
-				"from x=" + this.driveStartX + " to x=" + this.driveEndX));
+				"from x=" + this.driveStartX + " to x=" + this.driveEndX + "; engine data: " + this.coupledData));
 		step("finish", 0, this::finish);
 	}
 
