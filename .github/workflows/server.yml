@@ -46,7 +46,9 @@ jobs:
           sleep 5
           Y=-60
           STOCK="locomotive diesel_shunter electric_locomotive passenger_coach dining_car sleeping_car observation_car caboose coal_wagon log_wagon goods_wagon container_flat box_van mail_van"
-          CMDS=("forceload add -16 -16 80 32" "fill 0 $Y 0 79 $Y 0 minecraft:rail[shape=east_west]" "fill 0 $Y 8 79 $Y 8 minecraft:rail[shape=east_west]" "fill 0 $Y 12 79 $Y 12 minecraft:rail[shape=east_west]")
+          python3 tools/ci/rcon.py "forceload add -16 -16 80 32"
+          sleep 5
+          CMDS=("fill 0 $Y 0 79 $Y 0 minecraft:rail[shape=east_west]" "fill 0 $Y 8 79 $Y 8 minecraft:rail[shape=east_west]" "fill 0 $Y 12 79 $Y 12 minecraft:rail[shape=east_west]")
           X=2
           for s in $STOCK; do CMDS+=("summon zacs_ironhorse:$s $X.5 $Y 12.5"); X=$((X+3)); done
           X=2
@@ -78,7 +80,13 @@ jobs:
           python3 tools/ci/rcon.py "execute if entity @e[type=text_display,tag=zacs_ironhorse.sign_text]" | tee sign.out
           # chunk loading: an automatic train on a line well away from the forceloaded area,
           # set going while its chunks are forceloaded, then left with no forceload and no players
-          python3 tools/ci/rcon.py "forceload add 1000 32 1800 48" "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west]" \
+          # let the land load before laying track on it, or some of the rails can be lost
+          python3 tools/ci/rcon.py "forceload add 1000 32 1800 48"
+          sleep 8
+          python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west]"
+          sleep 2
+          python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west] replace minecraft:air" | sed 's/^/RAILS-MISSING-CHECK /' || true
+          python3 tools/ci/rcon.py \
             "summon zacs_ironhorse:diesel_shunter 1002.5 $Y 40.5 {Tags:[\"far\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
           sleep 3
           python3 tools/ci/rcon.py "forceload remove 1000 32 1800 48"
