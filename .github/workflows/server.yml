@@ -88,9 +88,9 @@ jobs:
           python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west] replace minecraft:air" | sed 's/^/RAILS-MISSING-CHECK /' || true
           python3 tools/ci/rcon.py \
             "summon zacs_ironhorse:diesel_shunter 1002.5 $Y 40.5 {Tags:[\"far\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
-          sleep 3
+          for t in 1 2 3; do sleep 1; python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | sed "s/^/FAR-T$t /"; done
           python3 tools/ci/rcon.py "forceload remove 1000 32 1800 48"
-          sleep 20
+          for t in $(seq 4 2 22); do sleep 2; python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | sed "s/^/FAR-T$t /"; done
           python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far1.out
           python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1]" | sed 's/^/FAR-NBT /' || true
           python3 tools/ci/rcon.py "save-all flush" "stop" || true
