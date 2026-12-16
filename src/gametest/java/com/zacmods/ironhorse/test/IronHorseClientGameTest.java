@@ -2050,7 +2050,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int status = stateAt(singleplayer, new BlockPos(x, y, line - 2)).getValue(DepartureBoardBlock.STATUS);
 		log("stalled engine: stalled %s, board status %d".formatted(stalled, status));
 		check(stalled && status == DepartureBoardBlock.LATE, "an automatic engine with no fuel is stalled and the departure board shows LATE");
-		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x - 1.5, y + 1.2, line - 5.5, x, y + 1, line - 2));
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x - 1.5, y + 1.6, line + 3.5, x, y + 1, line - 2));
 		context.waitTicks(10);
 		cleanScreenshot(context, "51_departure_board_late");
 		server.runCommand("kill @e[tag=ih14]");
@@ -2144,7 +2144,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int dirt = server.computeOnServer(s -> countItem((Container) wagon, Items.DIRT));
 		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
 		check(dirt == 32 && shownAfter == 0, "an empty-hand click sets the loader back to moving everything");
-		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.5, y + 1.4, line - 3.5, x, y + 1, line - 1));
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.5, y + 1.6, line + 3.5, x, y + 1, line - 1));
 		context.waitTicks(10);
 		server.computeOnServer(s -> {
 			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, new LoaderSettings.Settings(Items.COAL, false));
