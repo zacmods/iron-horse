@@ -233,7 +233,8 @@ public final class NeoForgeClientTest {
 			if (!ModEntities.ALL_RAIL_VEHICLES.contains(entity.getType())) {
 				continue;
 			}
-			if (mc.getEntityRenderDispatcher().getRenderer(entity) instanceof RailVehicleRenderer) {
+			Object renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
+			if (renderer instanceof RailVehicleRenderer) {
 				drawn.add(entity.getType());
 			} else {
 				wrong.add(entity.getType());
