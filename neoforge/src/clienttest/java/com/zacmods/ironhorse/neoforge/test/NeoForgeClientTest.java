@@ -137,8 +137,8 @@ public final class NeoForgeClientTest {
 					x += 4;
 				}
 				run(server, "summon zacs_ironhorse:locomotive 4.5 " + Y + " 6.5 {Tags:[\"drive\"],IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}");
-				run(server, "setblock 6 " + Y + " 3 zacs_ironhorse:railway_signal");
-				run(server, "setblock 10 " + Y + " 3 zacs_ironhorse:station_stop_board");
+				run(server, "setblock 6 " + Y + " -3 zacs_ironhorse:railway_signal");
+				run(server, "setblock 10 " + Y + " -3 zacs_ironhorse:station_stop_board");
 				run(server, "tp @a 14 " + (Y + 3) + " -8 facing 14 " + Y + " 0");
 			});
 		});
@@ -188,8 +188,12 @@ public final class NeoForgeClientTest {
 				this.driveEndX = engine.getX();
 				StringBuilder out = new StringBuilder();
 				run(server, "data get entity @e[type=zacs_ironhorse:locomotive,tag=drive,limit=1]", out);
-				String data = out.toString().replaceAll("(?s).*?(IronHorse)", "$1");
-				this.coupledData = data.length() > 400 ? data.substring(0, 400) : data;
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("IronHorse\\w+: [^,}]+").matcher(out);
+				StringBuilder fields = new StringBuilder();
+				while (m.find()) {
+					fields.append(m.group()).append("; ");
+				}
+				this.coupledData = fields.toString();
 			});
 		});
 		step("check the engine moved", 2, mc -> check(this.driveEndX > this.driveStartX + 3,
