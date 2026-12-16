@@ -2129,7 +2129,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		});
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:coal");
 		context.waitTicks(3);
-		clickOn(context, server, x + 0.5, y, line - 3.3, x + 0.5, y + 0.5, line - 1.5);
+		clickOn(context, server, x + 0.5, y, line + 1.8, x + 0.5, y + 0.5, line - 0.2);
 		int shown = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
 		AbstractMinecart wagon = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 0.5);
 		context.waitTicks(40);
@@ -2138,7 +2138,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(got[0] == 32 && got[1] == 0 && shown == 1, "a loader set to coal moves only coal, and shows coal above it");
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		context.waitTicks(3);
-		clickOn(context, server, x + 0.5, y, line - 3.3, x + 0.5, y + 0.5, line - 1.5);
+		clickOn(context, server, x + 0.5, y, line + 1.8, x + 0.5, y + 0.5, line - 0.2);
 		context.waitTicks(40);
 		int dirt = server.computeOnServer(s -> countItem((Container) wagon, Items.DIRT));
 		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
@@ -2169,12 +2169,12 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return true;
 		});
 		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(loader.getX(), y, loader.getZ()));
-		server.runCommand("tp @a %.1f %d %.1f facing %d %d %d".formatted(loader.getX() + 0.5, y, loader.getZ() - 2.2, loader.getX(), y, loader.getZ()));
+		server.runCommand("tp @a %.1f %d %.1f facing %d %d %d".formatted(loader.getX() + 0.5, y, loader.getZ() + 2.8, loader.getX(), y, loader.getZ()));
 		context.waitTicks(5);
 		// sneak-click with an empty hand: wait until full
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		context.getInput().holdKey(options -> options.keyShift);
-		clickOn(context, server, loader.getX() + 0.5, y, loader.getZ() - 2.3, loader.getX() + 0.5, y + 0.5, loader.getZ() + 0.4);
+		clickOn(context, server, loader.getX() + 0.5, y, loader.getZ() + 2.8, loader.getX() + 0.5, y + 0.5, loader.getZ() + 0.8);
 		context.getInput().releaseKey(options -> options.keyShift);
 		boolean hold = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).hold());
 		check(hold, "sneak-clicking a loader sets it to wait until the wagon is full");
