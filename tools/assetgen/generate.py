@@ -7,8 +7,8 @@ import textures as tx
 
 ROOT = sys.argv[1]
 NS = 'zacs_ironhorse'
-ASSETS = os.path.join(ROOT, 'src/main/resources/assets', NS)
-DATA = os.path.join(ROOT, 'src/main/resources/data')
+ASSETS = os.path.join(ROOT, 'common/src/main/resources/assets', NS)
+DATA = os.path.join(ROOT, 'common/src/main/resources/data')
 
 
 def write_json(path, obj):

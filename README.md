@@ -2,7 +2,7 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-A Fabric mod for **Minecraft 26.4** (requires Fabric API, Java 25). MIT licensed.
+For **Minecraft 26.4**, on **Fabric** (with Fabric API) or **NeoForge**. Java 25. MIT licensed.
 The Minecraft 26.3 version lives on the `26.3` branch.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
@@ -284,24 +284,35 @@ of the road. Finish each end of the line with a buffer stop.
 
 ## Building the jar
 
-**Easiest: GitHub Actions (no setup).** Push this folder to a new GitHub repository. The included
-workflow (`.github/workflows/build.yml`) builds on every push. Open the run under the
-**Actions** tab and download the `iron-horse-jar` artifact. The file you want is
-`iron-horse-1.3.0+26.4.jar` (not the `-sources` one).
+**Easiest: GitHub Actions (no setup).** The included workflow (`.github/workflows/build.yml`)
+builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
+artifact. It holds both versions (ignore the `-sources` files):
+
+- `fabric/build/libs/iron-horse-fabric-1.4.0+26.4.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.4.0+26.4.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
-The jar lands in `build/libs/`. `./gradlew runClient` launches a test game with the mod loaded.
+`./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
+
+### Project layout
+
+- `common/` holds the whole mod: blocks, trains, textures, the guide. It is compiled against plain
+  Minecraft, so it can't use anything that only one loader has.
+- `fabric/` and `neoforge/` each hold a small layer that starts the mod on that loader and passes its
+  events on to `common`. The few things the loaders do differently (saved data on chunks and carts,
+  the creative tab, client-to-server messages) go through `common/.../platform/Platform.java`.
 
 ## Publishing on CurseForge
 
 The page text (summary, description, changelog and form settings) is in `CURSEFORGE.md`.
-Upload the jar from the latest **build** run (artifact `iron-horse-jar`), with the icon
-`src/main/resources/assets/zacs_ironhorse/icon.png` and the images in `docs/screenshots` for the gallery.
-Fabric API is a required dependency.
+Upload both jars from the latest **build** run (artifact `iron-horse-jars`) as separate files of
+the same project: the Fabric one tagged **Fabric** (Fabric API is a required dependency), the
+NeoForge one tagged **NeoForge**. The icon is `common/src/main/resources/assets/zacs_ironhorse/icon.png`
+and the gallery images are in `docs/screenshots`.
 
 ## Automated in-game test
 
-`src/gametest` holds a Fabric client game test that starts the real game, builds a small railway,
+`fabric/src/gametest` holds a Fabric client game test that starts the real game, builds a small railway,
 couples a five-car train, drives it with real key presses and takes screenshots. It checks that:
 
 - every mixin applies;
@@ -311,7 +322,15 @@ couples a five-car train, drives it with real key presses and takes screenshots.
 
 It runs on GitHub Actions on pull requests, on pushes to the `gametest` branch, and from the Actions
 tab (**in-game test**, then **Run workflow**). Results print in the log with an `IRONHORSE-TEST`
-prefix, and the screenshots are attached to the run. Locally: `./gradlew runClientGameTest`.
+prefix, and the screenshots are attached to the run. Locally: `./gradlew :fabric:runClientGameTest`.
+
+The NeoForge version has a shorter check, `neoforge/src/clienttest`: it makes a world, sets out every
+vehicle and checks Iron Horse draws them, checks the guide, creative tab and coupling data, and
+drives an engine with real key presses. Run it from the Actions tab (**neoforge client test**), or
+locally with `./gradlew :neoforge:runClientTest`. Results print with an `IRONHORSE-NEO` prefix.
+
+The **dedicated server** workflow runs a real server for both loaders: every block and vehicle, a
+train running with nobody online, and carrying on after a restart.
 
 ## Regenerating the art
 
@@ -323,8 +342,8 @@ cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
 python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock.py ../..
-python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 guide.py ../..
-python3 sounds.py ../../src/main/resources/assets/zacs_ironhorse/sounds
+python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 guide.py ../..
+python3 sounds.py ../../common/src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
 `preview.py` renders block models to PNG without starting the game.
@@ -339,8 +358,8 @@ python3 sounds.py ../../src/main/resources/assets/zacs_ironhorse/sounds
 ## Project layout
 
 ```
-src/main/java/com/zacmods/ironhorse/
-  IronHorse.java              mod entry point
+common/src/main/java/com/zacmods/ironhorse/
+  IronHorse.java              shared start-up and event handlers
   entity/LocomotiveEntity     the engines (steam, diesel, electric): throttle, fuel, smoke, sound, HUD
   entity/PaintableMinecart    engines and coaches that take paint
   train/Paints                which dye gives which paint
@@ -358,11 +377,16 @@ src/main/java/com/zacmods/ironhorse/
   mixin/AbstractMinecartMixin hooks every minecart into couplings
   network/                    driver key input, client to server
   registry/                   blocks, items, entity, sounds, data attachment
-src/client/java/com/zacmods/ironhorse/client/IronHorseClient   renderers, cab view, key forwarding
-src/gametest/                                           automated in-game test
+  client/IronHorseClient      renderers, cab view, key forwarding
+  platform/                   the few things Fabric and NeoForge do differently
+common/src/main/resources/                              art, data, mixin config
+fabric/src/main/java/.../fabric/                        starts the mod on Fabric (fabric.mod.json)
+fabric/src/gametest/                                    automated in-game test (Fabric)
+neoforge/src/main/java/.../neoforge/                    starts the mod on NeoForge (neoforge.mods.toml)
+neoforge/src/clienttest/                                client check for NeoForge
 tools/assetgen/                                         scripts that generate the art and data
-src/main/resources/assets/zacs_ironhorse/                    models, textures, sounds, lang
-src/main/resources/data/                                recipes, loot tables, tags
+common/src/main/resources/assets/zacs_ironhorse/             models, textures, sounds, lang
+common/src/main/resources/data/                         recipes, loot tables, tags
 ```
 
 All textures, models and sounds are original and were generated procedurally for this mod.

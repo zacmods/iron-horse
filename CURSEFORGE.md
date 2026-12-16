@@ -12,10 +12,10 @@
 | License | MIT |
 | Distribution | Allow |
 | Game version | 26.4 (the 26.3 build is a separate file, from the `26.3` branch) |
-| Mod loader | Fabric |
+| Mod loader | Fabric for the Fabric file, NeoForge for the NeoForge file (two files on one project) |
 | Java | 25 |
 | Environment | Client and Server (both needed) |
-| Relations | Fabric API: Required Dependency |
+| Relations | Fabric file: Fabric API, Required Dependency. NeoForge file: none |
 | Gallery | the images in `docs/screenshots` |
 
 ## Summary
@@ -72,12 +72,16 @@ Sit in the cab and drive: **W** and **S** step the throttle through 5 forward an
 Every recipe is listed in the Railway Guide. Lost it? A book and a rail make another.
 
 ## Requirements
-- Fabric Loader and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
+- **Fabric:** Fabric Loader and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
+- **NeoForge:** NeoForge for 26.4 (nothing else needed)
 - Java 25
 - Install on both the client and the server.
 ```
 
 ## Changelog
+
+### 1.4.0 for NeoForge
+- The first NeoForge version, with everything in 1.4.0 (below). Same blocks, trains and features as the Fabric version.
 
 ### 1.4.0
 - Loading runs: an automatic train with more goods wagons than chutes edges forward one wagon at a time, so one loader can fill a whole train.
