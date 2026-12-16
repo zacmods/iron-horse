@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.MixinEnvironment;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.core.component.DataComponents;
@@ -48,6 +49,11 @@ import com.zacmods.ironhorse.block.RailwaySignalBlock;
 import com.zacmods.ironhorse.train.LeverLinks;
 import com.zacmods.ironhorse.train.StationNames;
 import com.zacmods.ironhorse.train.TrainChunkLoading;
+import com.zacmods.ironhorse.train.Couplings;
+import com.zacmods.ironhorse.train.LoaderSettings;
+import com.zacmods.ironhorse.block.StopBoardBlock;
+import com.zacmods.ironhorse.block.DepartureBoardBlock;
+import com.zacmods.ironhorse.entity.TenderWagonEntity;
 import com.zacmods.ironhorse.block.LuggageTrolleyBlockEntity;
 import com.zacmods.ironhorse.block.MilkChurnsBlock;
 import com.zacmods.ironhorse.block.PlatformCanopyBlock;
@@ -248,6 +254,13 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.turntableTest(context, singleplayer, x, y, z + 134);
 			this.linesideTest(context, singleplayer, x, y, z + 150);
 			this.stationDressingTest(context, singleplayer, x, y, z + 170);
+			this.tenderTest(context, singleplayer, x, y, z + 200);
+			this.stopBoardTest(context, singleplayer, x, y, z + 206);
+			this.stalledTest(context, singleplayer, x, y, z + 214);
+			this.loadingRunTest(context, singleplayer, x, y, z + 222);
+			this.chuteFilterTest(context, singleplayer, x, y, z + 230);
+			this.waitUntilFullTest(context, singleplayer, x, y, z + 238);
+			server.runCommand("kill @e[tag=ih14]");
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
 			this.stationAfterReloadTest(context, singleplayer);
@@ -761,6 +774,17 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int total = 0;
 		for (int i = 0; i < container.getContainerSize(); i++) {
 			total += container.getItem(i).getCount();
+		}
+		return total;
+	}
+
+	private static int countItem(Container container, Item item) {
+		int total = 0;
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack stack = container.getItem(i);
+			if (stack.is(item)) {
+				total += stack.getCount();
+			}
 		}
 		return total;
 	}
@@ -1934,6 +1958,244 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		server.runCommand("kill @e[tag=ih_far_train]");
 		context.waitTicks(5);
+	}
+
+
+	// ---------------------------------------------------------------- 1.4.0
+
+	/** Summons a vehicle tagged for clearing up later, and returns it. */
+	private static AbstractMinecart summonCart(TestSingleplayerContext singleplayer, String type, double x, int y, double z) {
+		return singleplayer.getServer().computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			s.getCommands().performPrefixedCommand(
+					s.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+					"summon zacs_ironhorse:%s %.2f %d %.2f {Tags:[\\"ih14\\",\\"ih14_new\\"]}".formatted(type, x, y, z));
+			List<AbstractMinecart> found = level.getEntitiesOfClass(AbstractMinecart.class, new AABB(x - 1, y - 1, z - 1, x + 1, y + 2, z + 1),
+					c -> c.entityTags().contains("ih14_new"));
+			AbstractMinecart cart = found.get(0);
+			cart.removeTag("ih14_new");
+			return cart;
+		});
+	}
+
+	/** An engine only takes fuel from a tender: a coal wagon, not a goods wagon carrying coal. */
+	private void tenderTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 2, y, line, x + 16, y, line));
+		LocomotiveEntity cargoEngine = (LocomotiveEntity) summonCart(singleplayer, "locomotive", x + 3.5, y, line + 0.5);
+		AbstractMinecart goods = summonCart(singleplayer, "goods_wagon", x + 1.8, y, line + 0.5);
+		LocomotiveEntity tenderEngine = (LocomotiveEntity) summonCart(singleplayer, "locomotive", x + 12.5, y, line + 0.5);
+		AbstractMinecart tender = summonCart(singleplayer, "coal_wagon", x + 10.8, y, line + 0.5);
+		server.computeOnServer(s -> {
+			Couplings.couple(cargoEngine, goods);
+			Couplings.couple(tenderEngine, tender);
+			fill((Container) goods, Items.COAL, 1);
+			((Container) tender).setItem(0, new ItemStack(Items.COAL, 10));
+			return true;
+		});
+		context.waitTicks(60);
+		int[] result = server.computeOnServer(s -> new int[] {
+				countItems((Container) goods), cargoEngine.getFuel(), countItems((Container) tender), tenderEngine.getFuel()});
+		log("tender: goods wagon coal %d, its engine fuel %d; coal wagon coal %d, its engine fuel %d".formatted(result[0], result[1], result[2], result[3]));
+		check(tender instanceof TenderWagonEntity && ((Container) tender).getContainerSize() == TenderWagonEntity.SIZE, "the coal wagon has 9 slots of storage");
+		check(result[0] == 64 && result[1] == 0, "an engine leaves the coal in a goods wagon behind it alone (cargo, not fuel)");
+		check(result[2] < 10 && result[3] > 0, "an engine takes fuel from the coal wagon behind it");
+	}
+
+	/** A stop board belongs to the track beside it; a one-way board only stops trains coming at its front. */
+	private void stopBoardTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		// two tracks side by side; the board is beside the second one
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 40, y, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line + 1, x + 40, y, line + 1));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_stop_board[facing=north]".formatted(x + 12, y, line + 2));
+		LocomotiveEntity engine = (LocomotiveEntity) summonCart(singleplayer, "diesel_shunter", x + 0.5, y, line + 0.5);
+		server.computeOnServer(s -> {
+			engine.addFuelUnits(20000);
+			engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0));
+			return true;
+		});
+		context.waitTicks(100);
+		double passed = server.computeOnServer(s -> engine.getX());
+		log("stop board on the next track: engine at x %.1f (board at %d)".formatted(passed, x + 12));
+		check(passed > x + 20, "a train runs past a stop board that belongs to the next track");
+
+		boolean[] oneWay = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			BlockPos board = new BlockPos(x + 30, y, line - 1);
+			level.setBlock(board, ModBlocks.STATION_STOP_BOARD.defaultBlockState()
+					.setValue(StopBoardBlock.FACING, Direction.WEST).setValue(StopBoardBlock.ONE_WAY, true), 3);
+			BlockState state = level.getBlockState(board);
+			net.minecraft.world.phys.Vec3 at = new net.minecraft.world.phys.Vec3(x + 29.5, y, line + 0.5);
+			return new boolean[] {
+					StopBoardBlock.appliesTo(level, board, state, at, 1, 0),   // heading east, towards its front
+					StopBoardBlock.appliesTo(level, board, state, at, -1, 0)}; // heading west, at its back
+		});
+		check(oneWay[0] && !oneWay[1], "a one-way stop board stops trains heading towards its front only");
+		server.runCommand("kill @e[tag=ih14]");
+	}
+
+	/** An automatic engine out of fuel is stalled: the departure board says LATE. */
+	private void stalledTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 20, y, line));
+		LocomotiveEntity engine = (LocomotiveEntity) summonCart(singleplayer, "locomotive", x + 10.5, y, line + 0.5);
+		server.computeOnServer(s -> engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0)));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:departure_board[facing=south]".formatted(x, y, line - 2));
+		context.waitTicks(30);
+		boolean stalled = server.computeOnServer(s -> engine.isStalled());
+		int status = stateAt(singleplayer, new BlockPos(x, y, line - 2)).getValue(DepartureBoardBlock.STATUS);
+		log("stalled engine: stalled %s, board status %d".formatted(stalled, status));
+		check(stalled && status == DepartureBoardBlock.LATE, "an automatic engine with no fuel is stalled and the departure board shows LATE");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x - 1.5, y + 1.2, line - 5.5, x, y + 1, line - 2));
+		context.waitTicks(10);
+		cleanScreenshot(context, "51_departure_board_late");
+		server.runCommand("kill @e[tag=ih14]");
+	}
+
+	/** Builds an automatic train: an engine and goods wagons behind it, each wagon all but one slot full. */
+	private List<AbstractMinecart> goodsTrain(TestSingleplayerContext singleplayer, int x, int y, int line, int wagons) {
+		List<AbstractMinecart> train = new java.util.ArrayList<>();
+		LocomotiveEntity engine = (LocomotiveEntity) summonCart(singleplayer, "diesel_shunter", x + 0.5 + wagons * 1.7, y, line + 0.5);
+		train.add(engine);
+		for (int k = 1; k <= wagons; k++) {
+			train.add(summonCart(singleplayer, "goods_wagon", x + 0.5 + (wagons - k) * 1.7, y, line + 0.5));
+		}
+		singleplayer.getServer().computeOnServer(s -> {
+			for (int k = 1; k < train.size(); k++) {
+				Couplings.couple(train.get(k - 1), train.get(k));
+				Container wagon = (Container) train.get(k);
+				for (int slot = 0; slot < wagon.getContainerSize() - 1; slot++) {
+					wagon.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+				}
+			}
+			engine.addFuelUnits(20000);
+			return true;
+		});
+		return train;
+	}
+
+	/** One loader fills a three-wagon train: the train edges forward a wagon at a time. */
+	private void loadingRunTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x + 20, y + 2, line - 5));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 60, y, line));
+		int board = x + 30;
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_stop_board[facing=south]".formatted(board, y, line - 1));
+		// The engine stops about a block past where it sees the board; the first wagon is 1.7 behind it.
+		BlockPos loader = new BlockPos(board - 3, y, line - 1);
+		server.runCommand("setblock %d %d %d minecraft:chest".formatted(loader.getX(), y, line - 2));
+		server.computeOnServer(s -> {
+			fill(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(loader.getX(), y, line - 2)), Items.COAL, 4);
+			return true;
+		});
+		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(loader.getX(), y, loader.getZ()));
+		List<AbstractMinecart> train = goodsTrain(singleplayer, x, y, line, 3);
+		server.computeOnServer(s -> ((LocomotiveEntity) train.get(0)).toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0)));
+		int[] coal = new int[3];
+		for (int wait = 0; wait < 60; wait++) {
+			context.waitTicks(20);
+			coal = server.computeOnServer(s -> new int[] {
+					countItem((Container) train.get(1), Items.COAL), countItem((Container) train.get(2), Items.COAL),
+					countItem((Container) train.get(3), Items.COAL)});
+			if (coal[0] == 64 && coal[1] == 64 && coal[2] == 64) {
+				break;
+			}
+		}
+		context.waitTicks(80);
+		double leftAt = server.computeOnServer(s -> train.get(0).getX());
+		log("loading run: coal in wagons %s; engine now at x %.1f (board at %d)".formatted(java.util.Arrays.toString(coal), leftAt, board));
+		check(coal[0] == 64 && coal[1] == 64 && coal[2] == 64, "one loader fills every wagon: the train edges forward a wagon at a time");
+		check(leftAt > board + 6, "after the last wagon the train sets off again");
+		server.runCommand("kill @e[tag=ih14]");
+	}
+
+	/** A loader set to coal moves only coal, and shows coal above its gantry; clicking with an empty hand clears it. */
+	private void chuteFilterTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 8, y, line));
+		BlockPos loader = new BlockPos(x, y, line - 1);
+		server.runCommand("setblock %d %d %d minecraft:chest".formatted(x, y, line - 2));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(x, y, line - 1));
+		server.computeOnServer(s -> {
+			Container chest = containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x, y, line - 2));
+			chest.setItem(0, new ItemStack(Items.DIRT, 32));
+			chest.setItem(1, new ItemStack(Items.COAL, 32));
+			return true;
+		});
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:coal");
+		context.waitTicks(3);
+		clickOn(context, server, x + 0.5, y, line - 3.3, x + 0.5, y + 0.5, line - 1.5);
+		int shown = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
+		AbstractMinecart wagon = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 0.5);
+		context.waitTicks(40);
+		int[] got = server.computeOnServer(s -> new int[] {countItem((Container) wagon, Items.COAL), countItem((Container) wagon, Items.DIRT)});
+		log("filter: wagon has %d coal, %d dirt; item shown %d".formatted(got[0], got[1], shown));
+		check(got[0] == 32 && got[1] == 0 && shown == 1, "a loader set to coal moves only coal, and shows coal above it");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		context.waitTicks(3);
+		clickOn(context, server, x + 0.5, y, line - 3.3, x + 0.5, y + 0.5, line - 1.5);
+		context.waitTicks(40);
+		int dirt = server.computeOnServer(s -> countItem((Container) wagon, Items.DIRT));
+		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
+		check(dirt == 32 && shownAfter == 0, "an empty-hand click sets the loader back to moving everything");
+		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.5, y + 1.4, line - 3.5, x, y + 1, line - 1));
+		context.waitTicks(10);
+		server.computeOnServer(s -> {
+			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, new LoaderSettings.Settings(Items.COAL, false));
+			return true;
+		});
+		context.waitTicks(5);
+		cleanScreenshot(context, "52_loader_filter");
+		server.runCommand("kill @e[tag=ih14]");
+	}
+
+	/** A loader set to wait keeps an automatic train until its wagon is full, however long that takes. */
+	private void waitUntilFullTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x + 20, y + 2, line - 5));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 60, y, line));
+		int board = x + 30;
+		server.runCommand("setblock %d %d %d zacs_ironhorse:station_stop_board[facing=south]".formatted(board, y, line - 1));
+		BlockPos loader = new BlockPos(board - 3, y, line - 1);
+		BlockPos chestPos = new BlockPos(loader.getX(), y, line - 2);
+		server.runCommand("setblock %d %d %d minecraft:chest".formatted(chestPos.getX(), y, chestPos.getZ()));
+		server.computeOnServer(s -> {
+			containerAt(singleplayer.getConnection().getServerLevel(), chestPos).setItem(0, new ItemStack(Items.COAL, 10));
+			return true;
+		});
+		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(loader.getX(), y, loader.getZ()));
+		server.runCommand("tp @a %.1f %d %.1f facing %d %d %d".formatted(loader.getX() + 0.5, y, loader.getZ() - 2.2, loader.getX(), y, loader.getZ()));
+		context.waitTicks(5);
+		// sneak-click with an empty hand: wait until full
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		context.getInput().holdKey(options -> options.keyShift);
+		clickOn(context, server, loader.getX() + 0.5, y, loader.getZ() - 2.3, loader.getX() + 0.5, y + 0.5, loader.getZ() + 0.4);
+		context.getInput().releaseKey(options -> options.keyShift);
+		boolean hold = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).hold());
+		check(hold, "sneak-clicking a loader sets it to wait until the wagon is full");
+		List<AbstractMinecart> train = goodsTrain(singleplayer, x, y, line, 1);
+		server.computeOnServer(s -> ((LocomotiveEntity) train.get(0)).toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0)));
+		// arrive (about 4 s), the usual 8 s at the station, then well past when it would have left
+		context.waitTicks(560);
+		double stillAt = server.computeOnServer(s -> train.get(0).getX());
+		int coalWaiting = server.computeOnServer(s -> countItem((Container) train.get(1), Items.COAL));
+		server.computeOnServer(s -> {
+			containerAt(singleplayer.getConnection().getServerLevel(), chestPos).setItem(1, new ItemStack(Items.COAL, 64));
+			return true;
+		});
+		context.waitTicks(200);
+		double after = server.computeOnServer(s -> train.get(0).getX());
+		int coalAfter = server.computeOnServer(s -> countItem((Container) train.get(1), Items.COAL));
+		log("wait until full: after 28 s x %.1f with %d coal; after topping up x %.1f with %d coal (board at %d)".formatted(
+				stillAt, coalWaiting, after, coalAfter, board));
+		check(stillAt < board + 2 && coalWaiting == 10, "a train waits at a loader set to wait while its wagon isn't full");
+		check(coalAfter == 64 && after > board + 6, "once the wagon is full the train leaves");
+		server.runCommand("kill @e[tag=ih14]");
 	}
 
 
