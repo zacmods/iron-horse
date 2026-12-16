@@ -10,3 +10,10 @@ pluginManagement {
 }
 
 rootProject.name = 'iron-horse'
+
+// common:   the game code shared by both versions (compiled against plain Minecraft)
+// fabric:   the Fabric version, plus the in-game test suite
+// neoforge: the NeoForge version
+include('common')
+include('fabric')
+include('neoforge')

@@ -1,79 +1,60 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
 
-base {
-	archivesName = project.archives_base_name
+subprojects {
+	apply plugin: 'java'
+
+	version = rootProject.version
+	group = rootProject.group
+
+	java {
+		toolchain.languageVersion = JavaLanguageVersion.of(25)
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		it.options.release = 25
+		it.options.encoding = 'UTF-8'
+	}
 }
 
-repositories {
-	// Loom adds the repositories needed for Minecraft and Fabric automatically.
-}
-
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"zacs_ironhorse" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+// The two loader versions compile the shared code straight from common's folders, so each
+// jar holds the whole mod. common is still compiled on its own, against plain Minecraft,
+// which proves it does not use anything from either loader.
+configure([project(':fabric'), project(':neoforge')]) {
+	sourceSets {
+		main {
+			java.srcDir(rootProject.file('common/src/main/java'))
+			resources.srcDir(rootProject.file('common/src/main/resources'))
 		}
 	}
-}
 
-// Automated in-game tests (src/gametest). They never ship in the mod jar.
-// Run locally with ./gradlew runClientGameTest; CI runs them via .github/workflows/gametest.yml.
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "zacs_ironhorse-test"
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true // Setting this to true agrees to the Minecraft EULA, needed to start the test world.
+	base {
+		archivesName = "${rootProject.archives_base_name}-${project.name}"
 	}
-}
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+	java {
+		withSourcesJar()
 	}
-}
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-	it.options.encoding = "UTF-8"
-}
-
-java {
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
-
-	from("LICENSE") {
-		rename { "${it}_$projectName" }
+	jar {
+		from(rootProject.file('LICENSE')) {
+			rename { "${it}_${rootProject.archives_base_name}" }
+		}
 	}
-}
 
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			from components.java
+	processResources {
+		def props = [
+				version                      : project.version,
+				description                  : rootProject.mod_description,
+				minecraft_version_range      : rootProject.minecraft_version_range,
+				neoforge_version             : rootProject.neoforge_version,
+				neoforge_loader_version_range: rootProject.neoforge_loader_version_range,
+		]
+		inputs.properties(props)
+		filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+			expand props
 		}
 	}
 }

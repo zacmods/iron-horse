@@ -31,7 +31,7 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: run client game test
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee gametest-output.txt; exit ${PIPESTATUS[0]}
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :fabric:runClientGameTest --stacktrace 2>&1 | tee gametest-output.txt; exit ${PIPESTATUS[0]}
       - name: report warnings and errors mentioning the mod
         if: ${{ !cancelled() }}
         run: |

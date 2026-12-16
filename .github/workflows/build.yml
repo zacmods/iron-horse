@@ -25,28 +25,46 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
-      - name: check the jar
+      - name: check the jars
         run: |
-          ls -la build/libs
-          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
-          echo "jar: $JAR"
-          mkdir -p jarcheck && cd jarcheck && unzip -q -o "../$JAR"
-          cat fabric.mod.json
+          ls -la fabric/build/libs neoforge/build/libs
           fail=0
-          grep -q '"id": "zacs_ironhorse"' fabric.mod.json || { echo "FAIL mod id"; fail=1; }
-          grep -q '"version": "1.4.0+26.4"' fabric.mod.json || { echo "FAIL version"; fail=1; }
-          grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
-          ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
-          if grep -rIil "private-name" . ; then echo "FAIL real name found"; fail=1; fi
-          if grep -rIl --include=*.json '"ironhorse:\|/ironhorse/' . ; then echo "FAIL old mod id found"; fail=1; fi
-          if ls assets/ironhorse data/ironhorse com/ironhorse 2>/dev/null; then echo "FAIL old folders"; fail=1; fi
-          if grep -rIil "modrinth" . ; then echo "FAIL modrinth mention"; fail=1; fi
-          ls assets/zacs_ironhorse/icon.png
-          echo "classes: $(find com/zacmods -name '*.class' | wc -l)  files: $(find . -type f | wc -l)"
+          for L in fabric neoforge; do
+            JAR=$(ls $L/build/libs/iron-horse-$L-*.jar | grep -v sources | head -1)
+            echo "==== $JAR"
+            rm -rf jarcheck && mkdir -p jarcheck && (cd jarcheck && unzip -q -o "../$JAR")
+            cd jarcheck
+            if [ $L = fabric ]; then
+              cat fabric.mod.json
+              grep -q '"id": "zacs_ironhorse"' fabric.mod.json || { echo "FAIL mod id"; fail=1; }
+              grep -q '"version": "1.4.0+26.4"' fabric.mod.json || { echo "FAIL version"; fail=1; }
+              grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
+              [ -f META-INF/services/com.zacmods.ironhorse.platform.Platform ] && grep -q FabricPlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
+              if find . -path '*neoforge*' | grep -q .; then echo "FAIL NeoForge files in the Fabric jar"; fail=1; fi
+            else
+              cat META-INF/neoforge.mods.toml
+              grep -q 'modId = "zacs_ironhorse"' META-INF/neoforge.mods.toml || { echo "FAIL mod id"; fail=1; }
+              grep -q 'version = "1.4.0+26.4"' META-INF/neoforge.mods.toml || { echo "FAIL version"; fail=1; }
+              grep -q 'authors = "ZacMods"' META-INF/neoforge.mods.toml || { echo "FAIL author"; fail=1; }
+              if grep -q '\${' META-INF/neoforge.mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
+              grep -q NeoForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
+              if [ -f fabric.mod.json ] || find . -path '*/fabric/*' | grep -q .; then echo "FAIL Fabric files in the NeoForge jar"; fail=1; fi
+            fi
+            ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
+            if grep -rIil "private-name" . ; then echo "FAIL real name found"; fail=1; fi
+            if grep -rIl --include=*.json '"ironhorse:\|/ironhorse/' . ; then echo "FAIL old mod id found"; fail=1; fi
+            if ls assets/ironhorse data/ironhorse com/ironhorse 2>/dev/null; then echo "FAIL old folders"; fail=1; fi
+            if grep -rIil "modrinth" . ; then echo "FAIL modrinth mention"; fail=1; fi
+            ls assets/zacs_ironhorse/icon.png zacs_ironhorse.mixins.json || fail=1
+            echo "classes: $(find com/zacmods -name '*.class' | wc -l)  files: $(find . -type f | wc -l)"
+            cd ..
+          done
           [ $fail -eq 0 ] && echo "JAR CHECKS PASSED"
           exit $fail
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: iron-horse-jar
-          path: build/libs/
+          name: iron-horse-jars
+          path: |
+            fabric/build/libs/
+            neoforge/build/libs/

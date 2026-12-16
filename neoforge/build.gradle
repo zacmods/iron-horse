@@ -1,0 +1,25 @@
+plugins {
+	id 'net.neoforged.moddev'
+}
+
+neoForge {
+	version = neoforge_version
+
+	runs {
+		client {
+			client()
+			gameDirectory = file('run/client')
+		}
+		server {
+			server()
+			gameDirectory = file('run')
+			programArgument '--nogui'
+		}
+	}
+
+	mods {
+		"zacs_ironhorse" {
+			sourceSet sourceSets.main
+		}
+	}
+}

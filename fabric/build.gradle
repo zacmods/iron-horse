@@ -1,0 +1,29 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+loom {
+	mods {
+		"zacs_ironhorse" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// Automated in-game tests (src/gametest). They never ship in the mod jar.
+// Run locally with ./gradlew :fabric:runClientGameTest; CI runs them via .github/workflows/gametest.yml.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "zacs_ironhorse-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true // Setting this to true agrees to the Minecraft EULA, needed to start the test world.
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}

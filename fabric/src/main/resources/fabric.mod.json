@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "zacs_ironhorse",
+	"version": "${version}",
+	"name": "Iron Horse",
+	"description": "Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and freight, signals, stations, automatic running and an in-game Railway Guide.",
+	"authors": [
+		"ZacMods"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/zacs_ironhorse/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zacmods.ironhorse.fabric.IronHorseFabric"
+		],
+		"client": [
+			"com.zacmods.ironhorse.fabric.IronHorseFabricClient"
+		]
+	},
+	"mixins": [
+		"zacs_ironhorse.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
