@@ -8,7 +8,7 @@ on:
 
 jobs:
   client:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p neoforge/run/clienttest
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nnarrator:0\nrenderDistance:8\nsoundCategory_master:0.0\n' > neoforge/run/clienttest/options.txt
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 30m ./gradlew :neoforge:runClientTest --stacktrace 2>&1 | tee client-output.txt || true
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 20m ./gradlew :neoforge:runClientTest --stacktrace 2>&1 | tee client-output.txt || true
       - name: results
         if: ${{ !cancelled() }}
         run: |
