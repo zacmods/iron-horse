@@ -8,7 +8,7 @@ modId = "zacs_ironhorse"
 version = "${version}"
 displayName = "Iron Horse"
 displayURL = "https://github.com/zacmods/iron-horse"
-logoFile = "assets/zacs_ironhorse/icon.png"
+iconFile = "assets/zacs_ironhorse/icon.png"
 authors = "ZacMods"
 description = '''${description}'''
 

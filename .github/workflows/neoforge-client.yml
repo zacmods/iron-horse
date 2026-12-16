@@ -1,0 +1,54 @@
+# Starts the NeoForge client with a small test add-on (neoforge/src/clienttest) that makes a
+# world, sets out every vehicle, couples two cars, drives an engine and takes screenshots.
+name: neoforge client test
+on:
+  workflow_dispatch:
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Cache Gradle downloads
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: install virtual display and graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers imagemagick
+      - name: run the client test
+        run: |
+          mkdir -p neoforge/run/clienttest
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nnarrator:0\nrenderDistance:8\nsoundCategory_master:0.0\n' > neoforge/run/clienttest/options.txt
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 30m ./gradlew :neoforge:runClientTest --stacktrace 2>&1 | tee client-output.txt || true
+      - name: results
+        if: ${{ !cancelled() }}
+        run: |
+          grep -E "IRONHORSE-NEO" client-output.txt || true
+          echo "---- warnings/errors mentioning zacs_ironhorse ----"
+          grep -iE "(WARN|ERROR|Exception).*zacs_ironhorse|zacs_ironhorse.*(missing|unable|failed|couldn't|invalid)" client-output.txt | head -60 || true
+          echo "---- exceptions ----"
+          grep -E "Exception|\\bat com\\.zacmods" client-output.txt | head -40 || true
+          grep -q "IRONHORSE-NEO: ALL .* CHECKS PASSED" client-output.txt
+      - name: print screenshots into the log
+        if: ${{ !cancelled() }}
+        run: |
+          for f in $(find neoforge/run/clienttest/screenshots -name '*.png' 2>/dev/null | sort); do
+            name=$(basename "$f" .png)
+            convert "$f" -resize 1280x -quality 82 "/tmp/$name.jpg"
+            echo "=====BEGIN-SCREENSHOT $name====="
+            base64 -w 4000 "/tmp/$name.jpg"
+            echo "=====END-SCREENSHOT $name====="
+          done
+      - name: upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: neoforge-client-screenshots
+          path: neoforge/run/clienttest/screenshots/*.png

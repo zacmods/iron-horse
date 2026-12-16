@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "zacs_ironhorse_test"
+version = "1.0.0"
+displayName = "Iron Horse NeoForge client test"
+description = '''Starts a world, checks Iron Horse on the NeoForge client, takes screenshots and quits. Never shipped.'''
+
+[[dependencies.zacs_ironhorse_test]]
+modId = "zacs_ironhorse"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"

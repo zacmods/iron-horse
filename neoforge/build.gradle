@@ -23,3 +23,37 @@ neoForge {
 		}
 	}
 }
+
+// A small client test for the NeoForge version (src/clienttest). It never ships in the mod jar.
+// Run with ./gradlew :neoforge:runClientTest; CI runs it via .github/workflows/neoforge-client.yml.
+sourceSets {
+	clienttest {
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+}
+
+neoForge {
+	addModdingDependenciesTo(sourceSets.clienttest)
+
+	mods {
+		"zacs_ironhorse_test" {
+			sourceSet sourceSets.clienttest
+		}
+	}
+
+	runs {
+		server {
+			loadedMods = [mods.zacs_ironhorse]
+		}
+		client {
+			loadedMods = [mods.zacs_ironhorse]
+		}
+		clientTest {
+			client()
+			sourceSet = sourceSets.clienttest
+			loadedMods = [mods.zacs_ironhorse, mods.zacs_ironhorse_test]
+			gameDirectory = file('run/clienttest')
+		}
+	}
+}
