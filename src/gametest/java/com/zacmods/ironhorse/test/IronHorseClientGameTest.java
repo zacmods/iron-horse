@@ -1969,7 +1969,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			ServerLevel level = singleplayer.getConnection().getServerLevel();
 			s.getCommands().performPrefixedCommand(
 					s.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
-					"summon zacs_ironhorse:%s %.2f %d %.2f {Tags:[\\"ih14\\",\\"ih14_new\\"]}".formatted(type, x, y, z));
+					"summon zacs_ironhorse:%s %.2f %d %.2f {Tags:[\"ih14\",\"ih14_new\"]}".formatted(type, x, y, z));
 			List<AbstractMinecart> found = level.getEntitiesOfClass(AbstractMinecart.class, new AABB(x - 1, y - 1, z - 1, x + 1, y + 2, z + 1),
 					c -> c.entityTags().contains("ih14_new"));
 			AbstractMinecart cart = found.get(0);
