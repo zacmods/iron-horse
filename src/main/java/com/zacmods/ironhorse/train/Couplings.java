@@ -8,7 +8,9 @@ import java.util.UUID;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.registry.ModAttachments;
 import com.zacmods.ironhorse.registry.ModEntities;
@@ -120,8 +123,31 @@ public final class Couplings {
 	 * steered once per game tick in {@link #steerFollowers}, after every cart has moved.
 	 */
 	public static void tick(AbstractMinecart cart) {
-		if (cart.level() instanceof ServerLevel && leaderId(cart) != null) {
-			FOLLOWERS.add(cart);
+		if (cart.level() instanceof ServerLevel level && isInTrain(cart)) {
+			rerail(level, cart);
+			if (leaderId(cart) != null) {
+				FOLLOWERS.add(cart);
+			}
+		}
+	}
+
+	/**
+	 * Now and then a car ends up a fraction of a block below the rail it was running on. Vanilla
+	 * then looks for the rail in the block underneath, finds none, and the car sits there for
+	 * good. Put a train car that has slipped just under its rail straight back on top of it.
+	 */
+	static void rerail(ServerLevel level, AbstractMinecart cart) {
+		double y = cart.getY();
+		BlockPos at = BlockPos.containing(cart.getX(), y, cart.getZ());
+		if (level.getBlockState(at).is(BlockTags.RAILS) || level.getBlockState(at.below()).is(BlockTags.RAILS)) {
+			return;
+		}
+		BlockPos above = at.above();
+		if (above.getY() - y < 0.25 && level.getBlockState(above).is(BlockTags.RAILS)) {
+			cart.setPos(cart.getX(), above.getY() + 0.0625, cart.getZ());
+			Vec3 v = cart.getDeltaMovement();
+			cart.setDeltaMovement(v.x, 0.0, v.z);
+			IronHorse.LOGGER.info("Put {} back on its rail at {}", cart.getType().getDescriptionId(), above.toShortString());
 		}
 	}
 
