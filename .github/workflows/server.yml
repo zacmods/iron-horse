@@ -33,6 +33,7 @@ jobs:
           generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:dirt","height"\:2},{"block"\:"minecraft\:grass_block","height"\:1}],"biome"\:"minecraft\:plains"}
           online-mode=false
           spawn-protection=0
+          pause-when-empty-seconds=0
           PROPS
           ./gradlew runServer --args="nogui" > server.log 2>&1 &
           PID=$!
@@ -65,7 +66,6 @@ jobs:
             "data merge entity @e[type=zacs_ironhorse:locomotive,x=2,y=$Y,z=0,distance=..2,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}" \
             "data merge entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
           sleep 20
-          python3 tools/ci/rcon.py "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1]" | sed 's/^/DIESEL-NBT /' || true
           python3 tools/ci/rcon.py \
             "data get entity @e[type=zacs_ironhorse:locomotive,x=0,y=-62,z=0,dx=80,dy=4,dz=1,limit=1] Pos" \
             "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] Pos" | tee rcon.out
@@ -85,14 +85,14 @@ jobs:
           sleep 8
           python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west]"
           sleep 2
-          python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west] replace minecraft:air" | sed 's/^/RAILS-MISSING-CHECK /' || true
+          # lay any rails that went missing while the land was loading
+          python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west] replace minecraft:air"
           python3 tools/ci/rcon.py \
             "summon zacs_ironhorse:diesel_shunter 1002.5 $Y 40.5 {Tags:[\"far\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
-          for t in 1 2 3; do sleep 1; python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | sed "s/^/FAR-T$t /"; done
+          sleep 3
           python3 tools/ci/rcon.py "forceload remove 1000 32 1800 48"
-          for t in $(seq 4 2 22); do sleep 2; python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | sed "s/^/FAR-T$t /"; done
+          sleep 20
           python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far1.out
-          python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1]" | sed 's/^/FAR-NBT /' || true
           python3 tools/ci/rcon.py "save-all flush" "stop" || true
           wait || true
           # restart: the train should be woken where it was and carry on
@@ -121,7 +121,6 @@ jobs:
           if grep -qiE "WARN\].*zacs_ironhorse" server.log; then echo "FAIL warnings about the mod"; fail=1; fi
           n=$(grep -c "Test passed" rcon.out || true); echo "vehicle types present: $n of 14"; [ "$n" -ge 14 ] || fail=1
           x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
-          grep -iE "empty for|pausing" server.log | sed 's/^/PAUSE-CHECK /' || true
           echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
           python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
           if grep -qi "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi

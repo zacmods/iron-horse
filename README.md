@@ -131,6 +131,10 @@ things moving in the middle 5 x 5), so a train keeps working its line when nobod
 automatic trains pick up again after the world is reloaded. Turn it off with
 `/gamerule zacs_ironhorse:trains_keep_chunks_loaded false`.
 
+On a dedicated server, Minecraft itself pauses the whole server 60 seconds after the last player
+leaves, and trains stop with it. To keep them running with nobody online, set
+`pause-when-empty-seconds=0` in `server.properties`.
+
 Right-click it with the clock again to switch it off. If you're riding it, pressing W or S takes
 the controls back.
 
