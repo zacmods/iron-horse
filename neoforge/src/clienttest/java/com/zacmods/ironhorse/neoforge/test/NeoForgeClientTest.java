@@ -136,11 +136,15 @@ public final class NeoForgeClientTest {
 					run(server, "summon " + BuiltInRegistries.ENTITY_TYPE.getKey(type) + " " + x + ".5 " + Y + " 0.5 {Tags:[\"stock\"]}");
 					x += 4;
 				}
-				run(server, "summon zacs_ironhorse:locomotive 4.5 " + Y + " 6.5 {Tags:[\"drive\"],IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}");
 				run(server, "setblock 6 " + Y + " -3 zacs_ironhorse:railway_signal");
 				run(server, "setblock 10 " + Y + " -3 zacs_ironhorse:station_stop_board");
 				run(server, "tp @a 14 " + (Y + 3) + " -8 facing 14 " + Y + " 0");
 			});
+		});
+		step("put an engine on the driving line", 40, mc -> {
+			// Summoned once the track has settled, so it sits on the rail.
+			MinecraftServer server = mc.getSingleplayerServer();
+			server.execute(() -> run(server, "summon zacs_ironhorse:locomotive 4.5 " + Y + " 6.5 {Tags:[\"drive\"],IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"));
 		});
 		step("check the stock is drawn by Iron Horse", 2, this::checkRenderers);
 		step("check the guide, the tab and the driver channel", 2, this::checkBasics);
@@ -188,7 +192,7 @@ public final class NeoForgeClientTest {
 				this.driveEndX = engine.getX();
 				StringBuilder out = new StringBuilder();
 				run(server, "data get entity @e[type=zacs_ironhorse:locomotive,tag=drive,limit=1]", out);
-				java.util.regex.Matcher m = java.util.regex.Pattern.compile("IronHorse\\w+: [^,}]+").matcher(out);
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("(IronHorse\\w+|Pos|Motion|OnGround): (\\[[^]]*]|[^,}]+)").matcher(out);
 				StringBuilder fields = new StringBuilder();
 				while (m.find()) {
 					fields.append(m.group()).append("; ");
