@@ -52,6 +52,7 @@ import com.zacmods.ironhorse.registry.ModItems;
 import com.zacmods.ironhorse.registry.ModSounds;
 import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.block.PoweredFacingBlock;
+import com.zacmods.ironhorse.block.StopBoardBlock;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.FreightActivity;
 
@@ -156,6 +157,19 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private static final int FREIGHT_IDLE_TICKS = 20;
 	private boolean bufferBraking;
 	private BlockPos lastBufferStop;
+
+	// Loading runs: edging forward a car length at a time so each goods car comes under a chute.
+	/** Notch used to edge forward. */
+	private static final int CREEP_NOTCH = 1;
+	/** Ticks to stand after each move before checking the chutes again. */
+	private static final int CREEP_SETTLE_TICKS = 24;
+	/** Never edge forward more often than this in one stop (a 64-car train). */
+	private static final int MAX_CREEPS = 64;
+	private boolean creeping;
+	private int creepTicks;
+	private Vec3 creepStart;
+	private int creepNotch;
+	private int creeps;
 
 	// Signals: a red railway signal facing the engine holds it until it turns green.
 	private BlockPos signalHold;
@@ -492,7 +506,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 					BlockPos pos = here.offset(dx, dy, dz);
 					BlockState state = level.getBlockState(pos);
 					if (state.is(ModBlocks.STATION_STOP_BOARD)) {
-						if (!pos.equals(this.lastStopBoard)) {
+						if (!pos.equals(this.lastStopBoard) && StopBoardBlock.appliesTo(level, pos, state, this.position(), ux, uz)) {
 							this.lastStopBoard = pos;
 							// A powered board shows GO: run straight through.
 							if (!state.getValue(PoweredFacingBlock.POWERED)) {
@@ -627,16 +641,39 @@ public class LocomotiveEntity extends PaintableMinecart {
 	}
 
 	private void runAutomatically(ServerLevel level) {
+		if (this.creeping) {
+			this.edgeForward();
+			return;
+		}
 		if (this.dwellTicks > 0) {
 			this.notch = 0;
-			if (this.dwellTicks == 1 && this.freightWaitTicks < MAX_FREIGHT_WAIT_TICKS
-					&& FreightActivity.trainWorkedWithin(this, level.getGameTime(), FREIGHT_IDLE_TICKS)) {
-				// Goods are still going in or out: wait until the loaders have finished.
-				this.freightWaitTicks++;
-				return;
+			if (this.dwellTicks == 1) {
+				long now = level.getGameTime();
+				if (FreightActivity.trainHeld(this, now)) {
+					// A chute set to wait until the wagon is full (or empty): no time limit.
+					return;
+				}
+				if (this.freightWaitTicks < MAX_FREIGHT_WAIT_TICKS
+						&& FreightActivity.trainWorkedWithin(this, now, FREIGHT_IDLE_TICKS)) {
+					// Goods are still going in or out: wait until the loaders have finished.
+					this.freightWaitTicks++;
+					return;
+				}
+				Vec3 travel = this.departureDirection();
+				if (this.creeps < MAX_CREEPS && travel != null && FreightActivity.nextCarWaiting(this, now, travel)) {
+					// Loading run: bring the next goods car under the chute.
+					this.creeping = true;
+					this.creepTicks = 0;
+					this.creepStart = this.position();
+					this.creepNotch = this.departureNotch() > 0 ? CREEP_NOTCH : -CREEP_NOTCH;
+					this.creeps++;
+					this.freightWaitTicks = 0;
+					return;
+				}
 			}
 			if (--this.dwellTicks == 0) {
 				this.freightWaitTicks = 0;
+				this.creeps = 0;
 				if (this.reverseOnDeparture) {
 					this.cruiseNotch = -this.cruiseNotch;
 					this.reverseOnDeparture = false;
@@ -649,6 +686,42 @@ public class LocomotiveEntity extends PaintableMinecart {
 			return;
 		}
 		this.notch = this.cruiseNotch;
+	}
+
+	/** The notch the engine will leave on: the cruise notch, turned round at a terminus. */
+	private int departureNotch() {
+		return this.reverseOnDeparture ? -this.cruiseNotch : this.cruiseNotch;
+	}
+
+	/** Which way the engine will move when it leaves, or null if it has no heading yet. */
+	private Vec3 departureDirection() {
+		if (!this.hasHeading) {
+			return null;
+		}
+		double sign = this.departureNotch() >= 0 ? 1.0 : -1.0;
+		return new Vec3(this.headingX * sign, 0.0, this.headingZ * sign);
+	}
+
+	/** Moves one car length at a crawl, then stops and lets the chutes work the next car. */
+	private void edgeForward() {
+		Vec3 from = this.creepStart;
+		double dx = this.getX() - from.x;
+		double dz = this.getZ() - from.z;
+		// Give up after 10 seconds if the train can't move (no fuel, blocked, off the rails).
+		if (++this.creepTicks < 200 && dx * dx + dz * dz < (Couplings.SPACING - 0.25) * (Couplings.SPACING - 0.25)) {
+			this.notch = this.creepNotch;
+			return;
+		}
+		this.notch = 0;
+		if (this.brakeTowardStop()) {
+			this.creeping = false;
+			this.dwellTicks = CREEP_SETTLE_TICKS;
+		}
+	}
+
+	/** An automatic engine with no fuel (or charge) left: it can't move, so it stops keeping land loaded. */
+	public boolean isStalled() {
+		return this.automatic && this.fuel <= 0 && !this.charging;
 	}
 
 	/**
@@ -680,12 +753,16 @@ public class LocomotiveEntity extends PaintableMinecart {
 		this.cruiseNotch = forward ? AUTO_CRUISE_NOTCH : -AUTO_CRUISE_NOTCH;
 		this.automatic = true;
 		this.dwellTicks = 0;
+		this.creeping = false;
+		this.creeps = 0;
 		this.reverseOnDeparture = false;
 		return true;
 	}
 
 	private void stopAutomatic() {
 		this.automatic = false;
+		this.creeping = false;
+		this.creeps = 0;
 		this.dwellTicks = 0;
 		this.reverseOnDeparture = false;
 		this.bufferBraking = false;

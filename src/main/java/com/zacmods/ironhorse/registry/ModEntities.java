@@ -13,6 +13,7 @@ import net.minecraft.world.entity.MobCategory;
 import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.entity.FreightWagonEntity;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
+import com.zacmods.ironhorse.entity.TenderWagonEntity;
 import com.zacmods.ironhorse.entity.WagonEntity;
 
 public final class ModEntities {
@@ -20,7 +21,8 @@ public final class ModEntities {
 
 	public static final EntityType<WagonEntity> PASSENGER_COACH = register("passenger_coach", WagonEntity::new);
 	public static final EntityType<WagonEntity> CABOOSE = register("caboose", WagonEntity::new);
-	public static final EntityType<WagonEntity> COAL_WAGON = register("coal_wagon", WagonEntity::new);
+	/** The tender: one row of storage the engine in front takes fuel from. */
+	public static final EntityType<TenderWagonEntity> COAL_WAGON = register("coal_wagon", TenderWagonEntity::new);
 	public static final EntityType<WagonEntity> LOG_WAGON = register("log_wagon", WagonEntity::new);
 
 	public static final EntityType<FreightWagonEntity> GOODS_WAGON = register("goods_wagon", FreightWagonEntity::new);

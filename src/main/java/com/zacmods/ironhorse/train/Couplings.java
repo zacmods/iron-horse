@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.registry.ModAttachments;
+import com.zacmods.ironhorse.registry.ModEntities;
 
 /**
  * Train couplings. Each coupled cart remembers the cart in front of it (its leader)
@@ -218,7 +219,7 @@ public final class Couplings {
 	/** Takes one piece of fuel from a chest or hopper minecart coupled directly behind the engine. */
 	public static void shovelFuelFromTender(LocomotiveEntity engine) {
 		AbstractMinecart tender = followerOf(engine);
-		if (!(tender instanceof Container container)) {
+		if (!isTender(tender) || !(tender instanceof Container container)) {
 			return;
 		}
 		for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -230,5 +231,20 @@ public final class Couplings {
 				return;
 			}
 		}
+	}
+
+	/**
+	 * Only a coal wagon, a chest minecart or a hopper minecart serves as a tender. A goods wagon
+	 * coupled behind the engine is cargo, and the engine leaves it alone.
+	 */
+	public static boolean isTender(AbstractMinecart cart) {
+		if (cart == null) {
+			return false;
+		}
+		if (cart.getType() == ModEntities.COAL_WAGON) {
+			return true;
+		}
+		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(cart.getType());
+		return id.getNamespace().equals("minecraft") && (id.getPath().equals("chest_minecart") || id.getPath().equals("hopper_minecart"));
 	}
 }

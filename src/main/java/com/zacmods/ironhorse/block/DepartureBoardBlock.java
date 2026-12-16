@@ -23,14 +23,17 @@ import com.zacmods.ironhorse.entity.LocomotiveEntity;
  * A platform departure board. It watches the line by itself (no wiring) and shows the next train:
  * DUE with the seconds until it arrives, HERE while one stands at the platform (with the seconds
  * until an automatic train leaves), GONE just after one has left. A comparator reads it: 15 while
- * a train is at the platform, 10 while one is due, 5 just after one has left.
+ * a train is at the platform, 10 while one is due, 5 just after one has left. LATE (comparator 1)
+ * means an automatic train nearby has run out of fuel and is stuck.
  */
 public class DepartureBoardBlock extends DecorativeFacingBlock {
 	public static final int NONE = 0;
 	public static final int DUE = 1;
 	public static final int HERE = 2;
 	public static final int GONE = 3;
-	public static final IntegerProperty STATUS = IntegerProperty.create("status", 0, 3);
+	/** An automatic train near the board has run out of fuel and can't come. */
+	public static final int LATE = 4;
+	public static final IntegerProperty STATUS = IntegerProperty.create("status", 0, 4);
 	public static final IntegerProperty TENS = IntegerProperty.create("tens", 0, 9);
 	public static final IntegerProperty ONES = IntegerProperty.create("ones", 0, 9);
 
@@ -81,7 +84,12 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 		double platformDistance = Double.MAX_VALUE;
 		double soonest = Double.MAX_VALUE;
 		boolean gone = false;
+		boolean late = false;
 		for (LocomotiveEntity engine : engines) {
+			if (engine.isStalled()) {
+				late = true;
+				continue;
+			}
 			double dx = here.x - engine.getX();
 			double dz = here.z - engine.getZ();
 			double distance = Math.sqrt(dx * dx + dz * dz);
@@ -105,6 +113,9 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 		if (soonest < Double.MAX_VALUE) {
 			return new int[] {DUE, Mth.ceil(soonest)};
 		}
+		if (late) {
+			return new int[] {LATE, 0};
+		}
 		return new int[] {gone ? GONE : NONE, 0};
 	}
 
@@ -119,6 +130,7 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 			case HERE -> 15;
 			case DUE -> 10;
 			case GONE -> 5;
+			case LATE -> 1;
 			default -> 0;
 		};
 	}

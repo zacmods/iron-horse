@@ -37,6 +37,7 @@ import com.zacmods.ironhorse.block.GradientPostBlock;
 import com.zacmods.ironhorse.block.LeverFrameBlock;
 import com.zacmods.ironhorse.block.MilePostBlock;
 import com.zacmods.ironhorse.block.PostBlock;
+import com.zacmods.ironhorse.block.StopBoardBlock;
 import com.zacmods.ironhorse.block.LuggageTrolleyBlock;
 import com.zacmods.ironhorse.block.MilkChurnsBlock;
 import com.zacmods.ironhorse.block.PlatformCanopyBlock;
@@ -105,7 +106,7 @@ public final class ModBlocks {
 	/** Locomotives passing an unpowered stop board brake to a halt beside it. Power it to let trains run through. */
 	public static final Block STATION_STOP_BOARD = register(
 			"station_stop_board",
-			props -> new PoweredFacingBlock(props, FacingShapes.of(0, 0, 6.5, 16, 16, 9.5)),
+			props -> new StopBoardBlock(props, FacingShapes.of(0, 0, 6.5, 16, 16, 9.5)),
 			metal(1.5F)
 	);
 

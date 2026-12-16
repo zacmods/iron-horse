@@ -7,6 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -65,10 +66,24 @@ public final class TrainChunkLoading {
 		if (engine.tickCount % REFRESH_TICKS != 0) {
 			return;
 		}
-		boolean keep = engine.isAutomatic() && level.getGameRules().get(KEEP_LOADED);
+		// An engine out of fuel (or charge) can't go anywhere: it stops keeping land loaded.
+		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().get(KEEP_LOADED);
 		ChunkPos chunk = ChunkPos.containing(engine.blockPosition());
 		if (keep) {
 			level.getChunkSource().addTicketWithRadius(TICKET, chunk, RADIUS);
+			// A long train reaches past the engine's area: keep its far end going too.
+			AbstractMinecart last = engine;
+			for (int i = 0; i < 64; i++) {
+				AbstractMinecart next = Couplings.followerOf(last);
+				if (next == null) {
+					break;
+				}
+				last = next;
+			}
+			ChunkPos rear = ChunkPos.containing(last.blockPosition());
+			if (!rear.equals(chunk)) {
+				level.getChunkSource().addTicketWithRadius(TICKET, rear, RADIUS);
+			}
 		}
 		remember(level, engine, keep ? chunk : null);
 	}

@@ -209,7 +209,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_F1);
 
 			// ---------------------------------------------------- the view from every vehicle
-			String[] seats = {"locomotive", "coal_wagon", "passenger_coach", "log_wagon", "caboose"};
+			// the coal wagon is a tender now: right-clicking it opens its storage, so nobody rides it
+			String[] seats = {"locomotive", "passenger_coach", "log_wagon", "caboose"};
 			for (int i = 0; i < seats.length; i++) {
 				String seat = seats[i];
 				server.runCommand("ride @p dismount");

@@ -80,7 +80,7 @@ SECTIONS = [
         B + 'Steam Locomotive:' + R + ' coal, charcoal or coal blocks. One coal is two minutes of work.',
         B + 'Diesel Shunter:' + R + ' anything a furnace burns, worth what a furnace gets from it. Slower than steam, quicker off the mark.',
         B + 'Electric Locomotive:' + R + ' no fuel. It charges on a powered rail that is switched on. A few powered rails at a station make a charging point.',
-        B + 'Tender:' + R + ' couple a chest minecart of fuel right behind the engine and it shovels from it.',
+        B + 'Tender:' + R + ' couple a ' + B + 'Coal Wagon' + R + ' (or a chest or hopper minecart) right behind the engine and fill it with fuel. The engine takes fuel from it as it needs it. Goods wagons are left alone.',
         'Your screen shows the fuel or charge left while you drive.',
     ]),
     ('Making up a train', [
@@ -92,7 +92,8 @@ SECTIONS = [
     ('Rolling stock', [
         B + 'Passenger Coach,' + R + ' ' + B + 'Dining Car,' + R + ' ' + B + 'Sleeping Car' + R + ' and ' + B + 'Observation Car:' + R + ' right-click to ride. The observation car goes at the back.',
         B + 'Caboose:' + R + ' a brake van for the end of the train.',
-        B + 'Coal Wagon' + R + ' and ' + B + 'Log Wagon:' + R + ' wagons with a load you can see.',
+        B + 'Coal Wagon:' + R + ' the tender, with 9 slots. Right-click to open it. A coaling stage fills it too.',
+        B + 'Log Wagon:' + R + ' a wagon with a load you can see.',
         'Freight wagons and engines have their own pages.',
     ]),
     ('Freight', [
@@ -101,6 +102,11 @@ SECTIONS = [
         B + 'Goods Loader:' + R + ' place it beside the track while looking at the rails, with a chest behind it. It fills the stopped wagon under its chute.',
         B + 'Goods Unloader:' + R + ' empties the stopped wagon into the chest behind it, or under it.',
         'Redstone pauses them. A comparator next to one reads how full the wagon is.',
+    ]),
+    ('Loading trains', [
+        'Right-click a loader or unloader with an item and it moves only that item, shown above it. Right-click it with an empty hand and it moves everything again.',
+        'An automatic train with more goods wagons than chutes edges forward one wagon at a time, so one loader can fill a whole train.',
+        'It leaves once the goods stop coming. Sneak-click a loader and trains wait there until the wagon is full. Sneak-click an unloader and they wait until it is empty.',
     ]),
     ('Running itself', [
         'Right-click an engine with a ' + B + 'clock' + R + ' and it runs on its own, the way you are looking.',
@@ -137,7 +143,7 @@ SECTIONS = [
         B + 'Luggage Trolley:' + R + ' holds 9 stacks. ' + B + 'Milk Churns:' + R + ' place up to 4 in one spot.',
     ]),
     ('Stations', [
-        B + 'Station Stop Board:' + R + ' trains stop beside it with a chime. Power it to wave trains through.',
+        B + 'Station Stop Board:' + R + ' trains on the track beside it stop with a chime. Power it to wave trains through. Sneak-click it to make it one-way: only trains going the way you look stop.',
         B + 'Departure Board:' + R + ' shows the next train. See Gadgets.',
         B + 'Platform Edge,' + R + ' ' + B + 'Platform Lamp,' + R + ' ' + B + 'Platform Bench' + R + ' and ' + B + 'Station Clock' + R + ' finish off a platform.',
     ]),
@@ -148,7 +154,7 @@ SECTIONS = [
         B + 'Girder Bridge:' + R + ' place it looking along the line and lay rails on top. ' + B + 'Bridge Piers' + R + ' hold it up.',
     ]),
     ('Gadgets', [
-        B + 'Departure Board:' + R + ' put it on the platform. It shows DUE with the seconds until a train arrives, HERE while one stands at the platform, and GONE when it has left.',
+        B + 'Departure Board:' + R + ' put it on the platform. It shows DUE with the seconds until a train arrives, HERE while one stands at the platform, and GONE when it has left. LATE means an automatic train nearby has run out of fuel.',
         'A comparator reads it: 15 for HERE, 10 for DUE, 5 for GONE. It can work crossing gates for you.',
         B + 'Turntable:' + R + ' lay a straight rail on it and stop an engine there. Right-click it, or power it, to turn rail and engine a quarter turn. Sneak to turn it back. Twice turns the engine round. Uncouple first.',
     ]),

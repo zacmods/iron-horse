@@ -1,5 +1,19 @@
 package com.zacmods.ironhorse.block;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+
+import com.zacmods.ironhorse.train.LoaderSettings;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +46,12 @@ import com.zacmods.ironhorse.train.FreightActivity;
  * gantry, and the unloader empties it into the container behind or below. They only work on a
  * stopped wagon; redstone power pauses them. A comparator reads how full the wagon under the
  * chute is.
+ *
+ * <p>Right-click with an item to move only that item (shown above the gantry); right-click with
+ * an empty hand to move everything again. Sneak-click with an empty hand to make automatic
+ * trains wait until the wagon is full (loader) or empty (unloader). Each chute tells
+ * {@link FreightActivity} how it is getting on, so an automatic train can wait, edge forward to
+ * bring the next wagon under the chute, or leave.
  */
 public class GoodsTransferBlock extends PoweredFacingBlock {
 	private static final int INTERVAL = 4;
@@ -64,13 +84,15 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		level.scheduleTick(pos, this, INTERVAL);
 		AbstractMinecart wagon = wagonUnderChute(level, pos, state);
-		level.updateNeighbourForOutputSignal(pos, this);
+		updateComparators(level, pos, state, wagon);
 		if (wagon == null || state.getValue(POWERED)) {
 			return;
 		}
+		LoaderSettings.Settings settings = LoaderSettings.get(level, pos);
+		Predicate<ItemStack> filter = settings::accepts;
 		Direction facing = state.getValue(FACING);
 		Container wagonStore = (Container) wagon;
-		int moved = 0;
+		FreightActivity.Progress progress = FreightActivity.Progress.STUCK;
 		if (this.loading) {
 			// From the container behind the gantry, or the one on top of it.
 			Container source = HopperBlockEntity.getContainerAt(level, pos.relative(facing.getOpposite()));
@@ -80,7 +102,11 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 				sourceFace = Direction.DOWN;
 			}
 			if (source != null && source != wagonStore) {
-				moved = move(source, sourceFace, wagonStore, null);
+				if (move(source, sourceFace, wagonStore, null, filter) > 0) {
+					progress = FreightActivity.Progress.WORKING;
+				} else if (has(source, sourceFace, filter)) {
+					progress = FreightActivity.Progress.DONE; // goods to hand but the wagon takes no more
+				}
 			}
 		} else {
 			// Into the container behind the gantry, or the one under it.
@@ -90,12 +116,87 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 				target = HopperBlockEntity.getContainerAt(level, pos.below());
 				targetFace = Direction.UP;
 			}
-			if (target != null && target != wagonStore) {
-				moved = move(wagonStore, null, target, targetFace);
+			if (!has(wagonStore, null, filter)) {
+				progress = FreightActivity.Progress.DONE; // nothing (more) here for this chute
+			} else if (target != null && target != wagonStore && move(wagonStore, null, target, targetFace, filter) > 0) {
+				progress = FreightActivity.Progress.WORKING;
 			}
 		}
-		if (moved > 0) {
-			FreightActivity.markWorked(wagon, level.getGameTime());
+		long now = level.getGameTime();
+		if (progress == FreightActivity.Progress.WORKING) {
+			FreightActivity.markWorked(wagon, now);
+		}
+		FreightActivity.markVisit(wagon, pos.relative(facing), now, progress, settings.hold());
+	}
+
+	/** True if any slot of the container (seen from {@code face}) has goods the filter lets through. */
+	private static boolean has(Container container, Direction face, Predicate<ItemStack> filter) {
+		for (int slot : slotsOf(container, face)) {
+			ItemStack stack = container.getItem(slot);
+			if (!stack.isEmpty() && filter.test(stack)
+					&& !(container instanceof WorldlyContainer worldly && face != null && !worldly.canTakeItemThroughFace(slot, stack, face))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Last comparator reading of each loader, so neighbours are only told when it changes. */
+	private static final Map<Level, Map<Long, Integer>> LAST_READING = new WeakHashMap<>();
+
+	private void updateComparators(ServerLevel level, BlockPos pos, BlockState state, AbstractMinecart wagon) {
+		int reading = reading(wagon);
+		Map<Long, Integer> readings = LAST_READING.computeIfAbsent(level, l -> new HashMap<>());
+		Integer before = readings.put(pos.asLong(), reading);
+		if (before == null || before != reading) {
+			level.updateNeighbourForOutputSignal(pos, this);
+		}
+	}
+
+	@Override
+	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+			InteractionHand hand, BlockHitResult hitResult) {
+		if (stack.isEmpty()) {
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
+		}
+		if (level instanceof ServerLevel server) {
+			LoaderSettings.Settings old = LoaderSettings.get(level, pos);
+			LoaderSettings.set(server, pos, new LoaderSettings.Settings(stack.getItem(), old.hold()));
+			player.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.loader_filter", stack.getHoverName())
+					.withStyle(ChatFormatting.AQUA));
+			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (level instanceof ServerLevel server) {
+			LoaderSettings.Settings old = LoaderSettings.get(level, pos);
+			String message;
+			LoaderSettings.Settings next;
+			if (player.isShiftKeyDown()) {
+				next = new LoaderSettings.Settings(old.filter(), !old.hold());
+				message = next.hold()
+						? (this.loading ? "message.zacs_ironhorse.loader_hold_full" : "message.zacs_ironhorse.loader_hold_empty")
+						: "message.zacs_ironhorse.loader_no_hold";
+			} else {
+				next = new LoaderSettings.Settings(null, old.hold());
+				message = "message.zacs_ironhorse.loader_everything";
+			}
+			LoaderSettings.set(server, pos, next);
+			player.sendOverlayMessage(Component.translatable(message).withStyle(ChatFormatting.AQUA));
+			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, next.hold() ? 1.0F : 0.8F);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		LoaderSettings.forget(level, pos);
+		Map<Long, Integer> readings = LAST_READING.get(level);
+		if (readings != null) {
+			readings.remove(pos.asLong());
 		}
 	}
 
@@ -122,13 +223,13 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 		return carts.stream().min(Comparator.comparingDouble(cart -> cart.position().distanceToSqr(centre))).orElse(null);
 	}
 
-	/** Moves up to {@link #ITEMS_PER_MOVE} items from one container to the other; returns how many. */
-	static int move(Container from, Direction fromFace, Container to, Direction toFace) {
+	/** Moves up to {@link #ITEMS_PER_MOVE} items the filter lets through; returns how many. */
+	static int move(Container from, Direction fromFace, Container to, Direction toFace, Predicate<ItemStack> filter) {
 		int budget = ITEMS_PER_MOVE;
 		int[] slots = slotsOf(from, fromFace);
 		for (int slot : slots) {
 			ItemStack stack = from.getItem(slot);
-			if (stack.isEmpty()) {
+			if (stack.isEmpty() || !filter.test(stack)) {
 				continue;
 			}
 			if (from instanceof WorldlyContainer worldly && !worldly.canTakeItemThroughFace(slot, stack, fromFace)) {
@@ -174,7 +275,10 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	/** How full the wagon under the chute is, like a comparator reading a chest. */
 	@Override
 	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
-		AbstractMinecart wagon = wagonUnderChute(level, pos, state);
+		return reading(wagonUnderChute(level, pos, state));
+	}
+
+	private static int reading(AbstractMinecart wagon) {
 		if (wagon == null) {
 			return 0;
 		}

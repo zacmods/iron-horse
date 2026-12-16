@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.zacmods.ironhorse.entity.TenderWagonEntity;
+import com.zacmods.ironhorse.train.Couplings;
+import net.minecraft.world.item.Items;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.train.FreightActivity;
 
@@ -57,10 +60,6 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 		if (state.getValue(POWERED)) {
 			return;
 		}
-		LocomotiveEntity engine = engineUnderChute(level, pos, state);
-		if (engine == null) {
-			return;
-		}
 		Direction facing = state.getValue(FACING);
 		Container store = HopperBlockEntity.getContainerAt(level, pos.relative(facing.getOpposite()));
 		Direction face = facing;
@@ -69,6 +68,12 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 			face = Direction.DOWN;
 		}
 		if (store == null) {
+			return;
+		}
+		LocomotiveEntity engine = engineUnderChute(level, pos, state);
+		if (engine == null) {
+			// No engine here: top up a coal wagon standing under the chute instead.
+			this.fillTender(level, pos, state, store, face);
 			return;
 		}
 		int moved = 0;
@@ -88,6 +93,10 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 				stack = store.getItem(slot);
 			}
 		}
+		if (moved == 0) {
+			// The engine is full (or burns none of this): top up a coal wagon under the chute.
+			this.fillTender(level, pos, state, store, face);
+		}
 		if (moved > 0) {
 			store.setChanged();
 			FreightActivity.markWorked(engine, level.getGameTime());
@@ -95,6 +104,24 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 				level.playSound(null, engine.getX(), engine.getY() + 1.0, engine.getZ(),
 						SoundEvents.GRAVEL.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.6F, 0.8F);
 			}
+		}
+	}
+
+	/**
+	 * Fills a stopped coal wagon under the chute with what the engine in front of it burns (coal,
+	 * charcoal and coal blocks if it has no engine yet).
+	 */
+	private void fillTender(ServerLevel level, BlockPos pos, BlockState state, Container store, Direction face) {
+		TenderWagonEntity tender = GoodsTransferBlock.stoppedUnder(level, pos.relative(state.getValue(FACING)), TenderWagonEntity.class, t -> true);
+		if (tender == null) {
+			return;
+		}
+		LocomotiveEntity engine = Couplings.leaderOf(tender) instanceof LocomotiveEntity in ? in : null;
+		java.util.function.Predicate<ItemStack> burns = engine != null
+				? stack -> engine.fuelValue(stack) > 0
+				: stack -> stack.is(Items.COAL) || stack.is(Items.CHARCOAL) || stack.is(Items.COAL_BLOCK);
+		if (GoodsTransferBlock.move(store, face, tender, null, burns) > 0) {
+			FreightActivity.markWorked(tender, level.getGameTime());
 		}
 	}
 

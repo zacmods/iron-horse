@@ -44,6 +44,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG))
 	);
 
+	/** Stored on a chunk: each goods loader's and unloader's item filter and wait setting, by its packed position. */
+	public static final AttachmentType<Map<String, String>> LOADER_SETTINGS = AttachmentRegistry.create(
+			IronHorse.id("loader_settings"),
+			builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING))
+	);
+
 	private ModAttachments() {
 	}
 

@@ -1007,6 +1007,45 @@
         "model": "zacs_ironhorse:block/departure_board_ones_9",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/departure_board_status_4",
+        "y": 270
+      }
     }
   ]
 }
