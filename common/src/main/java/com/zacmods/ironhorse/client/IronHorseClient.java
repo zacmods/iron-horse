@@ -4,8 +4,9 @@ import java.util.Objects;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
@@ -43,7 +44,8 @@ public final class IronHorseClient {
 				Objects.requireNonNull(owner);
 				return new RailVehicleRenderer(context);
 			};
-			EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider);
+			// The same as vanilla's (private) EntityRenderers.register: file it under the vehicle's id.
+			Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
 		}
 	}
 
