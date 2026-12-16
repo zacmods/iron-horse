@@ -2138,7 +2138,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(got[0] == 32 && got[1] == 0 && shown == 1, "a loader set to coal moves only coal, and shows coal above it");
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		context.waitTicks(3);
-		clickOn(context, server, x + 0.5, y, line + 1.8, x + 0.5, y + 0.5, line - 0.2);
+		// The wagon now stands in front of the loader, so click its side instead.
+		clickOn(context, server, x + 2.4, y, line - 0.5, x + 1.0, y + 0.5, line - 0.5);
 		context.waitTicks(40);
 		int dirt = server.computeOnServer(s -> countItem((Container) wagon, Items.DIRT));
 		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));

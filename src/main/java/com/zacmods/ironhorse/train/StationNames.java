@@ -23,7 +23,8 @@ import com.zacmods.ironhorse.registry.ModBlocks;
 /**
  * Station names, as shown on station name signs. The name is kept in the sign's chunk (saved
  * with the world) and shown on both faces of the board by vanilla text display entities, so
- * no custom renderer is needed and nothing is left behind if the mod is removed.
+ * no custom renderer is needed. If the mod is removed, those text displays stay where they
+ * were; {@code /kill @e[type=text_display,tag=zacs_ironhorse.sign_text]} clears them.
  */
 public final class StationNames {
 	public static final String TAG = "zacs_ironhorse.sign_text";
