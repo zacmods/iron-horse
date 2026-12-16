@@ -34,14 +34,14 @@ The Minecraft 26.3 version lives on the `26.3` branch.
 | **Sleeping Car** | Midnight blue with two-tier bunks. |
 | **Observation Car** | Teal, with armchairs, a glazed dome and an open rear balcony with a brass railing. Put it at the back. |
 | **Caboose** | Red brake van with a cupola, stove pipe and tail lamps. Put it at the end of the train. |
-| **Coal Wagon** | Open wagon heaped with coal. |
+| **Coal Wagon** | The tender: 9 slots of storage. Couple it right behind a steam or diesel engine and the engine takes fuel from it as it needs it. Right-click to open it; a coaling stage, goods loaders and hoppers fill it too. |
 | **Log Wagon** | Flatcar with stakes and a load of spruce logs. |
 | **Train Coupler** | Links any minecarts (vanilla chest, hopper, TNT and furnace carts included) into a train that follows the locomotive, pulling and pushing. |
 | **Open Goods Wagon** | 27-slot wagon. Crates and sacks pile up in it as it fills. |
 | **Container Flat** | 36-slot flat wagon. One shipping container appears when it has goods, two when it's over half full. |
 | **Box Van** | 27-slot covered van. Its doors slide open while it's being loaded or unloaded. |
 | **Mail Van** | Post-office red box van for 27 stacks; doors open while it's worked, showing mail sacks. |
-| **Coal tender** | Couple a chest or hopper minecart directly behind the engine and it shovels fuel from it automatically. |
+| **Coal tender** | Couple a Coal Wagon (or a chest or hopper minecart) directly behind the engine and it shovels fuel from it automatically. Goods wagons are cargo: an engine never burns what they carry. |
 
 **Track and lineside**
 
@@ -50,7 +50,7 @@ The Minecraft 26.3 version lives on the `26.3` branch.
 | **Buffer Stop** | The red-and-white bumper for the end of a line. |
 | **Railway Signal** | Two-aspect signal: red normally, green while powered or while a linked lever frame lever is pulled. Trains obey it: an engine stops before a red signal whose lamps face it, and moves off when it turns green. |
 | **Points Lever** | Ground-frame lever. Put it beside a junction rail and pull it to switch the route; the disc shows green for the main line and yellow for the branch. |
-| **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. Power it with redstone and it shows **GO**: trains run straight through. |
+| **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. A board belongs to the nearest track, so trains on the next track don't stop. Sneak-click it to make it one-way: only trains heading the way you are looking stop, and the board turns to face them. Power it with redstone and it shows **GO**: trains run straight through. |
 | **Whistle Post** | The classic "W" sign. Locomotives passing it blow their whistle automatically. |
 | **Crossing Signal** | Crossbuck with two red lamps. Give it redstone (a detector rail is perfect) and the lamps flash alternately while a bell rings. |
 | **Crossing Gate** | Barrier arm that lowers across the road while powered. Wire it to the same detector rail as the crossing signal. The arm is for show: it doesn't stop players or mobs. |
@@ -83,7 +83,7 @@ The Minecraft 26.3 version lives on the `26.3` branch.
 | **Tunnel Portal** | Stone arch three blocks wide and high. Place it in the block just above the rail where your tunnel starts, facing out. Trains pass through it. |
 | **Girder Bridge** | Steel deck girders with low trusses along both sides. Place it looking along the line, lay the rail on top. |
 | **Bridge Pier** | Stone pier to stack under a bridge. |
-| **Departure Board** | Watches the line by itself: **DUE** with the seconds until the next train arrives, **HERE** (with the seconds until an automatic train leaves), **GONE** after it's left. A comparator reads 15 / 10 / 5. |
+| **Departure Board** | Watches the line by itself: **DUE** with the seconds until the next train arrives, **HERE** (with the seconds until an automatic train leaves), **GONE** after it's left, **LATE** when an automatic train nearby has run out of fuel. A comparator reads 15 / 10 / 5 / 1. |
 | **Turntable** | Lay a straight rail on it. Right-click (sneak for the other way) or pulse it with redstone: it turns the rail and the uncoupled engine or cart on it a quarter turn. |
 
 **Station**
@@ -147,6 +147,16 @@ For a proper goods yard:
 
 Redstone power pauses a loader. A comparator next to one reads how full the wagon under its chute
 is, so you can, for example, turn a signal green when the wagon is full.
+
+Right-click a loader or unloader with an item and it moves only that item (shown floating above
+the gantry); right-click it with an empty hand to move everything again. That way one mixed train
+can drop coal at one station and logs at the next.
+
+**Loading runs.** An automatic train with more goods wagons than chutes edges forward one wagon
+length at a time once the wagon under a chute is finished (full at a loader, empty at an unloader),
+so one loader can fill a whole train. Normally a train leaves once goods stop moving for a second.
+Sneak-click a loader to make trains **wait until the wagon is full** (an unloader: until it is
+empty), however long that takes.
 
 Automatic trains stop as usual at station boards and buffer stops, and then **wait until the
 loading or unloading has finished** (up to a minute) before moving on. Put a station stop board

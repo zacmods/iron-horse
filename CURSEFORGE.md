@@ -79,6 +79,17 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Changelog
 
+### 1.4.0
+- Loading runs: an automatic train with more goods wagons than chutes edges forward one wagon at a time, so one loader can fill a whole train.
+- Goods loaders and unloaders can be set to one item: right-click with the item (it shows above the gantry); right-click with an empty hand to move everything again.
+- Sneak-click a loader to make trains wait until the wagon is full (an unloader: until it is empty).
+- The Coal Wagon is now a real tender with 9 slots. The engine in front takes fuel from it, and a coaling stage can fill it.
+- Fixed: an engine no longer burns the cargo of a goods wagon coupled behind it.
+- Fixed: a station stop board only stops trains on the track beside it, not on the next track. Sneak-click it to make it one-way.
+- An automatic train that runs out of fuel stops keeping chunks loaded, and nearby departure boards show LATE.
+- Long trains: the far end of a long automatic train is kept loaded too.
+- Railway Guide: new Loading trains chapter and updated pages.
+
 ### 1.3.0 for Minecraft 26.4
 - The first version for Minecraft 26.4, with everything in 1.3.0 for 26.3 (below). Same blocks, trains and saves.
 
