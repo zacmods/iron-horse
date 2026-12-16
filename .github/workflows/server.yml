@@ -63,7 +63,7 @@ jobs:
             "data merge entity @e[type=zacs_ironhorse:locomotive,x=2,y=$Y,z=0,distance=..2,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}" \
             "data merge entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] {IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
           sleep 20
-          python3 tools/ci/rcon.py "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1]" > diesel.nbt || true
+          python3 tools/ci/rcon.py "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1]" | sed 's/^/DIESEL-NBT /' || true
           python3 tools/ci/rcon.py \
             "data get entity @e[type=zacs_ironhorse:locomotive,x=0,y=-62,z=0,dx=80,dy=4,dz=1,limit=1] Pos" \
             "data get entity @e[type=zacs_ironhorse:diesel_shunter,x=0,y=-62,z=8,dx=80,dy=4,dz=1,limit=1] Pos" | tee rcon.out
@@ -84,6 +84,7 @@ jobs:
           python3 tools/ci/rcon.py "forceload remove 1000 32 1800 48"
           sleep 20
           python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far1.out
+          python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1]" | sed 's/^/FAR-NBT /' || true
           python3 tools/ci/rcon.py "save-all flush" "stop" || true
           wait || true
           # restart: the train should be woken where it was and carry on
@@ -113,7 +114,7 @@ jobs:
           n=$(grep -c "Test passed" rcon.out || true); echo "vehicle types present: $n of 14"; [ "$n" -ge 14 ] || fail=1
           x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
           echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
-          python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; cat diesel.nbt; fail=1; }
+          python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
           if grep -qi "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi
           if grep -qi "count: 2" sign.out; then echo "PASS station name sign text shown on the dedicated server"; else echo "FAIL station name sign"; cat sign.out || true; fail=1; fi
           f1=$(grep -oE "\[[-0-9.]+d" far1.out | head -1 | tr -d '[d'); f2=$(grep -oE "\[[-0-9.]+d" far2.out | head -1 | tr -d '[d')
