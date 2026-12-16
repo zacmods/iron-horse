@@ -54,6 +54,8 @@ neoForge {
 			sourceSet = sourceSets.clienttest
 			loadedMods = [mods.zacs_ironhorse, mods.zacs_ironhorse_test]
 			gameDirectory = file('run/clienttest')
+			// The test machines have no graphics card: let Minecraft use the software one.
+			systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
 		}
 	}
 }
