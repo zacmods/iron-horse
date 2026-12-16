@@ -82,7 +82,7 @@ jobs:
           # set going while its chunks are forceloaded, then left with no forceload and no players
           # let the land load before laying track on it, or some of the rails can be lost
           python3 tools/ci/rcon.py "forceload add 1000 32 1800 48"
-          sleep 8
+          sleep 15
           python3 tools/ci/rcon.py "fill 1000 $Y 40 1799 $Y 40 minecraft:rail[shape=east_west]"
           sleep 2
           # lay any rails that went missing while the land was loading
@@ -95,7 +95,6 @@ jobs:
           python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1] Pos" | tee far1.out
           GAPS=(); for gx in $(seq 1000 1199); do GAPS+=("execute unless block $gx $Y 40 minecraft:rail"); done
           python3 tools/ci/rcon.py "${GAPS[@]}" | grep -B1 "Test passed" | grep -oE "unless block [0-9]+" | sed 's/^/RAIL-GAP /' || true
-          python3 tools/ci/rcon.py "data get entity @e[tag=far,limit=1]" | sed 's/^/FAR-NBT /' || true
           python3 tools/ci/rcon.py "save-all flush" "stop" || true
           wait || true
           # restart: the train should be woken where it was and carry on
