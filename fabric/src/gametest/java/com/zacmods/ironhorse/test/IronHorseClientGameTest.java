@@ -2158,14 +2158,14 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		flat = server.computeOnServer(s -> engine.getX()) - a;
 
-		// A picture once the engine reaches the top, with the coaches still on the slope.
+		// A picture with the train halfway up the slope.
 		for (int wait = 0; wait < 80; wait++) {
 			context.waitTicks(2);
-			if (server.computeOnServer(s -> engine.getY()) > y + rise - 0.2) {
+			if (server.computeOnServer(s -> engine.getY()) > y + rise / 2.0) {
 				break;
 			}
 		}
-		shot(context, server, "53_hill", foot + 3, y + rise / 2.0 + 3, line - 8, 0f, 18f);
+		shot(context, server, "53_hill", foot + 2, y + rise + 3, line - 20, 0f, 15f);
 
 		// Speed at the top, once the whole train has climbed.
 		double climbed = 0;
