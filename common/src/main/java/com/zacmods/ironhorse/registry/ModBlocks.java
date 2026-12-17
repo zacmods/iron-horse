@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.zacmods.ironhorse.IronHorse;
@@ -216,7 +216,7 @@ public final class ModBlocks {
 
 	/** Concrete posts and wire; joins up like a fence and keeps mobs off the line. */
 	public static final Block LINESIDE_FENCE = register("lineside_fence", FenceBlock::new,
-			BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops());
+			BlockBehaviour.Properties.of().strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 
 	/** Four levers, each linkable to a railway signal or points lever up to 64 blocks away. */
 	public static final Block LEVER_FRAME = register("lever_frame", LeverFrameBlock::new,
@@ -260,7 +260,7 @@ public final class ModBlocks {
 	public static final Block PLATFORM_EDGE = register(
 			"platform_edge",
 			props -> new DecorativeFacingBlock(props, FacingShapes.of(0, 0, 0, 16, 16, 16), true),
-			BlockBehaviour.Properties.of().strength(1.5F, 6.0F).sound(BlockSoundSets.STONE).requiresCorrectToolForDrops()
+			BlockBehaviour.Properties.of().strength(1.5F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()
 	);
 
 	public static final Block PLATFORM_LAMP = register(
@@ -272,7 +272,7 @@ public final class ModBlocks {
 	public static final Block PLATFORM_BENCH = register(
 			"platform_bench",
 			props -> new DecorativeFacingBlock(props, FacingShapes.of(0, 0, 5, 16, 14, 13), false),
-			BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD).noOcclusion()
+			BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion()
 	);
 
 	public static final Block STATION_CLOCK = register(
@@ -287,14 +287,14 @@ public final class ModBlocks {
 	private static BlockBehaviour.Properties wood(float hardness) {
 		return BlockBehaviour.Properties.of()
 				.strength(hardness, 3.0F)
-				.sound(BlockSoundSets.WOOD)
+				.sound(SoundType.WOOD)
 				.noOcclusion();
 	}
 
 	private static BlockBehaviour.Properties stone(float hardness) {
 		return BlockBehaviour.Properties.of()
 				.strength(hardness, 6.0F)
-				.sound(BlockSoundSets.STONE)
+				.sound(SoundType.STONE)
 				.requiresCorrectToolForDrops()
 				.noOcclusion();
 	}
@@ -302,24 +302,24 @@ public final class ModBlocks {
 	private static BlockBehaviour.Properties metal(float hardness) {
 		return BlockBehaviour.Properties.of()
 				.strength(hardness, 6.0F)
-				.sound(BlockSoundSets.METAL)
+				.sound(SoundType.METAL)
 				.requiresCorrectToolForDrops()
 				.noOcclusion();
 	}
 
 	private static Block paintableBody(String name) {
 		return registerBlockOnly(name, PaintableBodyBlock::new,
-				BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion());
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
 	}
 
 	private static Block freightBody(String name) {
 		return registerBlockOnly(name, FreightBodyBlock::new,
-				BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion());
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
 	}
 
 	private static Block body(String name) {
 		return registerBlockOnly(name, LocomotiveBodyBlock::new,
-				BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion());
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
 	}
 
 	private static Block registerBlockOnly(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {

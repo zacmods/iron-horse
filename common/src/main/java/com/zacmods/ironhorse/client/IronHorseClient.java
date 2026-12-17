@@ -1,11 +1,6 @@
 package com.zacmods.ironhorse.client;
 
-import java.util.Objects;
-
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -17,7 +12,7 @@ import com.zacmods.ironhorse.registry.ModEntities;
 
 /**
  * The client side of Iron Horse, shared by Fabric and NeoForge. Each loader calls
- * {@link #registerRenderers()} while client registries are open, {@link #init()} once at
+ * {@link #registerRenderers} with its own way of registering a renderer, {@link #init()} once at
  * start-up, and {@link #onClientTick(Minecraft)} at the end of every client tick.
  */
 public final class IronHorseClient {
@@ -29,23 +24,18 @@ public final class IronHorseClient {
 	private IronHorseClient() {
 	}
 
+	/** Where a loader takes each renderer: Fabric and NeoForge register them differently on 26.3. */
+	public interface RendererSink {
+		void register(EntityType<AbstractMinecart> type, EntityRendererProvider<AbstractMinecart> provider);
+	}
+
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	public static void registerRenderers() {
+	public static void registerRenderers(RendererSink sink) {
 		// Every rail vehicle is drawn as a minecart carrying its body as a display block, the
 		// same way vanilla draws the furnace minecart; RailVehicleRenderer keeps engines front-first.
 		// The cast lets the stock minecart renderer (typed for AbstractMinecart) draw our subclasses.
 		for (EntityType<?> vehicle : ModEntities.ALL_RAIL_VEHICLES) {
-			EntityType<AbstractMinecart> type = (EntityType<AbstractMinecart>) vehicle;
-			// Since 26.4 renderers live in a client registry that refuses the same provider object
-			// twice. A method reference is one shared object, so this lambda captures the vehicle
-			// type to make a separate provider for each type.
-			EntityType<?> owner = vehicle;
-			EntityRendererProvider<AbstractMinecart> provider = context -> {
-				Objects.requireNonNull(owner);
-				return new RailVehicleRenderer(context);
-			};
-			// The same as vanilla's (private) EntityRenderers.register: file it under the vehicle's id.
-			Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+			sink.register((EntityType<AbstractMinecart>) vehicle, RailVehicleRenderer::new);
 		}
 	}
 

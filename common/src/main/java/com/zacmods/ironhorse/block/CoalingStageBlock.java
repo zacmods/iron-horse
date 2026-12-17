@@ -102,7 +102,7 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 			FreightActivity.markWorked(engine, level.getGameTime());
 			if (level.getGameTime() % 16 == 0) {
 				level.playSound(null, engine.getX(), engine.getY() + 1.0, engine.getZ(),
-						SoundEvents.GRAVEL.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.6F, 0.8F);
+						SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.6F, 0.8F);
 			}
 		}
 	}

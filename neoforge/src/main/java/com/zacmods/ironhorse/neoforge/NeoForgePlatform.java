@@ -70,7 +70,7 @@ public final class NeoForgePlatform implements Platform {
 	private static final class Client {
 		static boolean canSend(CustomPacketPayload.Type<?> type) {
 			ClientPacketListener connection = Minecraft.getInstance().getConnection();
-			return connection != null && connection.hasChannel(type);
+			return connection != null && connection.hasChannel(type.id());
 		}
 
 		static void send(CustomPacketPayload payload) {

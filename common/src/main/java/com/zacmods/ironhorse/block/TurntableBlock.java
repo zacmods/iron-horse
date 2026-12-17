@@ -121,7 +121,7 @@ public class TurntableBlock extends Block {
 			}
 		}
 		level.playSound(null, railPos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.6F, 0.6F);
-		level.playSound(null, railPos, SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, 0.7F);
+		level.playSound(null, railPos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8F, 0.7F);
 		return null;
 	}
 }

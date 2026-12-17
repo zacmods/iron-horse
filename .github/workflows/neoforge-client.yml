@@ -4,7 +4,7 @@ name: neoforge client test
 on:
   workflow_dispatch:
   push:
-    branches: ['feature/neoforge']
+    branches: ['feature/neoforge', 'feature/26.3-1.4.0']
 
 jobs:
   client:

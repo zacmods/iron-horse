@@ -178,7 +178,7 @@ public final class Couplings {
 		if (distance > BREAK_DISTANCE) {
 			ModAttachments.LEADER.remove(cart);
 			level.playSound(null, cart.getX(), cart.getY(), cart.getZ(),
-					SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
+					SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 1.0F, 0.6F);
 			return;
 		}
 		// Steer for the point SPACING back along the path the leader actually travelled.

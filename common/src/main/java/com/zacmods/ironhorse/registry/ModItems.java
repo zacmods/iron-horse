@@ -20,85 +20,85 @@ public final class ModItems {
 	/** Placed on rails like any minecart item; spawns a locomotive. */
 	public static final Item LOCOMOTIVE = register(
 			"locomotive",
-			props -> new MinecartItem(props.spawns(ModEntities.LOCOMOTIVE)),
+			props -> new MinecartItem(ModEntities.LOCOMOTIVE, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item PASSENGER_COACH = register(
 			"passenger_coach",
-			props -> new MinecartItem(props.spawns(ModEntities.PASSENGER_COACH)),
+			props -> new MinecartItem(ModEntities.PASSENGER_COACH, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item CABOOSE = register(
 			"caboose",
-			props -> new MinecartItem(props.spawns(ModEntities.CABOOSE)),
+			props -> new MinecartItem(ModEntities.CABOOSE, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item COAL_WAGON = register(
 			"coal_wagon",
-			props -> new MinecartItem(props.spawns(ModEntities.COAL_WAGON)),
+			props -> new MinecartItem(ModEntities.COAL_WAGON, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item LOG_WAGON = register(
 			"log_wagon",
-			props -> new MinecartItem(props.spawns(ModEntities.LOG_WAGON)),
+			props -> new MinecartItem(ModEntities.LOG_WAGON, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item GOODS_WAGON = register(
 			"goods_wagon",
-			props -> new MinecartItem(props.spawns(ModEntities.GOODS_WAGON)),
+			props -> new MinecartItem(ModEntities.GOODS_WAGON, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item CONTAINER_FLAT = register(
 			"container_flat",
-			props -> new MinecartItem(props.spawns(ModEntities.CONTAINER_FLAT)),
+			props -> new MinecartItem(ModEntities.CONTAINER_FLAT, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item BOX_VAN = register(
 			"box_van",
-			props -> new MinecartItem(props.spawns(ModEntities.BOX_VAN)),
+			props -> new MinecartItem(ModEntities.BOX_VAN, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item DIESEL_SHUNTER = register(
 			"diesel_shunter",
-			props -> new MinecartItem(props.spawns(ModEntities.DIESEL_SHUNTER)),
+			props -> new MinecartItem(ModEntities.DIESEL_SHUNTER, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item ELECTRIC_LOCOMOTIVE = register(
 			"electric_locomotive",
-			props -> new MinecartItem(props.spawns(ModEntities.ELECTRIC_LOCOMOTIVE)),
+			props -> new MinecartItem(ModEntities.ELECTRIC_LOCOMOTIVE, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item DINING_CAR = register(
 			"dining_car",
-			props -> new MinecartItem(props.spawns(ModEntities.DINING_CAR)),
+			props -> new MinecartItem(ModEntities.DINING_CAR, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item SLEEPING_CAR = register(
 			"sleeping_car",
-			props -> new MinecartItem(props.spawns(ModEntities.SLEEPING_CAR)),
+			props -> new MinecartItem(ModEntities.SLEEPING_CAR, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item OBSERVATION_CAR = register(
 			"observation_car",
-			props -> new MinecartItem(props.spawns(ModEntities.OBSERVATION_CAR)),
+			props -> new MinecartItem(ModEntities.OBSERVATION_CAR, props),
 			new Item.Properties().stacksTo(1)
 	);
 
 	public static final Item MAIL_VAN = register(
 			"mail_van",
-			props -> new MinecartItem(props.spawns(ModEntities.MAIL_VAN)),
+			props -> new MinecartItem(ModEntities.MAIL_VAN, props),
 			new Item.Properties().stacksTo(1)
 	);
 
