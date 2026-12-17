@@ -11,7 +11,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
 import com.mojang.serialization.Codec;
 
-import net.minecraft.commands.arguments.BooleanArgument;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -43,7 +43,7 @@ public final class TrainChunkLoading {
 
 	public static final GameRule<Boolean> KEEP_LOADED = Registry.register(BuiltInRegistries.GAME_RULE,
 			IronHorse.id("trains_keep_chunks_loaded"),
-			new GameRule<>(GameRuleCategory.UPDATES, GameRuleType.BOOL, BooleanArgument.INSTANCE,
+			new GameRule<>(GameRuleCategory.UPDATES, GameRuleType.BOOL, BoolArgumentType.bool(),
 					GameRuleTypeVisitor::visitBoolean, Codec.BOOL, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
 
 	private TrainChunkLoading() {
