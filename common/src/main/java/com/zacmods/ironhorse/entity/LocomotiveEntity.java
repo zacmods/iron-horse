@@ -343,23 +343,26 @@ public class LocomotiveEntity extends PaintableMinecart {
 	 * Vanilla minecart physics takes speed away on every uphill rail (a fixed drag, plus more for
 	 * each bit of height gained). That is more than an engine adds in a tick, so trains used to
 	 * slow to a crawl after a block or two of climbing. While the engine is pulling uphill it
-	 * keeps the speed it had before vanilla moved it; its traction works as on the level.
+	 * loses only what it would on the level, so its traction works the same on a hill.
 	 */
 	private void holdSpeedUphill(Vec3 before) {
 		double was = Math.sqrt(before.x * before.x + before.z * before.z);
 		if (was < 1.0E-4) {
 			return;
 		}
+		// Less the same rolling friction vanilla applies on the level, so a hill is no faster
+		// (and no slower) than flat track.
+		double keep = was * (this.isVehicle() ? 0.997 : 0.96);
 		Vec3 now = this.getDeltaMovement();
 		double is = Math.sqrt(now.x * now.x + now.z * now.z);
-		if (is >= was) {
+		if (is >= keep) {
 			return;
 		}
 		// Keep the direction the track gives now, unless the slope stopped or turned the engine back.
 		boolean sameWay = is > 1.0E-4 && now.x * before.x + now.z * before.z > 0.0;
 		double ux = sameWay ? now.x / is : before.x / was;
 		double uz = sameWay ? now.z / is : before.z / was;
-		this.setDeltaMovement(ux * was, now.y, uz * was);
+		this.setDeltaMovement(ux * keep, now.y, uz * keep);
 	}
 
 	/** Whether the engine stands on a sloping rail and {@code motion} points up it. */

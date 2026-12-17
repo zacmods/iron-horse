@@ -2191,6 +2191,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				flat * 1.0, climbed * 1.0, rise, java.util.Arrays.toString(heights)));
 		check(flat > 3.0, "the train is running at speed before the hill");
 		check(climbed > flat * 0.9, "after an 8-block climb the train keeps at least 90% of its speed");
+		check(climbed < flat * 1.1, "a hill doesn't make the train faster than on the level");
 		check(coupled && heights[4] > y + rise - 0.2, "the whole train climbs the hill and stays coupled");
 	}
 
