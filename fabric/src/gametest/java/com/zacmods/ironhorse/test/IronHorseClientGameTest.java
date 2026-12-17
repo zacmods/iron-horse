@@ -261,6 +261,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			this.chuteFilterTest(context, singleplayer, x, y, z + 230);
 			this.waitUntilFullTest(context, singleplayer, x, y, z + 238);
 			server.runCommand("kill @e[tag=ih14]");
+			this.hillTest(context, singleplayer, x, y, z + 246);
+			server.runCommand("kill @e[tag=ih14]");
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
 			this.stationAfterReloadTest(context, singleplayer);
@@ -2111,6 +2113,85 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(coal[0] == 64 && coal[1] == 64 && coal[2] == 64, "one loader fills every wagon: the train edges forward a wagon at a time");
 		check(leftAt > board + 6, "after the last wagon the train sets off again");
 		server.runCommand("kill @e[tag=ih14]");
+	}
+
+	/** A steam engine pulling four coaches climbs an 8-block hill without losing its speed. */
+	private void hillTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		int foot = x + 24;
+		int rise = 8;
+		server.runCommand("tp @a %d %d %d".formatted(foot, y + rise + 4, line - 10));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, foot - 1, y, line));
+		for (int k = 0; k < rise; k++) {
+			if (k > 0) {
+				server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(foot + k, y, line, foot + k, y + k - 1, line));
+			}
+			server.runCommand("setblock %d %d %d minecraft:rail[shape=ascending_east]".formatted(foot + k, y + k, line));
+		}
+		int top = foot + rise;
+		server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(top, y + rise - 1, line, top + 60, y + rise - 1, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(top, y + rise, line, top + 60, y + rise, line));
+
+		List<AbstractMinecart> train = new java.util.ArrayList<>();
+		LocomotiveEntity engine = (LocomotiveEntity) summonCart(singleplayer, "locomotive", x + 0.5 + 4 * 1.7, y, line + 0.5);
+		train.add(engine);
+		for (int k = 1; k <= 4; k++) {
+			train.add(summonCart(singleplayer, "passenger_coach", x + 0.5 + (4 - k) * 1.7, y, line + 0.5));
+		}
+		server.computeOnServer(s -> {
+			for (int k = 1; k < train.size(); k++) {
+				Couplings.couple(train.get(k - 1), train.get(k));
+			}
+			engine.addFuelUnits(20000);
+			return engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0));
+		});
+
+		// Speed on the level, just before the hill: blocks travelled in one second.
+		double flat = 0;
+		for (int wait = 0; wait < 40; wait++) {
+			context.waitTicks(5);
+			if (server.computeOnServer(s -> engine.getX()) > foot - 10) {
+				break;
+			}
+		}
+		double a = server.computeOnServer(s -> engine.getX());
+		context.waitTicks(20);
+		flat = server.computeOnServer(s -> engine.getX()) - a;
+
+		// A picture once the engine reaches the top, with the coaches still on the slope.
+		for (int wait = 0; wait < 80; wait++) {
+			context.waitTicks(2);
+			if (server.computeOnServer(s -> engine.getY()) > y + rise - 0.2) {
+				break;
+			}
+		}
+		shot(context, server, "53_hill", foot + 3, y + rise / 2.0 + 3, line - 8, 0f, 18f);
+
+		// Speed at the top, once the whole train has climbed.
+		double climbed = 0;
+		for (int wait = 0; wait < 80; wait++) {
+			context.waitTicks(5);
+			if (server.computeOnServer(s -> train.get(4).getY()) > y + rise - 0.2) {
+				break;
+			}
+		}
+		double b = server.computeOnServer(s -> engine.getX());
+		context.waitTicks(20);
+		climbed = server.computeOnServer(s -> engine.getX()) - b;
+		double[] heights = server.computeOnServer(s -> train.stream().mapToDouble(AbstractMinecart::getY).toArray());
+		boolean coupled = server.computeOnServer(s -> {
+			for (int k = 1; k < train.size(); k++) {
+				if (!Couplings.areCoupled(train.get(k - 1), train.get(k))) {
+					return false;
+				}
+			}
+			return true;
+		});
+		log("hill: %.2f blocks/s on the level, %.2f blocks/s after climbing %d blocks; car heights %s".formatted(
+				flat * 1.0, climbed * 1.0, rise, java.util.Arrays.toString(heights)));
+		check(flat > 3.0, "the train is running at speed before the hill");
+		check(climbed > flat * 0.9, "after an 8-block climb the train keeps at least 90% of its speed");
+		check(coupled && heights[4] > y + rise - 0.2, "the whole train climbs the hill and stays coupled");
 	}
 
 	/** A loader set to coal moves only coal, and shows coal above its gantry; clicking with an empty hand clears it. */
