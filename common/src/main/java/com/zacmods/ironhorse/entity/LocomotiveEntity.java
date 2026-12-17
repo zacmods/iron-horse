@@ -147,6 +147,8 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private static final int TERMINUS_DWELL_TICKS = 100;
 	private boolean automatic;
 	private int cruiseNotch = AUTO_CRUISE_NOTCH;
+	/** Set each tick while traction is driving the engine the way it is going (not braking). */
+	private boolean pulling;
 	private int dwellTicks;
 	private boolean reverseOnDeparture;
 	/** Ticks spent waiting past the usual dwell because the train is being loaded. */
@@ -319,13 +321,65 @@ public class LocomotiveEntity extends PaintableMinecart {
 	@Override
 	public void tick() {
 		ServerLevel serverLevel = this.level() instanceof ServerLevel level ? level : null;
+		this.pulling = false;
 		if (serverLevel != null) {
 			this.serverTick(serverLevel);
 		}
+		Vec3 before = this.getDeltaMovement();
+		double heightBefore = this.getY();
+		boolean onUpSlope = serverLevel != null && this.pulling && this.isHeadingUphill(serverLevel, before);
 		super.tick();
-		if (serverLevel != null && this.hasHeading) {
-			this.alignModelWithHeading();
+		if (serverLevel != null) {
+			if (this.pulling && (onUpSlope || this.getY() > heightBefore + 1.0E-4)) {
+				this.holdSpeedUphill(before);
+			}
+			if (this.hasHeading) {
+				this.alignModelWithHeading();
+			}
 		}
+	}
+
+	/**
+	 * Vanilla minecart physics takes speed away on every uphill rail (a fixed drag, plus more for
+	 * each bit of height gained). That is more than an engine adds in a tick, so trains used to
+	 * slow to a crawl after a block or two of climbing. While the engine is pulling uphill it
+	 * keeps the speed it had before vanilla moved it; its traction works as on the level.
+	 */
+	private void holdSpeedUphill(Vec3 before) {
+		double was = Math.sqrt(before.x * before.x + before.z * before.z);
+		if (was < 1.0E-4) {
+			return;
+		}
+		Vec3 now = this.getDeltaMovement();
+		double is = Math.sqrt(now.x * now.x + now.z * now.z);
+		if (is >= was) {
+			return;
+		}
+		// Keep the direction the track gives now, unless the slope stopped or turned the engine back.
+		boolean sameWay = is > 1.0E-4 && now.x * before.x + now.z * before.z > 0.0;
+		double ux = sameWay ? now.x / is : before.x / was;
+		double uz = sameWay ? now.z / is : before.z / was;
+		this.setDeltaMovement(ux * was, now.y, uz * was);
+	}
+
+	/** Whether the engine stands on a sloping rail and {@code motion} points up it. */
+	private boolean isHeadingUphill(ServerLevel level, Vec3 motion) {
+		BlockPos pos = BlockPos.containing(this.getX(), this.getY(), this.getZ());
+		BlockState state = level.getBlockState(pos);
+		if (!BaseRailBlock.isRail(state)) {
+			state = level.getBlockState(pos.below());
+			if (!BaseRailBlock.isRail(state)) {
+				return false;
+			}
+		}
+		RailShape shape = state.getValue(((BaseRailBlock) state.getBlock()).getShapeProperty());
+		return switch (shape) {
+			case ASCENDING_EAST -> motion.x > 0.0;
+			case ASCENDING_WEST -> motion.x < 0.0;
+			case ASCENDING_SOUTH -> motion.z > 0.0;
+			case ASCENDING_NORTH -> motion.z < 0.0;
+			default -> false;
+		};
 	}
 
 	/**
@@ -932,12 +986,14 @@ public class LocomotiveEntity extends PaintableMinecart {
 		if (speed < 1.0E-3) {
 			// Standing start: push out along the rail toward the way we want to go.
 			this.setDeltaMovement(exit.getStepX() * this.kind.acceleration, v.y, exit.getStepZ() * this.kind.acceleration);
+			this.pulling = true;
 			return;
 		}
 
 		double ux = v.x / speed;
 		double uz = v.z / speed;
 		if (ux * wantX + uz * wantZ > 0.0) {
+			this.pulling = true;
 			if (speed >= target) {
 				return; // At or above this notch's speed: coast.
 			}

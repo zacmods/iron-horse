@@ -84,6 +84,7 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 - The first NeoForge version, with everything in 1.4.0 (below). Same blocks, trains and features as the Fabric version.
 
 ### 1.4.0
+- Hills: an engine with the throttle open now keeps its speed climbing a slope, instead of slowing to a crawl after a block or two.
 - Loading runs: an automatic train with more goods wagons than chutes edges forward one wagon at a time, so one loader can fill a whole train.
 - Goods loaders and unloaders can be set to one item: right-click with the item (it shows above the gantry); right-click with an empty hand to move everything again.
 - Sneak-click a loader to make trains wait until the wagon is full (an unloader: until it is empty).
