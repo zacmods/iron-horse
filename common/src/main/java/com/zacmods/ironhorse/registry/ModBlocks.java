@@ -5,7 +5,6 @@ import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
@@ -330,13 +329,14 @@ public final class ModBlocks {
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		Identifier id = IronHorse.id(name);
-		BlockItemId ids = BlockItemId.create(id, id);
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
 
-		Block block = factory.apply(properties.setId(ids.block()));
-		Registry.register(BuiltInRegistries.BLOCK, ids.block(), block);
+		Block block = factory.apply(properties.setId(blockKey));
+		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 
-		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(ids.item()));
-		Registry.register(BuiltInRegistries.ITEM, ids.item(), item);
+		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey));
+		Registry.register(BuiltInRegistries.ITEM, itemKey, item);
 
 		return block;
 	}
