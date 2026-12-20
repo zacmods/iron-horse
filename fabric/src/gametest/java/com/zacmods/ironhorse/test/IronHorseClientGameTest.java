@@ -192,11 +192,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 			// ---------------------------------------------------- station stop
 			try {
-				int waited = server.waitFor(s -> {
+				int waited = context.waitFor(mc -> server.computeOnServer(s -> {
 					LocomotiveEntity engine = engine(singleplayer);
 					Vec3 v = engine.getDeltaMovement();
 					return engine.getX() > x + 20 && v.x * v.x + v.z * v.z < 1.0E-6;
-				}, 600);
+				}), 600);
 				double stopX = engineX(singleplayer);
 				check(stopX > x + 24 && stopX < x + 33, "train stops at the station board near x+28 (stopped at x+%.1f after %d ticks)".formatted(stopX - x, waited));
 			} catch (AssertionError | RuntimeException e) {
@@ -629,11 +629,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		}
 
 		try {
-			server.waitFor(s -> {
+			context.waitFor(mc -> server.computeOnServer(s -> {
 				LocomotiveEntity e = engineNear(singleplayer, box);
 				Vec3 v = e.getDeltaMovement();
 				return e.getX() > x + 5 && v.x * v.x + v.z * v.z < 1.0E-6;
-			}, 400);
+			}), 400);
 		} catch (AssertionError | RuntimeException e) {
 			check(false, "train stops for a red signal (" + e.getMessage() + ")");
 			server.runCommand("ride @p dismount");
@@ -646,7 +646,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x + 20, y - 1, line - 2));
 		try {
-			server.waitFor(s -> engineNear(singleplayer, box).getX() > x + 35, 600);
+			context.waitFor(mc -> server.computeOnServer(s -> engineNear(singleplayer, box).getX() > x + 35), 600);
 			check(true, "train moves off when the signal turns green, and ignores a signal facing the other way");
 		} catch (AssertionError | RuntimeException e) {
 			double nowX = server.computeOnServer(s -> engineNear(singleplayer, box).getX());
