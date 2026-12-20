@@ -85,6 +85,18 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		return java.util.Objects.requireNonNull(net.minecraft.client.Minecraft.getInstance().getSingleplayerServer()).overworld();
 	}
 
+	/** Waits until the test holds on the server, checking once a tick (26.1's test API has no server.waitFor). */
+	private static int waitOnServer(ClientGameTestContext context, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
+			java.util.function.Predicate<net.minecraft.server.MinecraftServer> test, int timeout) {
+		for (int ticks = 0; ticks <= timeout; ticks++) {
+			if (server.computeOnServer(test::test)) {
+				return ticks;
+			}
+			context.waitTick();
+		}
+		throw new AssertionError("timed out after " + timeout + " ticks");
+	}
+
 	private static void log(String message) {
 		System.out.println("IRONHORSE-TEST: " + message);
 	}
@@ -192,7 +204,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 			// ---------------------------------------------------- station stop
 			try {
-				int waited = context.waitFor(mc -> server.computeOnServer(s -> {
+				int waited = waitOnServer(context, server, (s -> {
 					LocomotiveEntity engine = engine(singleplayer);
 					Vec3 v = engine.getDeltaMovement();
 					return engine.getX() > x + 20 && v.x * v.x + v.z * v.z < 1.0E-6;
@@ -629,7 +641,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		}
 
 		try {
-			context.waitFor(mc -> server.computeOnServer(s -> {
+			waitOnServer(context, server, (s -> {
 				LocomotiveEntity e = engineNear(singleplayer, box);
 				Vec3 v = e.getDeltaMovement();
 				return e.getX() > x + 5 && v.x * v.x + v.z * v.z < 1.0E-6;
@@ -646,7 +658,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x + 20, y - 1, line - 2));
 		try {
-			context.waitFor(mc -> server.computeOnServer(s -> engineNear(singleplayer, box).getX() > x + 35), 600);
+			waitOnServer(context, server, (s -> engineNear(singleplayer, box).getX() > x + 35), 600);
 			check(true, "train moves off when the signal turns green, and ignores a signal facing the other way");
 		} catch (AssertionError | RuntimeException e) {
 			double nowX = server.computeOnServer(s -> engineNear(singleplayer, box).getX());
