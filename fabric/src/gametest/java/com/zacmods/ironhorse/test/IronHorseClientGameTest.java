@@ -80,6 +80,11 @@ import com.zacmods.ironhorse.train.Couplings;
 public class IronHorseClientGameTest implements FabricClientGameTest {
 	private final List<String> failures = new ArrayList<>();
 
+	/** The integrated server's overworld (26.1's test API has no server-level handle). Use it on the server thread. */
+	private static ServerLevel serverLevel(TestSingleplayerContext singleplayer) {
+		return java.util.Objects.requireNonNull(net.minecraft.client.Minecraft.getInstance().getSingleplayerServer()).overworld();
+	}
+
 	private static void log(String message) {
 		System.out.println("IRONHORSE-TEST: " + message);
 	}
@@ -99,7 +104,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
 				.create()) {
 			TestServerContext server = singleplayer.getServer();
-			singleplayer.getConnection().waitForChunksRender();
+			singleplayer.getClientLevel().waitForChunksRender();
 
 			// Forces every mixin to apply now; a missing target method throws here.
 			MixinEnvironment.getCurrentEnvironment().audit();
@@ -116,7 +121,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 			buildScene(server, x, y, z, track);
 			context.waitTicks(20);
-			singleplayer.getConnection().waitForChunksRender();
+			singleplayer.getClientLevel().waitForChunksRender();
 
 			// ---------------------------------------------------- the train
 			double[] offsets = {0.5, -1.1, -2.7, -4.3, -5.9};
@@ -127,7 +132,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 
 			int coupled = server.computeOnServer(s -> {
-				ServerLevel level = singleplayer.getConnection().getServerLevel();
+				ServerLevel level = serverLevel(singleplayer);
 				List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class,
 						new AABB(x - 12, y - 2, track - 2, x + 6, y + 3, track + 3), cart -> true);
 				carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
@@ -304,7 +309,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		AABB loop = new AABB(a - 2, y - 2, c - 2, b + 2, y + 3, d + 2);
 		int cars = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, loop, cart -> true);
 			carts.sort(Comparator.comparingDouble((AbstractMinecart cart) -> cart.getX()).reversed());
 			for (int i = 1; i < carts.size(); i++) {
@@ -346,7 +351,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 160; i++) {
 			context.waitTicks(5);
 			double[] sample = server.computeOnServer(s -> {
-				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+				LocomotiveEntity engine = serverLevel(singleplayer)
 						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
 				Vec3 v = engine.getDeltaMovement();
 				double gap = 0;
@@ -431,7 +436,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("ride @p dismount"); // dead man's switch closes the throttle
 		context.waitTicks(5);
 		Vec3 before = server.computeOnServer(s -> {
-			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+			LocomotiveEntity engine = serverLevel(singleplayer)
 					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
 			Vec3 v = engine.getDeltaMovement();
 			engine.setDeltaMovement(0.0, v.y, 0.0);
@@ -439,7 +444,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(2);
 		boolean turned = server.computeOnServer(s -> {
-			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+			LocomotiveEntity engine = serverLevel(singleplayer)
 					.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
 			engine.setDeltaMovement(0.0, engine.getDeltaMovement().y, 0.0);
 			return engine.turnAround(new Vec3(1, 0, 0));
@@ -449,7 +454,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.getInput().holdKeyFor(options -> options.keyUp, 3);
 		context.waitTicks(40);
-		Vec3 after = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+		Vec3 after = server.computeOnServer(s -> serverLevel(singleplayer)
 				.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0).getDeltaMovement());
 		double reverseDot = after.x * before.x + after.z * before.z;
 		check(after.horizontalDistance() > 0.01 && reverseDot < 0,
@@ -488,7 +493,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon minecraft:cow %d.5 %d %d.5 {NoAI:1b}".formatted(b, y, c));
 		context.waitTicks(10);
 		int cars = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, loop, cart -> true);
 			carts.sort(Comparator.comparingDouble((AbstractMinecart cart) -> cart.getX()).reversed());
 			for (int i = 1; i < carts.size(); i++) {
@@ -520,7 +525,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 50; i++) {
 			context.waitTicks(4);
 			double[] sample = server.computeOnServer(s -> {
-				LocomotiveEntity engine = singleplayer.getConnection().getServerLevel()
+				LocomotiveEntity engine = serverLevel(singleplayer)
 						.getEntitiesOfClass(LocomotiveEntity.class, loop, e -> true).get(0);
 				AbstractMinecart first = Couplings.followerOf(engine);
 				Vec3 v = engine.getDeltaMovement();
@@ -555,7 +560,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			}
 		}
 		float cowHealth = server.computeOnServer(s -> {
-			List<LivingEntity> cows = singleplayer.getConnection().getServerLevel()
+			List<LivingEntity> cows = serverLevel(singleplayer)
 					.getEntitiesOfClass(LivingEntity.class, new AABB(b - 12, y - 2, c - 12, b + 12, y + 6, c + 12),
 							e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath().equals("cow"));
 			return cows.isEmpty() ? 0.0F : cows.get(0).getHealth();
@@ -578,7 +583,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	}
 
 	private static LocomotiveEntity engineNear(TestSingleplayerContext singleplayer, AABB box) {
-		List<LocomotiveEntity> engines = singleplayer.getConnection().getServerLevel()
+		List<LocomotiveEntity> engines = serverLevel(singleplayer)
 				.getEntitiesOfClass(LocomotiveEntity.class, box, e -> true);
 		if (engines.isEmpty()) {
 			throw new AssertionError("no locomotive in " + box);
@@ -591,7 +596,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon zacs_ironhorse:locomotive %.2f %d %.2f".formatted(engineX, y, line + 0.5));
 		server.runCommand("summon zacs_ironhorse:passenger_coach %.2f %d %.2f".formatted(engineX - 1.7, y, line + 0.5));
 		server.computeOnServer(s -> {
-			List<AbstractMinecart> carts = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
+			List<AbstractMinecart> carts = serverLevel(singleplayer).getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
 			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
 			for (int i = 1; i < carts.size(); i++) {
 				Couplings.couple(carts.get(i - 1), carts.get(i));
@@ -738,20 +743,20 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d zacs_ironhorse:points_lever[facing=north]".formatted(x + 31, y, line - 1));
 		BlockPos junction = new BlockPos(x + 31, y, line);
 		BlockPos lever = new BlockPos(x + 31, y, line - 1);
-		String before = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockState(junction).toString());
+		String before = server.computeOnServer(s -> serverLevel(singleplayer).getBlockState(junction).toString());
 		String thrown = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
 			return level.getBlockState(junction).toString();
 		});
 		String back = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
 			return level.getBlockState(junction).toString();
 		});
 		log("points: %s -> %s -> %s".formatted(before, thrown, back));
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			PointsLeverBlock.pull(level, lever, level.getBlockState(lever));
 			return true;
 		});
@@ -836,7 +841,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 
 		int[] ids = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			fill(containerAt(level, new BlockPos(x, y, line + 2)), Items.COBBLESTONE, 10);
 			fill(containerAt(level, new BlockPos(x + 6, y, line + 2)), Items.OAK_LOG, 20);
 			FreightWagonEntity van = wagonNear(level, ModEntities.BOX_VAN, x + 12.5, y, line + 0.5);
@@ -861,7 +866,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		cleanScreenshot(context, "31_goods_loaders");
 
 		int[] counts = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			int comparator = level.getBlockEntity(new BlockPos(x - 1, y, line + 1)) instanceof ComparatorBlockEntity c ? c.getOutputSignal() : -1;
 			return new int[] {
 					countItems((Container) level.getEntity(ids[0])), countItems(containerAt(level, new BlockPos(x, y, line + 2))),
@@ -896,7 +901,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon zacs_ironhorse:box_van %.1f %d %.1f".formatted(x + 18.0, y, line + 0.5));
 		context.waitTicks(5);
 		int[] ids = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			int[] result = new int[5];
 			for (int k = 0; k < 5; k++) {
 				FreightWagonEntity wagon = wagonNear(level, ModEntities.GOODS_WAGON, x + k * 2.5 + 0.5, y, line + 0.5);
@@ -942,7 +947,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		AABB box = new AABB(x - 12, y - 2, line - 3, x + 43, y + 3, line + 3);
 		context.waitTicks(5);
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
 			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
 			Couplings.couple(carts.get(0), carts.get(1));
@@ -991,7 +996,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				break;
 			}
 		}
-		int delivered = server.computeOnServer(s -> countItems(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x + 37, y, line + 2))));
+		int delivered = server.computeOnServer(s -> countItems(containerAt(serverLevel(singleplayer), new BlockPos(x + 37, y, line + 2))));
 		log("goods train: station stop %d-%d (%d ticks, %d items aboard on leaving), end stop %d-%d (%d ticks), %d delivered".formatted(
 				stationStopped, stationLeft, stationLeft - stationStopped, loadedAtDeparture, endStopped, endLeft, endLeft - endStopped, delivered));
 		// 1280 wheat at 4 items a tick is 320 ticks: longer than the usual 160-tick station stop.
@@ -1038,7 +1043,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 
 		int[] values = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			LocomotiveEntity diesel = engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox);
 			LocomotiveEntity electric = engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox);
 			LocomotiveEntity steam = engineOfType(level, ModEntities.LOCOMOTIVE, flatBox);
@@ -1057,19 +1062,19 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				"the steam engine takes only coal, and the electric takes no fuel (%d, %d, %d)".formatted(values[2], values[3], values[4]));
 
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).toggleAutomatic(new Vec3(1, 0, 0));
 			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).toggleAutomatic(new Vec3(1, 0, 0));
 			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox).toggleAutomatic(new Vec3(1, 0, 0));
 			return true;
 		});
 		context.waitTicks(10);
-		int charge = server.computeOnServer(s -> engineOfType(singleplayer.getConnection().getServerLevel(), ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).getFuel());
+		int charge = server.computeOnServer(s -> engineOfType(serverLevel(singleplayer), ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).getFuel());
 		double maxDieselSpeed = 0;
 		for (int i = 0; i < 12; i++) {
 			context.waitTicks(10);
 			double v = server.computeOnServer(s -> {
-				Vec3 m = engineOfType(singleplayer.getConnection().getServerLevel(), ModEntities.DIESEL_SHUNTER, dieselBox).getDeltaMovement();
+				Vec3 m = engineOfType(serverLevel(singleplayer), ModEntities.DIESEL_SHUNTER, dieselBox).getDeltaMovement();
 				return Math.sqrt(m.x * m.x + m.z * m.z);
 			});
 			maxDieselSpeed = Math.max(maxDieselSpeed, v);
@@ -1080,7 +1085,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			}
 		}
 		double[] moved = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			LocomotiveEntity electric = engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox);
 			return new double[] {
 					engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).getX() - (x + 1.5),
@@ -1094,7 +1099,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(charge > 0 && moved[1] > 10, "an electric engine charges on a powered rail and runs off it (charge %d, moved %.1f)".formatted(charge, moved[1]));
 		check(Math.abs(moved[2]) < 0.1, "an electric engine with no charge stays put on plain rails (moved %.2f)".formatted(moved[2]));
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			engineOfType(level, ModEntities.DIESEL_SHUNTER, dieselBox).toggleAutomatic(new Vec3(1, 0, 0));
 			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, electricBox).toggleAutomatic(new Vec3(1, 0, 0));
 			engineOfType(level, ModEntities.ELECTRIC_LOCOMOTIVE, flatBox).toggleAutomatic(new Vec3(1, 0, 0));
@@ -1117,9 +1122,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		}
 		context.waitTicks(5);
 		AABB paintBox = new AABB(x - 3, y - 1, line + 3, x + 31, y + 2, line + 6);
-		Item[] dyes = {Items.DYE.blue(), Items.DYE.red(), Items.DYE.yellow(), Items.DYE.lightBlue(), Items.DYE.purple(), Items.DYE.red()};
+		Item[] dyes = {Items.BLUE_DYE, Items.RED_DYE, Items.YELLOW_DYE, Items.LIGHT_BLUE_DYE, Items.PURPLE_DYE, Items.RED_DYE};
 		int[][] result = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			ServerPlayer player = level.players().get(0);
 			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, paintBox, c -> true);
 			carts.sort(Comparator.comparingDouble(AbstractMinecart::getX));
@@ -1157,7 +1162,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		cleanScreenshot(context, "36_painted");
 
 		int washed = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			PaintableMinecart coach = (PaintableMinecart) level.getEntity(result[1][1]);
 			TrainInteractions.paint(level.players().get(0), level, coach, new ItemStack(Items.WATER_BUCKET));
 			return coach.getPaint();
@@ -1170,7 +1175,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			server.runCommand("execute as @p at @s run ride @s mount @e[type=zacs_ironhorse:%s,limit=1,sort=nearest]".formatted(coach));
 			context.waitTicks(3);
 			String riding = server.computeOnServer(s -> {
-				ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+				ServerPlayer player = serverLevel(singleplayer).players().get(0);
 				return player.getVehicle() == null ? "nothing" : EntityType.getKey(player.getVehicle().getType()).getPath();
 			});
 			check(riding.equals(coach), "you can ride the %s (riding %s)".formatted(coach.replace('_', ' '), riding));
@@ -1178,7 +1183,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			context.waitTicks(3);
 		}
 		int mailSlots = server.computeOnServer(s -> {
-			List<FreightWagonEntity> vans = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(FreightWagonEntity.class,
+			List<FreightWagonEntity> vans = serverLevel(singleplayer).getEntitiesOfClass(FreightWagonEntity.class,
 					new AABB(x - 3, y - 1, line - 1, x + 31, y + 2, line + 2), e -> e.getType() == ModEntities.MAIL_VAN);
 			return vans.isEmpty() ? -1 : vans.get(0).getContainerSize();
 		});
@@ -1193,7 +1198,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		TestServerContext server = singleplayer.getServer();
 		context.waitTicks(5);
 		String[] found = server.computeOnServer(s -> {
-			ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+			ServerPlayer player = serverLevel(singleplayer).players().get(0);
 			for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 				WrittenBookContent content = player.getInventory().getItem(i).get(DataComponents.WRITTEN_BOOK_CONTENT);
 				if (content != null) {
@@ -1205,12 +1210,12 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("guide in inventory: '%s', %s pages, slot %s".formatted(found[0], found[1], found[2]));
 		check(found[0].equals(GuideBook.TITLE) && Integer.parseInt(found[1]) == GuideBook.PAGE_COUNT,
 				"a new player is given the Railway Guide (%s pages)".formatted(found[1]));
-		boolean again = server.computeOnServer(s -> GuideBook.giveIfNew(singleplayer.getConnection().getServerLevel().players().get(0)));
+		boolean again = server.computeOnServer(s -> GuideBook.giveIfNew(serverLevel(singleplayer).players().get(0)));
 		check(!again, "the guide is only given once per player");
 
 		server.runCommand("tp @a ~ ~ ~ 0 -30");
 		server.computeOnServer(s -> {
-			ServerPlayer player = singleplayer.getConnection().getServerLevel().players().get(0);
+			ServerPlayer player = serverLevel(singleplayer).players().get(0);
 			player.getInventory().setSelectedSlot(Integer.parseInt(found[2]) < 9 ? Integer.parseInt(found[2]) : 0);
 			if (Integer.parseInt(found[2]) >= 9) {
 				player.getInventory().setItem(0, GuideBook.create());
@@ -1250,7 +1255,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon zacs_ironhorse:locomotive %.1f %d %.1f".formatted(x + 20.5, y, line + 0.5));
 		context.waitTicks(5);
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			containerAt(level, new BlockPos(x + 2, y, line + 2)).setItem(0, new ItemStack(Items.COAL, 10));
 			containerAt(level, new BlockPos(x + 8, y, line + 2)).setItem(0, new ItemStack(Items.OAK_LOG, 5));
 			containerAt(level, new BlockPos(x + 14, y, line + 2)).setItem(0, new ItemStack(Items.COAL, 10));
@@ -1264,7 +1269,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		AABB lineBox = new AABB(x - 3, y - 1, line - 1, x + 25, y + 2, line + 2);
 		int[] r = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			List<LocomotiveEntity> all = level.getEntitiesOfClass(LocomotiveEntity.class, lineBox, e -> true);
 			all.sort(Comparator.comparingDouble(LocomotiveEntity::getX));
 			return new int[] {
@@ -1283,7 +1288,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		cleanScreenshot(context, "37_coaling_and_water");
 
 		int[] broken = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			level.destroyBlock(new BlockPos(x + 20, y + 1, line + 1), true);
 			int drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
 					new AABB(x + 18, y - 1, line - 1, x + 23, y + 4, line + 4), e -> e.getItem().is(ModBlocks.WATER_TOWER.asItem()))
@@ -1364,7 +1369,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		for (int i = 0; i < 70; i++) {
 			context.waitTicks(10);
 			int[] st = server.computeOnServer(s -> {
-				ServerLevel level = singleplayer.getConnection().getServerLevel();
+				ServerLevel level = serverLevel(singleplayer);
 				BlockState b = level.getBlockState(board);
 				int comparator = level.getBlockEntity(new BlockPos(x + 13, y, line - 3)) instanceof ComparatorBlockEntity c ? c.getOutputSignal() : -1;
 				return new int[] {b.getValue(DepartureBoardBlock.STATUS), b.getValue(DepartureBoardBlock.TENS) * 10 + b.getValue(DepartureBoardBlock.ONES), comparator};
@@ -1417,7 +1422,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=north_south]".formatted(x, y, line - 6, x, y, line - 1));
 		server.runCommand("setblock %d %d %d minecraft:rail".formatted(x, y, line));
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			level.setBlock(railPos, level.getBlockState(railPos).setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH), Block.UPDATE_CLIENTS);
 			return true;
 		});
@@ -1426,7 +1431,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		AABB box = new AABB(x - 1, y - 1, line - 1, x + 2, y + 2, line + 2);
 		context.waitTicks(5);
 		Object[] r = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			LocomotiveEntity e = engineNear(singleplayer, box);
 			e.addFuelUnits(LocomotiveEntity.FUEL_PER_COAL * 5);
 			e.turnAround(new Vec3(0, 0, -1));                   // front to the north
@@ -1450,7 +1455,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.computeOnServer(s -> engineNear(singleplayer, box).toggleAutomatic(new Vec3(1, 0, 0)));
 		context.waitTicks(60);
 		double moved = server.computeOnServer(s -> {
-			List<LocomotiveEntity> found = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
+			List<LocomotiveEntity> found = serverLevel(singleplayer).getEntitiesOfClass(LocomotiveEntity.class,
 					new AABB(x - 2, y - 1, line - 2, x + 14, y + 2, line + 2), e -> true);
 			return found.isEmpty() ? -1.0 : found.get(0).getX() - (x + 0.5);
 		});
@@ -1473,7 +1478,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		AABB box = new AABB(x - 13, y - 2, line - 2, x + 41, y + 3, line + 3);
 		context.waitTicks(5);
 		String[] before = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			List<AbstractMinecart> carts = level.getEntitiesOfClass(AbstractMinecart.class, box, c -> true);
 			carts.sort(Comparator.comparingDouble((AbstractMinecart c) -> c.getX()).reversed());
 			for (int i = 1; i < carts.size(); i++) {
@@ -1495,7 +1500,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		boolean unloaded = false;
 		for (int i = 0; i < 60 && !unloaded; i++) {
 			context.waitTicks(10);
-			unloaded = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[0])) == null);
+			unloaded = server.computeOnServer(s -> serverLevel(singleplayer).getEntity(java.util.UUID.fromString(before[0])) == null);
 		}
 		check(unloaded, "the train unloads with its chunks when the player goes away");
 		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
@@ -1503,11 +1508,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		boolean back = false;
 		for (int i = 0; i < 60 && !back; i++) {
 			context.waitTicks(10);
-			back = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[3])) != null);
+			back = server.computeOnServer(s -> serverLevel(singleplayer).getEntity(java.util.UUID.fromString(before[3])) != null);
 		}
 		context.waitTicks(20);
 		String after = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			Entity e0 = level.getEntity(java.util.UUID.fromString(before[0]));
 			if (!(e0 instanceof LocomotiveEntity engine)) {
 				return "engine missing";
@@ -1523,13 +1528,13 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(back && after.equals("fuel=12345 paint=15 front=%.0f wagon=true goods=320 coach=true caboose=true".formatted(Float.parseFloat(before[4]))),
 				"a train comes back from disk coupled, with its fuel, paint, front and goods (" + after + ")");
 
-		server.computeOnServer(s -> ((LocomotiveEntity) singleplayer.getConnection().getServerLevel()
+		server.computeOnServer(s -> ((LocomotiveEntity) serverLevel(singleplayer)
 				.getEntity(java.util.UUID.fromString(before[0]))).toggleAutomatic(new Vec3(1, 0, 0)));
 		context.waitTicks(60);
-		double moved = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+		double moved = server.computeOnServer(s -> serverLevel(singleplayer)
 				.getEntity(java.util.UUID.fromString(before[0])).getX() - (x + 0.5));
 		check(moved > 3, "a reloaded train still runs (moved %.1f)".formatted(moved));
-		server.computeOnServer(s -> ((LocomotiveEntity) singleplayer.getConnection().getServerLevel()
+		server.computeOnServer(s -> ((LocomotiveEntity) serverLevel(singleplayer)
 				.getEntity(java.util.UUID.fromString(before[0]))).toggleAutomatic(new Vec3(1, 0, 0)));
 		context.waitTicks(40);
 
@@ -1537,7 +1542,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("kill " + before[2]);
 		context.waitTicks(5);
 		boolean released = server.computeOnServer(s -> {
-			Entity caboose = singleplayer.getConnection().getServerLevel().getEntity(java.util.UUID.fromString(before[3]));
+			Entity caboose = serverLevel(singleplayer).getEntity(java.util.UUID.fromString(before[3]));
 			return caboose != null && Couplings.leaderId(caboose) == null;
 		});
 		check(released, "when a car in the middle is destroyed, the car behind it lets go");
@@ -1552,11 +1557,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	private BlockPos linesidePoints;
 
 	private static int wires(TestSingleplayerContext singleplayer, BlockPos pole) {
-		return singleplayer.getServer().computeOnServer(s -> TelegraphWires.count(singleplayer.getConnection().getServerLevel(), pole));
+		return singleplayer.getServer().computeOnServer(s -> TelegraphWires.count(serverLevel(singleplayer), pole));
 	}
 
 	private static BlockState stateAt(TestSingleplayerContext singleplayer, BlockPos pos) {
-		return singleplayer.getServer().computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockState(pos));
+		return singleplayer.getServer().computeOnServer(s -> serverLevel(singleplayer).getBlockState(pos));
 	}
 
 	/** Stands the player a little way in front of a block, looking at a point on it, and right-clicks. */
@@ -1619,7 +1624,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("wires: pole put in between " + between + ", two taken out " + gap + ", put back " + mended);
 		check(between.equals("3 3 3") && gap.equals("0 0") && mended.equals("3 3"),
 				"wires restring when a pole is put in, take down when the gap is too wide, and come back");
-		long strays = server.computeOnServer(s -> (long) singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
+		long strays = server.computeOnServer(s -> (long) serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
 				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.entityTags().contains(TelegraphWires.TAG)).size());
 		check(strays == 9, "no stray wires are left behind (found " + strays + " segments, expected 9)");
 		String shown = server.computeOnServer(s -> {
@@ -1627,7 +1632,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				var getter = net.minecraft.world.entity.Display.BlockDisplay.class.getDeclaredMethod("getBlockState");
 				getter.setAccessible(true);
 				StringBuilder blocks = new StringBuilder();
-				for (var wire : singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
+				for (var wire : serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
 						new AABB(p0), e -> e.entityTags().contains(TelegraphWires.TAG))) {
 					blocks.append(((BlockState) getter.invoke(wire)).is(ModBlocks.TELEGRAPH_WIRES) ? "wire " : "EMPTY ");
 				}
@@ -1679,20 +1684,20 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		// lever 1 linked in code, lever 3 by clicking with the coupler like a player would
 		server.computeOnServer(s -> {
-			LeverLinks.link(singleplayer.getConnection().getServerLevel(), frame, 0, signal);
+			LeverLinks.link(serverLevel(singleplayer), frame, 0, signal);
 			return true;
 		});
 		server.runCommand("item replace entity @a weapon.mainhand with zacs_ironhorse:coupler");
 		context.waitTicks(3);
 		clickOn(context, server, frame.getX() + 0.5, y, frame.getZ() + 2.4, frame.getX() + 0.5, y + 0.5, frame.getZ() + 0.6);
 		clickOn(context, server, points.getX() + 0.5, y, points.getZ() - 1.8, points.getX() + 0.5, y + 0.4, points.getZ() + 0.4);
-		BlockPos linked = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame).get(2));
+		BlockPos linked = server.computeOnServer(s -> LeverLinks.targets(serverLevel(singleplayer), frame).get(2));
 		check(points.equals(linked), "clicking lever 3 then a points lever with the coupler links them (got " + linked + ")");
 
 		boolean redBefore = !stateAt(singleplayer, signal).getValue(PoweredFacingBlock.POWERED);
 		boolean pointsBefore = stateAt(singleplayer, points).getValue(PoweredFacingBlock.POWERED);
 		server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			LeverFrameBlock.pull(level, frame, level.getBlockState(frame), 0, null);
 			return true;
 		});
@@ -1731,7 +1736,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("tp @a %d %d %d".formatted(frame.getX(), frame.getY() + 2, frame.getZ() + 4));
 		context.waitTicks(40);
 		int segments = wires(singleplayer, this.linesidePole);
-		List<BlockPos> targets = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame));
+		List<BlockPos> targets = server.computeOnServer(s -> LeverLinks.targets(serverLevel(singleplayer), frame));
 		BlockState sig = stateAt(singleplayer, signal);
 		log("after reloading: wires " + segments + ", links " + targets + ", signal " + sig);
 		check(segments == 3, "telegraph wires come back from disk");
@@ -1742,7 +1747,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:air destroy".formatted(frame.getX(), frame.getY(), frame.getZ()));
 		context.waitTicks(3);
 		BlockState after = stateAt(singleplayer, signal);
-		List<BlockPos> gone = server.computeOnServer(s -> LeverLinks.targets(singleplayer.getConnection().getServerLevel(), frame));
+		List<BlockPos> gone = server.computeOnServer(s -> LeverLinks.targets(serverLevel(singleplayer), frame));
 		check(!after.getValue(PoweredFacingBlock.POWERED) && !after.getValue(RailwaySignalBlock.LEVER) && gone.stream().allMatch(t -> t == null),
 				"breaking the lever frame forgets its links and its signal goes back to red");
 	}
@@ -1770,13 +1775,13 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south,half=lower]".formatted(sign.getX(), sign.getY(), sign.getZ()));
 		server.runCommand("setblock %d %d %d zacs_ironhorse:station_name_sign[facing=south,half=upper]".formatted(sign.getX(), sign.getY() + 1, sign.getZ()));
 		context.waitTicks(3);
-		String before = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
-		int textsBefore = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		String before = server.computeOnServer(s -> StationNames.nameAt(serverLevel(singleplayer), sign));
+		int textsBefore = server.computeOnServer(s -> StationNames.textCount(serverLevel(singleplayer), sign));
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name=\"Ironbridge\"]");
 		context.waitTicks(3);
 		clickOn(context, server, sign.getX() + 0.5, y, sign.getZ() + 2.6, sign.getX() + 0.5, y + 1.4, sign.getZ() + 0.45);
-		String after = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
-		int textsAfter = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		String after = server.computeOnServer(s -> StationNames.nameAt(serverLevel(singleplayer), sign));
+		int textsAfter = server.computeOnServer(s -> StationNames.textCount(serverLevel(singleplayer), sign));
 		log("name sign: %s (%d texts) -> %s (%d texts)".formatted(before, textsBefore, after, textsAfter));
 		check(before.equals(StationNames.DEFAULT) && textsBefore == 2, "a new station name sign shows STATION on both faces");
 		check(after.equals("Ironbridge") && textsAfter == 2, "clicking the sign with a named name tag renames it, with no old text left behind");
@@ -1815,7 +1820,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d zacs_ironhorse:luggage_trolley[facing=south]".formatted(trolley.getX(), trolley.getY(), trolley.getZ()));
 		context.waitTicks(3);
 		boolean stocked = server.computeOnServer(s -> {
-			if (singleplayer.getConnection().getServerLevel().getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t) {
+			if (serverLevel(singleplayer).getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t) {
 				t.setItem(4, new ItemStack(net.minecraft.world.item.Items.APPLE, 5));
 				return true;
 			}
@@ -1883,9 +1888,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		BlockPos trolley = this.stationTrolley;
 		server.runCommand("tp @a %d %d %d".formatted(trolley.getX(), trolley.getY() + 1, trolley.getZ() + 3));
 		context.waitTicks(40);
-		String name = server.computeOnServer(s -> StationNames.nameAt(singleplayer.getConnection().getServerLevel(), sign));
-		int texts = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
-		String goods = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t
+		String name = server.computeOnServer(s -> StationNames.nameAt(serverLevel(singleplayer), sign));
+		int texts = server.computeOnServer(s -> StationNames.textCount(serverLevel(singleplayer), sign));
+		String goods = server.computeOnServer(s -> serverLevel(singleplayer).getBlockEntity(trolley) instanceof LuggageTrolleyBlockEntity t
 				? t.getItem(4).getCount() + " " + t.getItem(4).getItem() : "no trolley");
 		log("after reloading: station %s (%d texts), trolley %s".formatted(name, texts, goods));
 		check(name.equals("Ironbridge") && texts == 2, "the station name comes back from disk");
@@ -1893,14 +1898,14 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("setblock %d %d %d minecraft:air destroy".formatted(trolley.getX(), trolley.getY(), trolley.getZ()));
 		context.waitTicks(5);
-		int apples = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+		int apples = server.computeOnServer(s -> serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
 				new AABB(trolley).inflate(3), e -> e.getItem().is(net.minecraft.world.item.Items.APPLE)).stream().mapToInt(e -> e.getItem().getCount()).sum());
 		check(apples == 5, "breaking the trolley drops what was in it (" + apples + " apples)");
 
 		// take the top half down: the bottom goes with it, and the name text with that
 		server.runCommand("setblock %d %d %d minecraft:air".formatted(sign.getX(), sign.getY() + 1, sign.getZ()));
 		context.waitTicks(3);
-		int left = server.computeOnServer(s -> StationNames.textCount(singleplayer.getConnection().getServerLevel(), sign));
+		int left = server.computeOnServer(s -> StationNames.textCount(serverLevel(singleplayer), sign));
 		check(left == 0 && !stateAt(singleplayer, sign).is(ModBlocks.STATION_NAME_SIGN), "taking the sign's top down takes the whole sign and its name text with it");
 	}
 
@@ -1922,7 +1927,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("summon zacs_ironhorse:diesel_shunter %.1f %d %.1f {Tags:[\"ih_far_train\"]}".formatted(x + 0.5, y, line + 0.5));
 		context.waitTicks(10);
 		java.util.UUID id = server.computeOnServer(s -> {
-			LocomotiveEntity engine = singleplayer.getConnection().getServerLevel().getEntitiesOfClass(LocomotiveEntity.class,
+			LocomotiveEntity engine = serverLevel(singleplayer).getEntitiesOfClass(LocomotiveEntity.class,
 					new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.entityTags().contains("ih_far_train")).get(0);
 			engine.addFuelUnits(24000);
 			engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0));
@@ -1930,7 +1935,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		});
 		context.waitTicks(40);
 		String state = server.computeOnServer(s -> {
-			var e = (LocomotiveEntity) singleplayer.getConnection().getServerLevel().getEntity(id);
+			var e = (LocomotiveEntity) serverLevel(singleplayer).getEntity(id);
 			return "automatic=%s fuel=%d x=%.1f".formatted(e.isAutomatic(), e.getFuel(), e.getX());
 		});
 		log("far train set going: " + state);
@@ -1940,12 +1945,12 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
 		context.waitTicks(40);
 		double start = server.computeOnServer(s -> {
-			var e = singleplayer.getConnection().getServerLevel().getEntity(id);
+			var e = serverLevel(singleplayer).getEntity(id);
 			return e == null ? Double.NaN : e.getX();
 		});
 		context.waitTicks(100);
 		double later = server.computeOnServer(s -> {
-			var e = singleplayer.getConnection().getServerLevel().getEntity(id);
+			var e = serverLevel(singleplayer).getEntity(id);
 			return e == null ? Double.NaN : e.getX();
 		});
 		log("automatic train with nobody near: x %.1f -> %.1f".formatted(start, later));
@@ -1953,7 +1958,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded false");
 		context.waitTicks(200);
-		boolean gone = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel().getEntity(id) == null);
+		boolean gone = server.computeOnServer(s -> serverLevel(singleplayer).getEntity(id) == null);
 		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
 		check(gone, "with the gamerule off, a train with nobody near unloads with its chunks");
 		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
@@ -1968,7 +1973,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	/** Summons a vehicle tagged for clearing up later, and returns it. */
 	private static AbstractMinecart summonCart(TestSingleplayerContext singleplayer, String type, double x, int y, double z) {
 		return singleplayer.getServer().computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			s.getCommands().performPrefixedCommand(
 					s.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
 					"summon zacs_ironhorse:%s %.2f %d %.2f {Tags:[\"ih14\",\"ih14_new\"]}".formatted(type, x, y, z));
@@ -2025,7 +2030,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(passed > x + 20, "a train runs past a stop board that belongs to the next track");
 
 		boolean[] oneWay = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			BlockPos board = new BlockPos(x + 30, y, line - 1);
 			level.setBlock(board, ModBlocks.STATION_STOP_BOARD.defaultBlockState()
 					.setValue(StopBoardBlock.FACING, Direction.WEST).setValue(StopBoardBlock.ONE_WAY, true), 3);
@@ -2091,7 +2096,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		BlockPos loader = new BlockPos(board - 3, y, line - 1);
 		server.runCommand("setblock %d %d %d minecraft:chest".formatted(loader.getX(), y, line - 2));
 		server.computeOnServer(s -> {
-			fill(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(loader.getX(), y, line - 2)), Items.COAL, 4);
+			fill(containerAt(serverLevel(singleplayer), new BlockPos(loader.getX(), y, line - 2)), Items.COAL, 4);
 			return true;
 		});
 		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(loader.getX(), y, loader.getZ()));
@@ -2204,7 +2209,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:chest".formatted(x, y, line - 2));
 		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(x, y, line - 1));
 		server.computeOnServer(s -> {
-			Container chest = containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x, y, line - 2));
+			Container chest = containerAt(serverLevel(singleplayer), new BlockPos(x, y, line - 2));
 			chest.setItem(0, new ItemStack(Items.DIRT, 32));
 			chest.setItem(1, new ItemStack(Items.COAL, 32));
 			return true;
@@ -2212,7 +2217,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:coal");
 		context.waitTicks(3);
 		clickOn(context, server, x + 0.5, y, line + 1.8, x + 0.5, y + 0.5, line - 0.2);
-		int shown = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
+		int shown = server.computeOnServer(s -> LoaderSettings.displayCount(serverLevel(singleplayer), loader));
 		AbstractMinecart wagon = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 0.5);
 		context.waitTicks(40);
 		int[] got = server.computeOnServer(s -> new int[] {countItem((Container) wagon, Items.COAL), countItem((Container) wagon, Items.DIRT)});
@@ -2224,12 +2229,12 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		clickOn(context, server, x + 2.4, y, line - 0.5, x + 1.0, y + 0.5, line - 0.5);
 		context.waitTicks(40);
 		int dirt = server.computeOnServer(s -> countItem((Container) wagon, Items.DIRT));
-		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(singleplayer.getConnection().getServerLevel(), loader));
+		int shownAfter = server.computeOnServer(s -> LoaderSettings.displayCount(serverLevel(singleplayer), loader));
 		check(dirt == 32 && shownAfter == 0, "an empty-hand click sets the loader back to moving everything");
 		server.runCommand("tp @a %.1f %.1f %.1f facing %d %d %d".formatted(x + 3.5, y + 1.6, line + 3.5, x, y + 1, line - 1));
 		context.waitTicks(10);
 		server.computeOnServer(s -> {
-			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, new LoaderSettings.Settings(Items.COAL, false));
+			LoaderSettings.set(serverLevel(singleplayer), loader, new LoaderSettings.Settings(Items.COAL, false));
 			return true;
 		});
 		context.waitTicks(5);
@@ -2248,7 +2253,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		BlockPos chestPos = new BlockPos(loader.getX(), y, line - 2);
 		server.runCommand("setblock %d %d %d minecraft:chest".formatted(chestPos.getX(), y, chestPos.getZ()));
 		server.computeOnServer(s -> {
-			containerAt(singleplayer.getConnection().getServerLevel(), chestPos).setItem(0, new ItemStack(Items.COAL, 10));
+			containerAt(serverLevel(singleplayer), chestPos).setItem(0, new ItemStack(Items.COAL, 10));
 			return true;
 		});
 		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(loader.getX(), y, loader.getZ()));
@@ -2259,7 +2264,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.getInput().holdKey(options -> options.keyShift);
 		clickOn(context, server, loader.getX() + 0.5, y, loader.getZ() + 2.8, loader.getX() + 0.5, y + 0.5, loader.getZ() + 0.8);
 		context.getInput().releaseKey(options -> options.keyShift);
-		boolean hold = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).hold());
+		boolean hold = server.computeOnServer(s -> LoaderSettings.get(serverLevel(singleplayer), loader).hold());
 		check(hold, "sneak-clicking a loader sets it to wait until the wagon is full");
 		List<AbstractMinecart> train = goodsTrain(singleplayer, x, y, line, 1);
 		server.computeOnServer(s -> ((LocomotiveEntity) train.get(0)).toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0)));
@@ -2268,7 +2273,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		double stillAt = server.computeOnServer(s -> train.get(0).getX());
 		int coalWaiting = server.computeOnServer(s -> countItem((Container) train.get(1), Items.COAL));
 		server.computeOnServer(s -> {
-			containerAt(singleplayer.getConnection().getServerLevel(), chestPos).setItem(1, new ItemStack(Items.COAL, 64));
+			containerAt(serverLevel(singleplayer), chestPos).setItem(1, new ItemStack(Items.COAL, 64));
 			return true;
 		});
 		context.waitTicks(200);
@@ -2333,7 +2338,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	}
 
 	private static LocomotiveEntity engine(TestSingleplayerContext singleplayer) {
-		ServerLevel level = singleplayer.getConnection().getServerLevel();
+		ServerLevel level = serverLevel(singleplayer);
 		List<LocomotiveEntity> engines = level.getEntitiesOfClass(LocomotiveEntity.class,
 				new AABB(-30_000_000, -64, -30_000_000, 30_000_000, 320, 30_000_000), e -> true);
 		if (engines.isEmpty()) {
