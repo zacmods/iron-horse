@@ -2,8 +2,8 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 26.3** (this is the 26.3 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge**. Java 25. MIT licensed.
-The Minecraft 26.3 version lives on the `26.3` branch.
+For **Minecraft 26.1.2** (this is the 26.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge**. Java 25. MIT licensed.
+The other Minecraft versions live on the `26.3`, `26.2` and `26.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -288,8 +288,8 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.4.0+26.3.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.4.0+26.3.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.4.0+26.1.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.4.0+26.1.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
