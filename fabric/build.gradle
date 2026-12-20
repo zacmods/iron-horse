@@ -3,6 +3,8 @@ plugins {
 }
 
 loom {
+	accessWidenerPath = file("src/main/resources/zacs_ironhorse.classtweaker")
+
 	mods {
 		"zacs_ironhorse" {
 			sourceSet sourceSets.main

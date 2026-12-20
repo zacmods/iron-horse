@@ -1,0 +1,4 @@
+classTweaker v1 official
+# 26.1 keeps the block entity type constructor private, and Fabric API does not open it.
+accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
+accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
