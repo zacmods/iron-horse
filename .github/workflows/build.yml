@@ -40,14 +40,14 @@ jobs:
             if [ $L = fabric ]; then
               cat fabric.mod.json
               grep -q '"id": "zacs_ironhorse"' fabric.mod.json || { echo "FAIL mod id"; fail=1; }
-              grep -q '"version": "1.4.0+26.3"' fabric.mod.json || { echo "FAIL version"; fail=1; }
+              grep -q '"version": "1.4.0+26.2"' fabric.mod.json || { echo "FAIL version"; fail=1; }
               grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
               [ -f META-INF/services/com.zacmods.ironhorse.platform.Platform ] && grep -q FabricPlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
               if find . -path '*neoforge*' | grep -q .; then echo "FAIL NeoForge files in the Fabric jar"; fail=1; fi
             else
               cat META-INF/neoforge.mods.toml
               grep -q 'modId = "zacs_ironhorse"' META-INF/neoforge.mods.toml || { echo "FAIL mod id"; fail=1; }
-              grep -q 'version = "1.4.0+26.3"' META-INF/neoforge.mods.toml || { echo "FAIL version"; fail=1; }
+              grep -q 'version = "1.4.0+26.2"' META-INF/neoforge.mods.toml || { echo "FAIL version"; fail=1; }
               grep -q 'authors = "ZacMods"' META-INF/neoforge.mods.toml || { echo "FAIL author"; fail=1; }
               if grep -q '\${' META-INF/neoforge.mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
               grep -q NeoForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
