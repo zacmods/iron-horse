@@ -25,13 +25,6 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
-      - name: probe (temporary)
-        if: always()
-        run: |
-          ./gradlew :common:compileJava :neoforge:compileJava --continue -q 2>&1 | grep -E 'error:' -A3 || true
-          for J in $(find ~/.gradle/caches neoforge/build common/build -name 'minecraft*.jar' 2>/dev/null | grep -v sources | head -8); do echo "## $J"; javap -p -cp "$J" net.minecraft.world.level.block.entity.BlockEntityType 2>/dev/null | grep -E 'BlockEntityType\(|Supplier|class' ; javap -p -cp "$J" 'net.minecraft.world.level.block.entity.BlockEntityType$BlockEntitySupplier' 2>/dev/null | head -3; done
-          for f in $(find ~/.gradle/caches -name 'fabric-object-builder-api-v1*.jar' | grep -v sources | head -2); do echo "## $f"; unzip -l $f | grep -iE 'widener|tweaker'; unzip -p $f '*.accesswidener' '*.classtweaker' 2>/dev/null | grep -i 'blockentity'; done
-          find ~/.gradle/caches -name 'fabric-*.jar' | grep -iE 'block-entity|object-builder' | head
       - name: check the jars
         env:
           # Set in the repo settings, under Secrets and variables > Actions. Skipped when not set.
