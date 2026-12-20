@@ -2,23 +2,27 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "condition": {
-        "type": "minecraft:survives_explosion"
-      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "zacs_ironhorse:water_tower",
-          "condition": {
-            "type": "minecraft:match_block",
-            "blocks": "zacs_ironhorse:water_tower",
-            "state": {
-              "half": "lower"
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "zacs_ironhorse:water_tower",
+              "properties": {
+                "half": "lower"
+              }
             }
-          }
+          ]
         }
       ],
-      "rolls": 1
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ]
 }
