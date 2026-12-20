@@ -121,9 +121,9 @@ public final class NeoForgeClientTest {
 	// ---------------------------------------------------------------- the test
 
 	private void plan() {
-		waitFor("title screen", mc -> mc.gui.screen() instanceof TitleScreen);
+		waitFor("title screen", mc -> mc.screen instanceof TitleScreen);
 		step("create a flat world", 5, this::createWorld);
-		waitFor("world loaded", mc -> mc.level != null && mc.player != null && mc.getSingleplayerServer() != null && mc.gui.screen() == null);
+		waitFor("world loaded", mc -> mc.level != null && mc.player != null && mc.getSingleplayerServer() != null && mc.screen == null);
 		step("lay track and set out the stock", 100, mc -> {
 			MinecraftServer server = mc.getSingleplayerServer();
 			server.execute(() -> {
@@ -207,9 +207,9 @@ public final class NeoForgeClientTest {
 	}
 
 	private void createWorld(Minecraft mc) {
-		Screen previous = mc.gui.screen();
-		CreateWorldScreen.openFresh(mc, () -> mc.gui.setScreen(previous));
-		if (!(mc.gui.screen() instanceof CreateWorldScreen screen)) {
+		Screen previous = mc.screen;
+		CreateWorldScreen.openFresh(mc, () -> mc.setScreen(previous));
+		if (!(mc.screen instanceof CreateWorldScreen screen)) {
 			throw new IllegalStateException("the create world screen did not open");
 		}
 		WorldCreationUiState state = screen.getUiState();
@@ -311,7 +311,7 @@ public final class NeoForgeClientTest {
 	}
 
 	private void screenshot(Minecraft mc, String name) {
-		Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
+		Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
 			try {
 				Path dir = mc.gameDirectory.toPath().resolve("screenshots");
 				Files.createDirectories(dir);
