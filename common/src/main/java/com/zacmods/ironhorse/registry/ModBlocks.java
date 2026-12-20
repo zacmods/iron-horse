@@ -148,7 +148,7 @@ public final class ModBlocks {
 
 	/** Two blocks high; pours water into a steam engine stopped under its spout. */
 	// A piston breaks it, as it would a door, rather than splitting the two halves.
-	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F).pushReaction(PushReaction.POPPED));
+	public static final Block WATER_TOWER = register("water_tower", WaterTowerBlock::new, wood(2.0F).pushReaction(PushReaction.DESTROY));
 
 	/** Fuels a steam or diesel engine stopped under its chute from the container behind it. */
 	public static final Block COALING_STAGE = register(
@@ -194,7 +194,7 @@ public final class ModBlocks {
 	/** Crossarm and insulators; wires string themselves to the next pole top along the line. */
 	// Wires are kept by position, so a piston may not move it.
 	public static final Block TELEGRAPH_POLE_TOP = register("telegraph_pole_top", TelegraphPoleTopBlock::new,
-			wood(2.0F).pushReaction(PushReaction.IMMOVEABLE));
+			wood(2.0F).pushReaction(PushReaction.BLOCK));
 
 	/** Not placeable: the four wires that the wire display entities show. */
 	public static final Block TELEGRAPH_WIRES = registerBlockOnly("telegraph_wires", Block::new,
@@ -220,7 +220,7 @@ public final class ModBlocks {
 
 	/** Four levers, each linkable to a railway signal or points lever up to 64 blocks away. */
 	public static final Block LEVER_FRAME = register("lever_frame", LeverFrameBlock::new,
-			metal(2.0F).pushReaction(PushReaction.IMMOVEABLE));
+			metal(2.0F).pushReaction(PushReaction.BLOCK));
 
 	/** A three-block-wide SIGNAL BOX board for the front of a signal box; place it against the wall. */
 	public static final Block SIGNAL_BOX_NAMEBOARD = register(
@@ -235,7 +235,7 @@ public final class ModBlocks {
 
 	/** Three-block running-in board; shows the name given in an anvil or by a name tag. */
 	public static final Block STATION_NAME_SIGN = register("station_name_sign", StationNameSignBlock::new,
-			metal(2.0F).pushReaction(PushReaction.IMMOVEABLE));
+			metal(2.0F).pushReaction(PushReaction.BLOCK));
 
 	/** A square of canopy roof; squares join, with a valance round the open edges. */
 	public static final Block PLATFORM_CANOPY = register("platform_canopy", PlatformCanopyBlock::new, wood(1.5F));
