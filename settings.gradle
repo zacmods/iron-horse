@@ -14,6 +14,12 @@ pluginManagement {
 	}
 }
 
+plugins {
+	// ForgeGradle's run tasks launch through a small tool that needs its own Java version;
+	// this lets Gradle download it when the machine doesn't have it.
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
 rootProject.name = 'iron-horse'
 
 // common:   the game code shared by both versions (compiled against plain Minecraft)
