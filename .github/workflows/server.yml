@@ -17,8 +17,9 @@ jobs:
         loader: [fabric, neoforge, forge]
     name: server (${{ matrix.loader }})
     env:
-      # Harmless: Forge's dev runtime has no hardware-info provider for the vanilla system report.
-      KNOWN_NOISE: No SystemInfoProvider found
+      # Harmless noise from Forge's dev runtime, nothing to do with the mod: it has no hardware-info
+      # provider for the vanilla system report, and its logger trips over netty's macOS-only kqueue.
+      KNOWN_NOISE: No SystemInfoProvider found|io\.netty\.channel\.kqueue|Only supported on OSX/BSD
     defaults:
       run:
         working-directory: ${{ matrix.loader }}
@@ -54,7 +55,7 @@ jobs:
           PID=$!
           for i in $(seq 1 120); do
             grep -q "Done (" server.log && break
-            if grep -v "$KNOWN_NOISE" server.log | grep -qE "Exception|crash report"; then break; fi
+            if grep -v -E "$KNOWN_NOISE" server.log | grep -qE "Exception|crash report"; then break; fi
             kill -0 $PID 2>/dev/null || break
             sleep 5
           done
@@ -129,12 +130,12 @@ jobs:
         if: always()
         run: |
           echo "---- server log: warnings and errors ----"
-          grep -E "/(WARN|ERROR)\]|Exception|at com\.zacmods" server.log | grep -v "Can't keep up" | grep -v "$KNOWN_NOISE" | head -80 || true
+          grep -E "/(WARN|ERROR)\]|Exception|at com\.zacmods" server.log | grep -v "Can't keep up" | grep -v -E "$KNOWN_NOISE" | head -80 || true
           echo "---- console replies ----"
           cat rcon.out || true
           echo "---- checks ----"
           fail=0
-          if grep -v "$KNOWN_NOISE" server.log | grep -qE "Exception|/ERROR\]"; then echo "FAIL errors in the server log"; fail=1; fi
+          if grep -v -E "$KNOWN_NOISE" server.log | grep -qE "Exception|/ERROR\]"; then echo "FAIL errors in the server log"; fail=1; fi
           if grep -qiE "WARN\].*zacs_ironhorse" server.log; then echo "FAIL warnings about the mod"; fail=1; fi
           n=$(grep -c "Test passed" rcon.out || true); echo "vehicle types present: $n of 14"; [ "$n" -ge 14 ] || fail=1
           x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
