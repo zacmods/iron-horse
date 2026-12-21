@@ -33,7 +33,7 @@ public final class IronHorseForge {
 
 	public IronHorseForge(FMLJavaModLoadingContext context) {
 		BusGroup modBus = context.getModBusGroup();
-		RegisterEvent.getBus(modBus).addListener(event -> registerAll());
+		RegisterEvent.getBus(modBus).addListener(IronHorseForge::registerAll);
 		ForgeNetwork.init();
 
 		AttachCapabilitiesEvent.Entities.BUS.addListener(event -> {
@@ -99,9 +99,10 @@ public final class IronHorseForge {
 	/**
 	 * The shared code registers everything (blocks, items, vehicles, sounds, game rules...) in one
 	 * go. Forge only opens a registry while its own RegisterEvent runs, so for that one call every
-	 * registry is opened, then closed again as it was.
+	 * registry is opened. Afterwards they are closed again, except the one whose event is running
+	 * now; each of the others is opened again by Forge when its own event comes round.
 	 */
-	private static void registerAll() {
+	private static void registerAll(RegisterEvent event) {
 		if (registered) {
 			return;
 		}
@@ -109,9 +110,11 @@ public final class IronHorseForge {
 		List<ForgeRegistry<?>> opened = new ArrayList<>();
 		for (var key : BuiltInRegistries.REGISTRY.registryKeySet()) {
 			ForgeRegistry<?> registry = RegistryManager.ACTIVE.getRegistry(key.identifier());
-			if (registry != null && registry.isLocked()) {
+			if (registry != null) {
 				registry.unfreeze();
-				opened.add(registry);
+				if (!key.equals(event.getRegistryKey())) {
+					opened.add(registry);
+				}
 			}
 		}
 		try {
