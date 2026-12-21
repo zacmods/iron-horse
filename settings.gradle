@@ -3,7 +3,6 @@ pluginManagement {
 		maven {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
-			content { includeGroupAndSubgroups 'net.fabricmc' }
 		}
 		maven {
 			name = 'MinecraftForge'
