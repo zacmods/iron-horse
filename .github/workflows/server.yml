@@ -29,6 +29,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-read-only: false
+      - name: Prepare the build
+        # Set up every project once before the server starts, so the one-off setup output
+        # (Forge's Minecraft artifacts print an informational stack trace) stays out of server.log.
+        run: ../gradlew --quiet :${{ matrix.loader }}:classes
       - name: Run the server
         run: |
           mkdir -p run
