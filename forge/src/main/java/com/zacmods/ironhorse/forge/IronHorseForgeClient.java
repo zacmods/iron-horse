@@ -1,11 +1,10 @@
 package com.zacmods.ironhorse.forge;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.registries.RegisterEvent;
 
 import com.zacmods.ironhorse.client.IronHorseClient;
 
@@ -15,11 +14,8 @@ final class IronHorseForgeClient {
 	}
 
 	static void init(BusGroup modBus) {
-		RegisterEvent.getBus(modBus).addListener(event -> {
-			if (event.getRegistryKey().equals(BuiltInClientRegistries.ENTITY_RENDERER.key())) {
-				IronHorseClient.registerRenderers();
-			}
-		});
+		EntityRenderersEvent.RegisterRenderers.BUS.addListener(
+				event -> IronHorseClient.registerRenderers(event::registerEntityRenderer));
 		IronHorseClient.init();
 		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> IronHorseClient.onClientTick(Minecraft.getInstance()));
 	}
