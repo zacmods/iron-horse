@@ -17,9 +17,11 @@ jobs:
         loader: [fabric, neoforge, forge]
     name: server (${{ matrix.loader }})
     env:
-      # Harmless noise from Forge's dev runtime, nothing to do with the mod: it has no hardware-info
-      # provider for the vanilla system report, and its logger trips over netty's macOS-only kqueue.
-      KNOWN_NOISE: No SystemInfoProvider found|io\.netty\.channel\.kqueue|Only supported on OSX/BSD
+      # Harmless noise from Forge's tools, nothing to do with the mod: ForgeGradle prints a stack
+      # trace "for information only" while it sets up Minecraft, the dev runtime has no
+      # hardware-info provider for the vanilla system report, and its logger trips over netty's
+      # macOS-only kqueue.
+      KNOWN_NOISE: Stacktrace for Information Only|No SystemInfoProvider found|io\.netty\.channel\.kqueue|Only supported on OSX/BSD
     defaults:
       run:
         working-directory: ${{ matrix.loader }}
