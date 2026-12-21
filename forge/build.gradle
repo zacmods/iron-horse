@@ -34,9 +34,13 @@ dependencies {
 
 processResources {
 	// Forge ships Mixin 0.8.7, which has no JAVA_25 level and refuses configs that ask for it.
-	// The level is only a minimum, so the Forge jar asks for the highest one it knows.
+	// The level is only a minimum, so the Forge jar asks for the highest one it knows. That Mixin
+	// also logs an error for a config without a minimum Mixin version, so give it one.
 	filesMatching(mixinConfig) {
-		filter { String line -> line.replace('"JAVA_25"', '"JAVA_21"') }
+		filter { String line ->
+			line.replace('"JAVA_25"', '"JAVA_21"')
+					.replace('"required": true,', '"required": true,\n\t"minVersion": "0.8",')
+		}
 	}
 }
 
