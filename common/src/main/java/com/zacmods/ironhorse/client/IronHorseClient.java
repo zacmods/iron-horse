@@ -11,7 +11,7 @@ import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.registry.ModEntities;
 
 /**
- * The client side of Iron Horse, shared by Fabric and NeoForge. Each loader calls
+ * The client side of Iron Horse, shared by every loader. Each loader calls
  * {@link #registerRenderers} with its own way of registering a renderer, {@link #init()} once at
  * start-up, and {@link #onClientTick(Minecraft)} at the end of every client tick.
  */
@@ -24,7 +24,7 @@ public final class IronHorseClient {
 	private IronHorseClient() {
 	}
 
-	/** Where a loader takes each renderer: Fabric and NeoForge register them differently on 26.3. */
+	/** Where a loader takes each renderer: each loader registers them its own way on 26.3. */
 	public interface RendererSink {
 		void register(EntityType<AbstractMinecart> type, EntityRendererProvider<AbstractMinecart> provider);
 	}
