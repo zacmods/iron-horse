@@ -53,6 +53,7 @@ jobs:
               if grep -q '\${' META-INF/mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
               grep -q 'MixinConfigs: zacs_ironhorse.mixins.json' META-INF/MANIFEST.MF || { echo "FAIL mixin config not in manifest"; fail=1; }
               grep -q '"JAVA_21"' zacs_ironhorse.mixins.json || { echo "FAIL mixin level not lowered for Forge"; fail=1; }
+              grep -q '"minVersion": "0.8"' zacs_ironhorse.mixins.json || { echo "FAIL no minVersion in the Forge mixin config"; fail=1; }
               grep -q ForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
               if [ -f fabric.mod.json ] || [ -f META-INF/neoforge.mods.toml ] || find . -path '*/ironhorse/fabric/*' -o -path '*/ironhorse/neoforge/*' | grep -q .; then echo "FAIL other loaders' files in the Forge jar"; fail=1; fi
             else
