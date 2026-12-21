@@ -5,7 +5,7 @@ name: dedicated server
 on:
   workflow_dispatch:
   push:
-    branches: ['release/**']
+    branches: ['release/**', 'feature/forge-**']
 
 jobs:
   server:
