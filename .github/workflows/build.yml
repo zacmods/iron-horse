@@ -30,9 +30,9 @@ jobs:
           # Set in the repo settings, under Secrets and variables > Actions. Skipped when not set.
           PRIVATE_NAME: ${{ secrets.PRIVATE_NAME }}
         run: |
-          ls -la fabric/build/libs neoforge/build/libs
+          ls -la fabric/build/libs neoforge/build/libs forge/build/libs
           fail=0
-          for L in fabric neoforge; do
+          for L in fabric neoforge forge; do
             JAR=$(ls $L/build/libs/iron-horse-$L-*.jar | grep -v sources | head -1)
             echo "==== $JAR"
             rm -rf jarcheck && mkdir -p jarcheck && (cd jarcheck && unzip -q -o "../$JAR")
@@ -44,6 +44,17 @@ jobs:
               grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
               [ -f META-INF/services/com.zacmods.ironhorse.platform.Platform ] && grep -q FabricPlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
               if find . -path '*neoforge*' | grep -q .; then echo "FAIL NeoForge files in the Fabric jar"; fail=1; fi
+              if find . -path '*/ironhorse/forge/*' | grep -q .; then echo "FAIL Forge files in the Fabric jar"; fail=1; fi
+            elif [ $L = forge ]; then
+              cat META-INF/mods.toml META-INF/MANIFEST.MF
+              grep -q 'modId = "zacs_ironhorse"' META-INF/mods.toml || { echo "FAIL mod id"; fail=1; }
+              grep -q 'version = "1.4.0+26.4"' META-INF/mods.toml || { echo "FAIL version"; fail=1; }
+              grep -q 'authors = "ZacMods"' META-INF/mods.toml || { echo "FAIL author"; fail=1; }
+              if grep -q '\${' META-INF/mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
+              grep -q 'MixinConfigs: zacs_ironhorse.mixins.json' META-INF/MANIFEST.MF || { echo "FAIL mixin config not in manifest"; fail=1; }
+              grep -q '"JAVA_21"' zacs_ironhorse.mixins.json || { echo "FAIL mixin level not lowered for Forge"; fail=1; }
+              grep -q ForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
+              if [ -f fabric.mod.json ] || [ -f META-INF/neoforge.mods.toml ] || find . -path '*/ironhorse/fabric/*' -o -path '*/ironhorse/neoforge/*' | grep -q .; then echo "FAIL other loaders' files in the Forge jar"; fail=1; fi
             else
               cat META-INF/neoforge.mods.toml
               grep -q 'modId = "zacs_ironhorse"' META-INF/neoforge.mods.toml || { echo "FAIL mod id"; fail=1; }
@@ -52,6 +63,7 @@ jobs:
               if grep -q '\${' META-INF/neoforge.mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
               grep -q NeoForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
               if [ -f fabric.mod.json ] || find . -path '*/fabric/*' | grep -q .; then echo "FAIL Fabric files in the NeoForge jar"; fail=1; fi
+              if [ -f META-INF/mods.toml ] || find . -path '*/ironhorse/forge/*' | grep -q .; then echo "FAIL Forge files in the NeoForge jar"; fail=1; fi
             fi
             ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
             if [ -n "$PRIVATE_NAME" ] && grep -rIilF -- "$PRIVATE_NAME" . >/dev/null; then echo "FAIL real name found"; fail=1; fi
@@ -71,3 +83,4 @@ jobs:
           path: |
             fabric/build/libs/
             neoforge/build/libs/
+            forge/build/libs/
