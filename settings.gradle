@@ -4,6 +4,10 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
+		maven {
+			name = 'MinecraftForge'
+			url = 'https://maven.minecraftforge.net/'
+		}
 		mavenCentral()
 		gradlePluginPortal()
 	}
@@ -14,6 +18,8 @@ rootProject.name = 'iron-horse'
 // common:   the game code shared by both versions (compiled against plain Minecraft)
 // fabric:   the Fabric version, plus the in-game test suite
 // neoforge: the NeoForge version
+// forge:    the Minecraft Forge version
 include('common')
 include('fabric')
 include('neoforge')
+include('forge')

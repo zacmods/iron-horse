@@ -16,7 +16,7 @@ import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.registry.ModEntities;
 
 /**
- * The client side of Iron Horse, shared by Fabric and NeoForge. Each loader calls
+ * The client side of Iron Horse, shared by every loader. Each loader calls
  * {@link #registerRenderers()} while client registries are open, {@link #init()} once at
  * start-up, and {@link #onClientTick(Minecraft)} at the end of every client tick.
  */

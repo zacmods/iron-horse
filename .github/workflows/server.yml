@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [fabric, neoforge]
+        loader: [fabric, neoforge, forge]
     name: server (${{ matrix.loader }})
     defaults:
       run:

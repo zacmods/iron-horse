@@ -1,0 +1,107 @@
+package com.zacmods.ironhorse.forge;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.serialization.Codec;
+
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
+
+import net.minecraftforge.common.capabilities.AutoRegisterCapability;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.util.LazyOptional;
+
+import com.zacmods.ironhorse.IronHorse;
+
+/**
+ * Forge has no data attachments, so the mod keeps its saved values in one capability, attached
+ * to minecarts, chunks and levels (see {@link IronHorseForge}). It holds every value the mod
+ * stores on that object, each saved under its own id with its own codec.
+ */
+@AutoRegisterCapability
+public final class ForgeStore implements ICapabilitySerializable<CompoundTag> {
+	public static final Capability<ForgeStore> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
+
+	/** The id the capability is attached under. */
+	public static final Identifier KEY = IronHorse.id("data");
+
+	/** The codec for each stored value, by id. Filled while the mod registers its content. */
+	private static final Map<Identifier, Codec<?>> CODECS = new ConcurrentHashMap<>();
+
+	private final Map<Identifier, Object> values = new HashMap<>();
+	private final LazyOptional<ForgeStore> self = LazyOptional.of(() -> this);
+
+	static void addCodec(Identifier id, Codec<?> codec) {
+		if (CODECS.putIfAbsent(id, codec) != null) {
+			throw new IllegalStateException("Stored value " + id + " registered twice");
+		}
+	}
+
+	/** The store on {@code holder}, or null if it has none (a removed entity, a client level...). */
+	static @Nullable ForgeStore of(Object holder) {
+		if (!(holder instanceof ICapabilityProvider provider)) {
+			return null;
+		}
+		return provider.getCapability(CAPABILITY).resolve().orElse(null);
+	}
+
+	@Nullable Object get(Identifier id) {
+		return values.get(id);
+	}
+
+	void put(Identifier id, Object value) {
+		values.put(id, value);
+	}
+
+	@Nullable Object remove(Identifier id) {
+		return values.remove(id);
+	}
+
+	@Override
+	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+		return CAPABILITY.orEmpty(capability, self);
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+		CompoundTag tag = new CompoundTag();
+		values.forEach((id, value) -> {
+			Codec<Object> codec = (Codec<Object>) CODECS.get(id);
+			if (codec != null) {
+				codec.encodeStart(NbtOps.INSTANCE, value)
+						.resultOrPartial(error -> IronHorse.LOGGER.error("Could not save {}: {}", id, error))
+						.ifPresent(encoded -> tag.put(id.toString(), encoded));
+			}
+		});
+		return tag;
+	}
+
+	@Override
+	public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+		values.clear();
+		for (String key : tag.keySet()) {
+			Identifier id = Identifier.tryParse(key);
+			Codec<?> codec = id == null ? null : CODECS.get(id);
+			Tag encoded = tag.get(key);
+			if (codec == null || encoded == null) {
+				continue;
+			}
+			codec.parse(NbtOps.INSTANCE, encoded)
+					.resultOrPartial(error -> IronHorse.LOGGER.error("Could not load {}: {}", id, error))
+					.ifPresent(value -> values.put(id, value));
+		}
+	}
+}
