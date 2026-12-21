@@ -24,7 +24,7 @@ public final class IronHorseClient {
 	private IronHorseClient() {
 	}
 
-	/** Where a loader takes each renderer: each loader has its own way of registering them on 26.3. */
+	/** Where a loader takes each renderer: each loader has its own way of registering them before 26.4. */
 	public interface RendererSink {
 		void register(EntityType<AbstractMinecart> type, EntityRendererProvider<AbstractMinecart> provider);
 	}
