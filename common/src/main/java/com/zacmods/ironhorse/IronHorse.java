@@ -30,7 +30,7 @@ import com.zacmods.ironhorse.train.TrainInteractions;
 /**
  * Iron Horse: drivable steam locomotives, train couplings and railway decorations.
  *
- * <p>This is the part shared by the Fabric and NeoForge versions. Each loader calls
+ * <p>This is the part shared by the Fabric, NeoForge and Forge versions. Each loader calls
  * {@link #init()} once while the game registers its content, and passes its events to the
  * {@code on...} methods below.
  */

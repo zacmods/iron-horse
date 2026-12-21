@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 
 /**
- * The few things Fabric and NeoForge do differently. Each loader's part of the mod supplies one
+ * The few things Fabric, NeoForge and Forge do differently. Each loader's part of the mod supplies one
  * of these (listed in META-INF/services), and the shared code goes through {@link #INSTANCE}.
  */
 public interface Platform {
@@ -17,7 +17,7 @@ public interface Platform {
 			.findFirst()
 			.orElseThrow(() -> new IllegalStateException("No Iron Horse platform found"));
 
-	/** "Fabric" or "NeoForge". */
+	/** "Fabric", "NeoForge" or "Forge". */
 	String loaderName();
 
 	/** Creates saved data under {@code id}, written with {@code codec}. Call while the mod registers its content. */
