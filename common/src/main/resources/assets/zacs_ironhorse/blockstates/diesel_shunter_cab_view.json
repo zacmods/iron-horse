@@ -1,55 +1,156 @@
 {
-  "variants": {
-    "paint=0": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view"
+  "multipart": [
+    {
+      "when": {
+        "paint": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view"
+      }
     },
-    "paint=1": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_white"
+    {
+      "when": {
+        "paint": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_white"
+      }
     },
-    "paint=2": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_orange"
+    {
+      "when": {
+        "paint": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_orange"
+      }
     },
-    "paint=3": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_magenta"
+    {
+      "when": {
+        "paint": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_magenta"
+      }
     },
-    "paint=4": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_light_blue"
+    {
+      "when": {
+        "paint": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_light_blue"
+      }
     },
-    "paint=5": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_yellow"
+    {
+      "when": {
+        "paint": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_yellow"
+      }
     },
-    "paint=6": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_lime"
+    {
+      "when": {
+        "paint": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_lime"
+      }
     },
-    "paint=7": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_pink"
+    {
+      "when": {
+        "paint": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_pink"
+      }
     },
-    "paint=8": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_gray"
+    {
+      "when": {
+        "paint": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_gray"
+      }
     },
-    "paint=9": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_light_gray"
+    {
+      "when": {
+        "paint": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_light_gray"
+      }
     },
-    "paint=10": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_cyan"
+    {
+      "when": {
+        "paint": "10"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_cyan"
+      }
     },
-    "paint=11": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_purple"
+    {
+      "when": {
+        "paint": "11"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_purple"
+      }
     },
-    "paint=12": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_blue"
+    {
+      "when": {
+        "paint": "12"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_blue"
+      }
     },
-    "paint=13": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_brown"
+    {
+      "when": {
+        "paint": "13"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_brown"
+      }
     },
-    "paint=14": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_green"
+    {
+      "when": {
+        "paint": "14"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_green"
+      }
     },
-    "paint=15": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_red"
+    {
+      "when": {
+        "paint": "15"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_red"
+      }
     },
-    "paint=16": {
-      "model": "zacs_ironhorse:block/diesel_shunter_cab_view_black"
+    {
+      "when": {
+        "paint": "16"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_cab_view_black"
+      }
+    },
+    {
+      "when": {
+        "headlamp": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_headlamp_front"
+      }
+    },
+    {
+      "when": {
+        "headlamp": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_headlamp_rear"
+      }
     }
-  }
+  ]
 }
