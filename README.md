@@ -50,7 +50,7 @@ The other Minecraft versions live on the `26.3`, `26.2` and `26.1` branches.
 | **Buffer Stop** | The red-and-white bumper for the end of a line. |
 | **Railway Signal** | Two-aspect signal: red normally, green while powered or while a linked lever frame lever is pulled. Trains obey it: an engine stops before a red signal whose lamps face it, and moves off when it turns green. |
 | **Points Lever** | Ground-frame lever. Put it beside a junction rail and pull it to switch the route; the disc shows green for the main line and yellow for the branch. |
-| **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. A board belongs to the nearest track, so trains on the next track don't stop. Sneak-click it to make it one-way: only trains heading the way you are looking stop, and the board turns to face them. Power it with redstone and it shows **GO**: trains run straight through. |
+| **Station Stop Board** | Place it within 2 blocks of the track. A locomotive passing it brakes to a stop, a chime plays, and the driver presses W to depart. A board belongs to the nearest track, so trains on the next track don't stop. Sneak-click it to make it one-way: only trains heading the way you are looking stop, and the board turns to face them. Power it with redstone and it shows **GO**: trains run straight through. Right-click it with an empty hand to set how long automatic trains wait there: 5, 8 (the default), 10, 15, 20, 30, 45 or 60 seconds. |
 | **Whistle Post** | The classic "W" sign. Locomotives passing it blow their whistle automatically. |
 | **Crossing Signal** | Crossbuck with two red lamps. Give it redstone (a detector rail is perfect) and the lamps flash alternately while a bell rings. |
 | **Crossing Gate** | Barrier arm that lowers across the road while powered. Wire it to the same detector rail as the crossing signal. The arm is for show: it doesn't stop players or mobs. |
@@ -109,17 +109,29 @@ Right-click the locomotive with an empty hand to climb aboard, then:
 - **Space**: whistle.
 - **Shift**: get off. Nobody at the controls closes the throttle (dead man's switch).
 
+The first three times you climb aboard an engine, a line in chat reminds you of these controls
+(showing your own key bindings) and points you to the Railway Guide.
+
 The first time you open the throttle, the engine's front becomes wherever you are looking. After that
 it keeps its front. To send it the other way, either use reverse, or turn it around: stop it, get
 off, and **sneak + right-click it with an empty hand**.
-The action bar shows the throttle and fuel gauge.
+The action bar shows the throttle, your speed in mph, the fuel gauge, and the next station ahead
+(or **At** the station you're standing at). The next station is the nearest station name sign in
+front of the train, up to 256 blocks away in loaded land; the line itself isn't followed, so round a
+sharp curve it can name a station on another line.
+
+**Headlamp.** At night, and in tunnels, an engine that's being driven or running automatically
+lights its headlamp. It goes by daylight, not lamps nearby, so it stays on under platform lights.
+Diesels and electrics light whichever end is leading; the steam engine has its lamp at the front.
+The lamp glows on the model; it doesn't light up the track around it.
 
 ### Automatic running
 
 Right-click an engine with a **clock** to put it in automatic mode; it heads off the way you're
 looking along the track, at a steady speed, with nobody aboard. It:
 
-- stops at every station stop board for 8 seconds, then whistles and departs;
+- stops at every station stop board for as long as the board is set to (8 seconds unless you
+  right-click it to change it: 5 to 60 seconds), then whistles and departs;
 - stops at red signals facing it and waits for green;
 - stops at a buffer stop, waits 5 seconds, and heads back the other way (so a line with a buffer
   stop at each end becomes a shuttle);
@@ -221,7 +233,21 @@ Couplings snap if two carts end up more than 6 blocks apart (derailment, for ins
 
 A moving train isn't stopped by a mob on the rails. The engine throws whatever is in its path
 clear to one side, and mobs are hurt, harder the faster the train is going. Players and tamed
-pets are only pushed aside, never hurt. Train cars also don't scoop up mobs as passengers.
+pets are only pushed aside, never hurt. Engines and wagons don't scoop up mobs as passengers.
+
+### Villagers and pets
+
+Coaches (passenger coach, dining, sleeping and observation cars) and the caboose carry villagers
+and animals, one to a car, like any minecart:
+
+- A **villager** who walks into an empty coach gets in. Park a coach at a village station and
+  sooner or later someone will board.
+- A **tame pet** (wolf, cat, parrot...) that isn't sitting follows you aboard: it gets into an
+  empty coach it walks into while you're riding the same train.
+- **Leading an animal on a lead?** Right-click an empty coach (with an empty hand, or more leads in it) and it gets in
+  instead of you, and you get the lead back. Hostile mobs never board.
+- **Sneak + right-click** a coach with an empty hand to let its passenger off. It won't walk
+  back in for 30 seconds.
 
 ### Building a line
 
@@ -288,8 +314,8 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.4.0+26.1.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.4.0+26.1.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+26.1.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.0+26.1.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
@@ -342,7 +368,7 @@ cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
 python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock.py ../..
-python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 guide.py ../..
+python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 v15.py ../.. && python3 v16.py ../.. && python3 guide.py ../..
 python3 sounds.py ../../common/src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
