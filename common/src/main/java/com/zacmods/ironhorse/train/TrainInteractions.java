@@ -67,7 +67,7 @@ public final class TrainInteractions {
 				if (!led.isEmpty()) {
 					// The animal on your lead gets in rather than you.
 					if (!level.isClientSide() && Passengers.boardLed(player, coach, led)) {
-						level.playSound(null, coach.getX(), coach.getY(), coach.getZ(), SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.NEUTRAL, 0.6F, 1.4F);
+						level.playSound(null, coach.getX(), coach.getY(), coach.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.6F, 1.4F);
 					}
 					return InteractionResult.SUCCESS;
 				}
