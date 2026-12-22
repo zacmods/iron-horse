@@ -75,6 +75,7 @@ SECTIONS = [
         'To brake, pull the throttle back towards the other direction.',
         'The front of the engine is the way you first looked along the track. To turn it round, stop, sneak and right-click it with an empty hand.',
         'Mobs on the line are thrown aside and hurt. Players and tame pets only get a shove.',
+        'Your screen shows your speed in miles an hour, and the next station ahead, or the station you are standing at.',
     ]),
     ('Fuel and power', [
         B + 'Steam Locomotive:' + R + ' coal, charcoal or coal blocks. One coal is two minutes of work.',
@@ -92,6 +93,8 @@ SECTIONS = [
     ('Rolling stock', [
         B + 'Passenger Coach,' + R + ' ' + B + 'Dining Car,' + R + ' ' + B + 'Sleeping Car' + R + ' and ' + B + 'Observation Car:' + R + ' right-click to ride. The observation car goes at the back.',
         B + 'Caboose:' + R + ' a brake van for the end of the train.',
+        B + 'Villagers and pets' + R + ' ride in coaches and the caboose, one to a car. A villager who walks into an empty coach gets in. A tame pet follows you aboard when you ride the train.',
+        'Leading an animal on a lead? Right-click an empty coach and it gets in; you get the lead back. Sneak and right-click the coach with an empty hand to let it off.',
         B + 'Coal Wagon:' + R + ' the tender, with 9 slots. Right-click to open it. A coaling stage fills it too.',
         B + 'Log Wagon:' + R + ' a wagon with a load you can see.',
         'Freight wagons and engines have their own pages.',
@@ -110,7 +113,7 @@ SECTIONS = [
     ]),
     ('Running itself', [
         'Right-click an engine with a ' + B + 'clock' + R + ' and it runs on its own, the way you are looking.',
-        'It stops 8 seconds at each station stop board and waits at red signals. At a buffer stop it waits, then heads back.',
+        'It stops at each station stop board for as long as the board says (8 seconds unless you change it) and waits at red signals. At a buffer stop it waits, then heads back.',
         'It also waits while it is loaded, unloaded, fuelled or watered.',
         'Clock it again to stop it. If you are riding it, press W or S to take over.',
         'A train running on its own keeps the land round it loaded, so it carries on while you are far away. To stop that, turn off the ' + B + 'Trains keep chunks loaded' + R + ' game rule.',
@@ -144,6 +147,7 @@ SECTIONS = [
     ]),
     ('Stations', [
         B + 'Station Stop Board:' + R + ' trains on the track beside it stop with a chime. Power it to wave trains through. Sneak-click it to make it one-way: only trains going the way you look stop.',
+        'Right-click a stop board with an empty hand to set how long automatic trains wait there: 5, 8, 10, 15, 20, 30, 45 or 60 seconds.',
         B + 'Departure Board:' + R + ' shows the next train. See Gadgets.',
         B + 'Platform Edge,' + R + ' ' + B + 'Platform Lamp,' + R + ' ' + B + 'Platform Bench' + R + ' and ' + B + 'Station Clock' + R + ' finish off a platform.',
     ]),
