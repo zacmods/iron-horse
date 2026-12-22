@@ -55,6 +55,7 @@ import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.block.EngineBodyBlock;
 import com.zacmods.ironhorse.block.PoweredFacingBlock;
 import com.zacmods.ironhorse.block.StopBoardBlock;
+import com.zacmods.ironhorse.train.CabHints;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.FreightActivity;
 import com.zacmods.ironhorse.train.StationNames;
@@ -146,6 +147,9 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private boolean hudStationIsHere;
 	/** How near a station name sign must be for a standing train to be "at" that station. */
 	private static final int AT_STATION_RANGE = 24;
+
+	/** Who was at the controls last tick, to notice someone climbing aboard. Not saved. */
+	private ServerPlayer lastDriver;
 
 	// Headlamp: lit in the dark (night, tunnels) while someone is driving or it runs itself.
 	private int headlampTimer;
@@ -458,6 +462,12 @@ public class LocomotiveEntity extends PaintableMinecart {
 		TrainChunkLoading.tick(level, this);
 		Entity rider = this.getFirstPassenger();
 		ServerPlayer driver = rider instanceof ServerPlayer player ? player : null;
+		if (driver != this.lastDriver) {
+			this.lastDriver = driver;
+			if (driver != null) {
+				CabHints.onBoard(driver, this);
+			}
+		}
 
 		if (driver == null) {
 			this.inputForward = false;
