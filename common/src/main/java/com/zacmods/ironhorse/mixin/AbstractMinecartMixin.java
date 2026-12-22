@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
 import com.zacmods.ironhorse.train.Couplings;
+import com.zacmods.ironhorse.train.Passengers;
 
 /** Lets every minecart, vanilla ones included, take part in a coupled train. */
 @Mixin(AbstractMinecart.class)
@@ -38,10 +39,17 @@ public abstract class AbstractMinecartMixin {
 	 * Vanilla minecarts bounce back off whatever they touch and scoop up mobs as passengers.
 	 * Coupled neighbours shouldn't shove each other, and trains (engines and coupled cars)
 	 * shouldn't be stopped or boarded by a mob on the line: the engine clears it instead.
+	 * The exception is an empty coach: a villager who walks into it, or a pet whose owner is
+	 * riding the train, climbs in (see {@link Passengers}).
 	 */
 	@Inject(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
 	private void zacs_ironhorse$trainPush(Entity other, CallbackInfo ci) {
 		AbstractMinecart self = (AbstractMinecart) (Object) this;
+		if (!self.level().isClientSide() && Passengers.mayWalkAboard(self, other)) {
+			other.startRiding(self);
+			ci.cancel();
+			return;
+		}
 		if (Couplings.areCoupled(self, other)
 				|| (other instanceof LivingEntity && Couplings.isInTrain(self))) {
 			ci.cancel();
