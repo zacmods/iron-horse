@@ -84,6 +84,7 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 - Villagers and pets ride in coaches and the caboose. A villager who walks into an empty coach gets in; a tame pet follows you aboard when you're riding the train; right-click an empty coach while leading an animal and it gets in (you get the lead back). Sneak-right-click the coach to let it off.
 - Station stop boards set their own wait: right-click one with an empty hand to choose 5, 8, 10, 15, 20, 30, 45 or 60 seconds for automatic trains. Existing boards keep 8 seconds.
 - The driver's display now shows the speed in mph and the next station ahead, or the station you're at.
+- The first three times you board an engine, a line in chat reminds you of the controls, with your own key bindings.
 - Headlamps: at night and in tunnels, an engine in use lights its headlamp. Diesels and electrics light whichever end is leading.
 - Railway Guide: updated Driving, Rolling stock, Running itself and Stations pages.
 

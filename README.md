@@ -109,6 +109,9 @@ Right-click the locomotive with an empty hand to climb aboard, then:
 - **Space**: whistle.
 - **Shift**: get off. Nobody at the controls closes the throttle (dead man's switch).
 
+The first three times you climb aboard an engine, a line in chat reminds you of these controls
+(showing your own key bindings) and points you to the Railway Guide.
+
 The first time you open the throttle, the engine's front becomes wherever you are looking. After that
 it keeps its front. To send it the other way, either use reverse, or turn it around: stop it, get
 off, and **sneak + right-click it with an empty hand**.
