@@ -117,6 +117,11 @@ The action bar shows the throttle, your speed in mph, the fuel gauge, and the ne
 front of the train, up to 256 blocks away in loaded land; the line itself isn't followed, so round a
 sharp curve it can name a station on another line.
 
+**Headlamp.** At night, and in tunnels, an engine that's being driven or running automatically
+lights its headlamp. It goes by daylight, not lamps nearby, so it stays on under platform lights.
+Diesels and electrics light whichever end is leading; the steam engine has its lamp at the front.
+The lamp glows on the model; it doesn't light up the track around it.
+
 ### Automatic running
 
 Right-click an engine with a **clock** to put it in automatic mode; it heads off the way you're
@@ -360,7 +365,7 @@ cd tools/assetgen
 python3 generate.py ../..
 python3 expansion.py ../..
 python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock.py ../..
-python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 v15.py ../.. && python3 guide.py ../..
+python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 v15.py ../.. && python3 v16.py ../.. && python3 guide.py ../..
 python3 sounds.py ../../common/src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
