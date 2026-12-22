@@ -138,9 +138,60 @@ public final class StationNames {
 
 	/** The name on the nearest station name sign within TICKET_RANGE blocks, or null if there is none. */
 	public static String nearest(Level level, BlockPos from) {
+		return nearest(level, from, TICKET_RANGE);
+	}
+
+	/** How far ahead a driver's HUD looks for the next station. */
+	public static final int NEXT_STATION_RANGE = 256;
+	/** Signs nearer than this along the line are the station you're at, not the next one. */
+	private static final double PASSED_DISTANCE = 8.0;
+
+	/**
+	 * The name on the nearest station name sign ahead of {@code from} in the direction
+	 * ({@code ux}, {@code uz}) (a unit vector), within NEXT_STATION_RANGE blocks, or null. Only
+	 * loaded land is searched. The line isn't followed: "ahead" means within a wide cone in front,
+	 * which suits most lines but can pick a station on another line round a sharp curve.
+	 */
+	public static String ahead(Level level, BlockPos from, double ux, double uz) {
 		String best = null;
-		double bestDistance = (double) TICKET_RANGE * TICKET_RANGE;
-		int reach = (TICKET_RANGE >> 4) + 1;
+		double bestDistance = (double) NEXT_STATION_RANGE * NEXT_STATION_RANGE;
+		int reach = (NEXT_STATION_RANGE >> 4) + 1;
+		int cx = from.getX() >> 4;
+		int cz = from.getZ() >> 4;
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				if (!level.hasChunk(cx + dx, cz + dz)) {
+					continue;
+				}
+				Map<String, String> all = ModAttachments.STATION_NAMES.get(level.getChunk(cx + dx, cz + dz));
+				if (all == null) {
+					continue;
+				}
+				for (Map.Entry<String, String> entry : all.entrySet()) {
+					BlockPos sign = BlockPos.of(Long.parseLong(entry.getKey()));
+					double rx = sign.getX() + 0.5 - (from.getX() + 0.5);
+					double rz = sign.getZ() + 0.5 - (from.getZ() + 0.5);
+					double along = rx * ux + rz * uz;
+					double lateral = Math.abs(rx * -uz + rz * ux);
+					if (along < PASSED_DISTANCE || lateral > along + 16.0) {
+						continue;
+					}
+					double distance = sign.distSqr(from);
+					if (distance < bestDistance) {
+						bestDistance = distance;
+						best = entry.getValue();
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/** The name on the nearest station name sign within {@code range} blocks, or null if there is none. */
+	public static String nearest(Level level, BlockPos from, int range) {
+		String best = null;
+		double bestDistance = (double) range * range;
+		int reach = (range >> 4) + 1;
 		int cx = from.getX() >> 4;
 		int cz = from.getZ() >> 4;
 		for (int dx = -reach; dx <= reach; dx++) {
