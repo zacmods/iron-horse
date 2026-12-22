@@ -28,6 +28,7 @@ import com.zacmods.ironhorse.block.BridgePierBlock;
 import com.zacmods.ironhorse.block.CoalingStageBlock;
 import com.zacmods.ironhorse.block.DepartureBoardBlock;
 import com.zacmods.ironhorse.block.GirderBridgeBlock;
+import com.zacmods.ironhorse.block.EngineBodyBlock;
 import com.zacmods.ironhorse.block.PaintableBodyBlock;
 import com.zacmods.ironhorse.block.TunnelPortalBlock;
 import com.zacmods.ironhorse.block.TurntableBlock;
@@ -54,13 +55,13 @@ public final class ModBlocks {
 	// shows inside its minecart, the way the furnace minecart shows a furnace.
 	// ------------------------------------------------------------------
 
-	public static final Block LOCOMOTIVE_BODY = paintableBody("locomotive_body");
+	public static final Block LOCOMOTIVE_BODY = engineBody("locomotive_body");
 	/** The locomotive as its driver sees it in first person: no chimney, dome or lamp in the way. */
-	public static final Block LOCOMOTIVE_CAB_VIEW = paintableBody("locomotive_cab_view");
-	public static final Block DIESEL_SHUNTER_BODY = paintableBody("diesel_shunter_body");
-	public static final Block DIESEL_SHUNTER_CAB_VIEW = paintableBody("diesel_shunter_cab_view");
-	public static final Block ELECTRIC_LOCOMOTIVE_BODY = paintableBody("electric_locomotive_body");
-	public static final Block ELECTRIC_LOCOMOTIVE_CAB_VIEW = paintableBody("electric_locomotive_cab_view");
+	public static final Block LOCOMOTIVE_CAB_VIEW = engineBody("locomotive_cab_view");
+	public static final Block DIESEL_SHUNTER_BODY = engineBody("diesel_shunter_body");
+	public static final Block DIESEL_SHUNTER_CAB_VIEW = engineBody("diesel_shunter_cab_view");
+	public static final Block ELECTRIC_LOCOMOTIVE_BODY = engineBody("electric_locomotive_body");
+	public static final Block ELECTRIC_LOCOMOTIVE_CAB_VIEW = engineBody("electric_locomotive_cab_view");
 	public static final Block PASSENGER_COACH_BODY = paintableBody("passenger_coach_body");
 	public static final Block DINING_CAR_BODY = paintableBody("dining_car_body");
 	public static final Block SLEEPING_CAR_BODY = paintableBody("sleeping_car_body");
@@ -305,6 +306,11 @@ public final class ModBlocks {
 				.sound(BlockSoundSets.METAL)
 				.requiresCorrectToolForDrops()
 				.noOcclusion();
+	}
+
+	private static Block engineBody(String name) {
+		return registerBlockOnly(name, EngineBodyBlock::new,
+				BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion());
 	}
 
 	private static Block paintableBody(String name) {
