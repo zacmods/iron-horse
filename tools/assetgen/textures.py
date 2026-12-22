@@ -142,11 +142,22 @@ def loco_roof():
     return img
 
 def loco_lamp():
+    """The headlamp unlit: brass rim, clear glass over a dark reflector."""
     img = new('#3a3d42')
     circle(img, 8, 8, 7.6, '#b8913b')
-    circle(img, 8, 8, 6.0, '#fff4c2')
-    circle(img, 8, 8, 4.2, '#fffbe6')
-    circle(img, 7, 7, 1.6, '#ffffff')
+    circle(img, 8, 8, 6.0, '#8f8a78')
+    circle(img, 8, 8, 4.2, '#6d6a5e')
+    circle(img, 7, 7, 1.6, '#d8d4c4')
+    return img
+
+def loco_lamp_lit():
+    """A lit headlamp, drawn full bright over the lamp face: warm white glass, hottest in the middle."""
+    img = new('#6b6152')                # the lamp body, lit by its own glow
+    circle(img, 8, 8, 7.6, '#f0c66a')
+    circle(img, 8, 8, 6.0, '#ffe9a6')
+    circle(img, 8, 8, 4.6, '#fff4cf')
+    circle(img, 8, 8, 3.0, '#fffdf2')
+    circle(img, 8, 8, 1.6, '#ffffff')
     return img
 
 def loco_dark():

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -25,20 +26,31 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A station stop board. A train passing it brakes to a stop; powered, it shows GO and trains run
  * through. It belongs to the track nearest to it, so trains on the next track don't stop. Sneak-
  * click it with an empty hand to make it one-way: then only trains heading the way you were
- * looking stop, and the board turns to face them.
+ * looking stop, and the board turns to face them. Right-click it with an empty hand to set how
+ * long automatic trains wait there: 5, 8 (the default), 10, 15, 20, 30, 45 or 60 seconds.
  */
 public class StopBoardBlock extends PoweredFacingBlock {
 	public static final BooleanProperty ONE_WAY = BooleanProperty.create("one_way");
+	/** How long automatic trains wait here: an index into {@link #WAIT_SECONDS}. */
+	public static final IntegerProperty WAIT = IntegerProperty.create("wait", 0, 7);
+	private static final int[] WAIT_SECONDS = {5, 8, 10, 15, 20, 30, 45, 60};
+	/** 8 seconds, as before boards could be set. */
+	private static final int DEFAULT_WAIT = 1;
 
 	public StopBoardBlock(Properties properties, Map<Direction, VoxelShape> shapes) {
 		super(properties, shapes);
-		this.registerDefaultState(this.defaultBlockState().setValue(ONE_WAY, false));
+		this.registerDefaultState(this.defaultBlockState().setValue(ONE_WAY, false).setValue(WAIT, DEFAULT_WAIT));
+	}
+
+	/** Seconds an automatic train waits at a board in this state. */
+	public static int waitSeconds(BlockState state) {
+		return WAIT_SECONDS[Math.clamp(state.getValue(WAIT), 0, WAIT_SECONDS.length - 1)];
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(ONE_WAY);
+		builder.add(ONE_WAY, WAIT);
 	}
 
 	@Override
@@ -49,7 +61,17 @@ public class StopBoardBlock extends PoweredFacingBlock {
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (!player.isShiftKeyDown()) {
-			return InteractionResult.PASS;
+			if (!player.getMainHandItem().isEmpty()) {
+				return InteractionResult.PASS;
+			}
+			if (!level.isClientSide()) {
+				BlockState next = state.cycle(WAIT);
+				level.setBlock(pos, next, UPDATE_ALL);
+				player.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.stop_board_wait", waitSeconds(next))
+						.withStyle(ChatFormatting.AQUA));
+				level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
+			}
+			return InteractionResult.SUCCESS;
 		}
 		if (!level.isClientSide()) {
 			BlockState next;
