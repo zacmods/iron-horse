@@ -1,0 +1,59 @@
+{
+  "textures": {
+    "particle": "zacs_ironhorse:block/loco_lamp_lit",
+    "glow": "zacs_ironhorse:block/loco_lamp_lit"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [
+        2,
+        8,
+        22.6
+      ],
+      "to": [
+        4,
+        10,
+        22.65
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    },
+    {
+      "from": [
+        12,
+        8,
+        22.6
+      ],
+      "to": [
+        14,
+        10,
+        22.65
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    }
+  ]
+}
