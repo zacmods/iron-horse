@@ -310,7 +310,7 @@ public final class ModBlocks {
 
 	private static Block engineBody(String name) {
 		return registerBlockOnly(name, EngineBodyBlock::new,
-				BlockBehaviour.Properties.of().sound(BlockSoundSets.METAL).noOcclusion());
+				BlockBehaviour.Properties.of().sound(SoundType.METAL).noOcclusion());
 	}
 
 	private static Block paintableBody(String name) {
