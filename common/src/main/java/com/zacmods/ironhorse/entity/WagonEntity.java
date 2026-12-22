@@ -22,6 +22,17 @@ public class WagonEntity extends PaintableMinecart {
 		super(type, level);
 	}
 
+	/**
+	 * Coaches and the caboose: cars that villagers and pets may ride in. Coal and log wagons
+	 * carry loads, not passengers.
+	 */
+	public boolean carriesPassengers() {
+		EntityType<?> type = this.getType();
+		return type == ModEntities.PASSENGER_COACH || type == ModEntities.DINING_CAR
+				|| type == ModEntities.SLEEPING_CAR || type == ModEntities.OBSERVATION_CAR
+				|| type == ModEntities.CABOOSE;
+	}
+
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		EntityType<?> type = this.getType();
