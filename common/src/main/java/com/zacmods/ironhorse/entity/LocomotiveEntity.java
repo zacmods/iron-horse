@@ -55,6 +55,7 @@ import com.zacmods.ironhorse.block.PoweredFacingBlock;
 import com.zacmods.ironhorse.block.StopBoardBlock;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.FreightActivity;
+import com.zacmods.ironhorse.train.StationNames;
 
 /**
  * A rideable minecart with an engine in it: steam, diesel or electric (see {@link Kind}).
@@ -130,6 +131,19 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private int chuffTimer;
 	private int smokeTimer;
 	private int hudTimer;
+
+	// Driver's HUD: speed and the next station.
+	/** Blocks per second, smoothed, measured from how far the engine actually moves. */
+	private double hudSpeed;
+	private double lastHudX = Double.NaN;
+	private double lastHudZ;
+	private int stationLookTimer;
+	/** The station just reached or the next one ahead, for the HUD; null if none is known. */
+	private String hudStation;
+	/** True when {@link #hudStation} is the station the train is standing at. */
+	private boolean hudStationIsHere;
+	/** How near a station name sign must be for a standing train to be "at" that station. */
+	private static final int AT_STATION_RANGE = 24;
 	private int tenderTimer;
 
 	// Lineside: station stop boards and whistle posts.
@@ -143,6 +157,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	// Automatic running (switched on and off with a clock).
 	/** Cruising notch when running automatically: 4 of 5, about 5.8 blocks per second. */
 	public static final int AUTO_CRUISE_NOTCH = 4;
+	/** Wait at a stop board that has gone by the time the train stops; boards set their own. */
 	private static final int STATION_DWELL_TICKS = 160;
 	private static final int TERMINUS_DWELL_TICKS = 100;
 	private boolean automatic;
@@ -522,6 +537,12 @@ public class LocomotiveEntity extends PaintableMinecart {
 
 		this.makeSmokeAndSound(level, working);
 
+		this.measureSpeed();
+		if (driver != null && ++this.stationLookTimer >= 20) {
+			this.stationLookTimer = 0;
+			this.lookForStation(level);
+		}
+
 		if (driver != null && (changed || ++this.hudTimer >= 10)) {
 			this.hudTimer = 0;
 			driver.sendOverlayMessage(this.buildHud());
@@ -677,12 +698,23 @@ public class LocomotiveEntity extends PaintableMinecart {
 		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(),
 				ModSounds.STATION_CHIME, SoundSource.NEUTRAL, 2.0F, 1.0F);
 		if (this.automatic) {
-			this.dwellTicks = STATION_DWELL_TICKS;
+			this.dwellTicks = this.stationDwellTicks(level);
 		}
 		if (driver != null && !this.automatic) {
 			driver.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.arrived").withStyle(ChatFormatting.AQUA));
 			this.hudTimer = -30; // leave the arrival message up for a couple of seconds
 		}
+	}
+
+	/** How long to wait at the stop board just passed: as set on the board, 8 seconds if it's gone. */
+	private int stationDwellTicks(ServerLevel level) {
+		if (this.lastStopBoard != null) {
+			BlockState board = level.getBlockState(this.lastStopBoard);
+			if (board.is(ModBlocks.STATION_STOP_BOARD)) {
+				return StopBoardBlock.waitSeconds(board) * 20;
+			}
+		}
+		return STATION_DWELL_TICKS;
 	}
 
 	/** A held engine moves off again once its signal shows green (or is removed). */
@@ -1166,6 +1198,62 @@ public class LocomotiveEntity extends PaintableMinecart {
 		};
 	}
 
+	private void measureSpeed() {
+		if (Double.isNaN(this.lastHudX)) {
+			this.lastHudX = this.getX();
+			this.lastHudZ = this.getZ();
+			return;
+		}
+		double dx = this.getX() - this.lastHudX;
+		double dz = this.getZ() - this.lastHudZ;
+		this.lastHudX = this.getX();
+		this.lastHudZ = this.getZ();
+		double moved = Math.sqrt(dx * dx + dz * dz);
+		if (moved > 4.0) {
+			moved = 0.0; // teleported or turned on a turntable: not real running
+		}
+		this.hudSpeed = this.hudSpeed * 0.8 + moved * 20.0 * 0.2;
+		if (this.hudSpeed < 0.05) {
+			this.hudSpeed = 0.0;
+		}
+	}
+
+	/**
+	 * Standing at a station (or about to stop at one), the HUD names it; otherwise it names the
+	 * nearest station sign ahead.
+	 */
+	private void lookForStation(ServerLevel level) {
+		BlockPos here = this.blockPosition();
+		boolean standing = this.hudSpeed < 0.5 && (this.atStationTicks > 0 || this.dwellTicks > 0);
+		if (standing || this.stationBraking) {
+			String name = StationNames.nearest(level, here, AT_STATION_RANGE);
+			if (name != null) {
+				this.hudStation = name;
+				this.hudStationIsHere = true;
+				return;
+			}
+		}
+		Vec3 v = this.getDeltaMovement();
+		double speed = Math.sqrt(v.x * v.x + v.z * v.z);
+		double ux;
+		double uz;
+		if (speed > 0.01) {
+			ux = v.x / speed;
+			uz = v.z / speed;
+		} else if (this.hasHeading) {
+			// Standing still: look the way the throttle (or an automatic departure) will take it.
+			int way = this.notch != 0 ? this.notch : this.automatic ? this.departureNotch() : 1;
+			double sign = way >= 0 ? 1.0 : -1.0;
+			ux = this.headingX * sign;
+			uz = this.headingZ * sign;
+		} else {
+			this.hudStation = null;
+			return;
+		}
+		this.hudStation = StationNames.ahead(level, here, ux, uz);
+		this.hudStationIsHere = false;
+	}
+
 	private Component buildHud() {
 		MutableComponent bar = Component.literal("");
 		for (int i = MIN_NOTCH; i <= MAX_NOTCH; i++) {
@@ -1211,12 +1299,24 @@ public class LocomotiveEntity extends PaintableMinecart {
 					.withStyle(percent <= 10 ? ChatFormatting.RED : electric ? ChatFormatting.AQUA : ChatFormatting.YELLOW);
 		}
 
-		return Component.literal("")
+		// One block is a metre, so blocks per second times 2.237 is miles per hour.
+		Component speedText = Component.translatable("hud.zacs_ironhorse.speed", Math.round(this.hudSpeed * 2.237))
+				.withStyle(ChatFormatting.WHITE);
+
+		MutableComponent hud = Component.literal("")
 				.append(bar)
 				.append(Component.literal("  "))
 				.append(mode)
 				.append(Component.literal("  |  ").withStyle(ChatFormatting.DARK_GRAY))
+				.append(speedText)
+				.append(Component.literal("  |  ").withStyle(ChatFormatting.DARK_GRAY))
 				.append(fuelText);
+		if (this.hudStation != null) {
+			hud.append(Component.literal("  |  ").withStyle(ChatFormatting.DARK_GRAY))
+					.append(Component.translatable(this.hudStationIsHere ? "hud.zacs_ironhorse.station_here" : "hud.zacs_ironhorse.station_next",
+							this.hudStation).withStyle(ChatFormatting.GOLD));
+		}
+		return hud;
 	}
 
 	// ------------------------------------------------------------------
