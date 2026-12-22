@@ -214,5 +214,8 @@
   "book.zacs_ironhorse.guide.59": "§lTelegraph Pole:§0 3\nlogs in a column make\n3.\n\n§lTelegraph Pole\nTop:§0 telegraph pole,\nstick, 4 iron nuggets.\n\n§lMile Post:§0 white dye,\niron ingot, stick.\n\n§lGradient Post:§0 2\niron ingots, white dye,\nstick.",
   "book.zacs_ironhorse.guide.60": "§lLineside Fence:§0 4\nsmooth stone, 2 string\n(makes 6).\n\n§lLever Frame:§0 3\nlevers, 2 iron ingots,\nredstone.\n\n§lSignal Box\nNameboard:§0 3\nplanks, red dye.",
   "book.zacs_ironhorse.guide.61": "§lStation Name Sign:§0\n2 iron ingots, a sign,\nblue dye.\n\n§lPlatform Canopy:§0 3\nwooden slabs, 2 iron\ningots (makes 4).\n\n§lCanopy Column:§0 2\niron ingots, green dye\n(makes 2).",
-  "book.zacs_ironhorse.guide.62": "§lTicket Office\nWindow:§0 sign, iron\nbars, glass pane in a\ncolumn.\n\n§lLuggage Trolley:§0\nchest, 2 planks, 2 iron\nnuggets.\n\n§lMilk Churns:§0 bucket,\n2 iron ingots (makes\n2)."
+  "book.zacs_ironhorse.guide.62": "§lTicket Office\nWindow:§0 sign, iron\nbars, glass pane in a\ncolumn.\n\n§lLuggage Trolley:§0\nchest, 2 planks, 2 iron\nnuggets.\n\n§lMilk Churns:§0 bucket,\n2 iron ingots (makes\n2).",
+  "message.zacs_ironhorse.cab_hint": "Driving: %s / %s throttle, %s %s, %s get off. Use a clock on the engine to make it run itself. More in your Railway Guide.",
+  "message.zacs_ironhorse.cab_hint_whistle": "whistle",
+  "message.zacs_ironhorse.cab_hint_horn": "horn"
 }
