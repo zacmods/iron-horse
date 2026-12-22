@@ -36,7 +36,7 @@ Rails have always been there. Now there's something to run on them.
 - **Diesel Shunter**: burns anything a furnace does, quick off the mark, with a two-tone horn.
 - **Electric Locomotive**: no fuel; it charges on switched-on powered rails and throws sparks from its pantograph. The fastest of the three.
 
-Sit in the cab and drive: **W** and **S** step the throttle through 5 forward and 3 reverse notches, **Space** sounds the whistle or horn. The cab shows your speed and the next station. Mobs on the line are thrown aside instead of stopping your train.
+Sit in the cab and drive: **W** and **S** step the throttle through 5 forward and 3 reverse notches, **Space** sounds the whistle or horn. The cab shows your speed and the next station, and the headlamp comes on after dark. Mobs on the line are thrown aside instead of stopping your train.
 
 ## Rolling stock
 - **Passenger Coach, Dining Car, Sleeping Car, Observation Car** and **Caboose**: all rideable, by you, villagers who wander aboard, and your pets.
@@ -84,6 +84,7 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 - Villagers and pets ride in coaches and the caboose. A villager who walks into an empty coach gets in; a tame pet follows you aboard when you're riding the train; right-click an empty coach while leading an animal and it gets in (you get the lead back). Sneak-right-click the coach to let it off.
 - Station stop boards set their own wait: right-click one with an empty hand to choose 5, 8, 10, 15, 20, 30, 45 or 60 seconds for automatic trains. Existing boards keep 8 seconds.
 - The driver's display now shows the speed in mph and the next station ahead, or the station you're at.
+- Headlamps: at night and in tunnels, an engine in use lights its headlamp. Diesels and electrics light whichever end is leading.
 - Railway Guide: updated Driving, Rolling stock, Running itself and Stations pages.
 
 ### 1.4.0 for NeoForge

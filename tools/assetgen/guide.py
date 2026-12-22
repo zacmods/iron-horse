@@ -76,6 +76,7 @@ SECTIONS = [
         'The front of the engine is the way you first looked along the track. To turn it round, stop, sneak and right-click it with an empty hand.',
         'Mobs on the line are thrown aside and hurt. Players and tame pets only get a shove.',
         'Your screen shows your speed in miles an hour, and the next station ahead, or the station you are standing at.',
+        'At night and in tunnels the headlamp comes on while someone drives or the engine runs itself. Diesels and electrics light the end that leads.',
     ]),
     ('Fuel and power', [
         B + 'Steam Locomotive:' + R + ' coal, charcoal or coal blocks. One coal is two minutes of work.',

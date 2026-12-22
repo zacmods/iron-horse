@@ -33,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import com.zacmods.ironhorse.train.TrainChunkLoading;
@@ -51,6 +52,7 @@ import com.zacmods.ironhorse.registry.ModBlocks;
 import com.zacmods.ironhorse.registry.ModItems;
 import com.zacmods.ironhorse.registry.ModSounds;
 import com.zacmods.ironhorse.IronHorse;
+import com.zacmods.ironhorse.block.EngineBodyBlock;
 import com.zacmods.ironhorse.block.PoweredFacingBlock;
 import com.zacmods.ironhorse.block.StopBoardBlock;
 import com.zacmods.ironhorse.train.Couplings;
@@ -144,6 +146,15 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private boolean hudStationIsHere;
 	/** How near a station name sign must be for a standing train to be "at" that station. */
 	private static final int AT_STATION_RANGE = 24;
+
+	// Headlamp: lit in the dark (night, tunnels) while someone is driving or it runs itself.
+	private int headlampTimer;
+	/** Whether it's dark enough for the lamp, with some slack so it doesn't flicker at dusk. */
+	private boolean dark;
+	/** Sky light (after the time of day) below this turns the lamp on... */
+	private static final int LAMP_ON_BELOW = 7;
+	/** ...and above this turns it off again. */
+	private static final int LAMP_OFF_ABOVE = 9;
 	private int tenderTimer;
 
 	// Lineside: station stop boards and whistle posts.
@@ -212,6 +223,9 @@ public class LocomotiveEntity extends PaintableMinecart {
 
 	private static final EntityDataAccessor<Float> DATA_FRONT_YAW =
 			SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.FLOAT);
+	/** Which headlamp is lit: see {@link EngineBodyBlock#HEADLAMP}. Set on the server. */
+	private static final EntityDataAccessor<Integer> DATA_HEADLAMP =
+			SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.INT);
 
 	/** "X was run over by Y": see data/zacs_ironhorse/damage_type/train.json. */
 	public static final ResourceKey<DamageType> TRAIN_DAMAGE =
@@ -226,7 +240,10 @@ public class LocomotiveEntity extends PaintableMinecart {
 			case ELECTRIC -> cab ? ModBlocks.ELECTRIC_LOCOMOTIVE_CAB_VIEW : ModBlocks.ELECTRIC_LOCOMOTIVE_BODY;
 			default -> cab ? ModBlocks.LOCOMOTIVE_CAB_VIEW : ModBlocks.LOCOMOTIVE_BODY;
 		};
-		return this.painted(body.defaultBlockState());
+		BlockState state = this.painted(body.defaultBlockState());
+		return state.hasProperty(EngineBodyBlock.HEADLAMP)
+				? state.setValue(EngineBodyBlock.HEADLAMP, Math.clamp(this.entityData.get(DATA_HEADLAMP), 0, 2))
+				: state;
 	}
 
 	@Override
@@ -426,6 +443,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_FRONT_YAW, Float.NaN);
+		builder.define(DATA_HEADLAMP, EngineBodyBlock.LAMP_OFF);
 	}
 
 	/**
@@ -522,6 +540,10 @@ public class LocomotiveEntity extends PaintableMinecart {
 		this.makeSmokeAndSound(level, working);
 
 		this.measureSpeed();
+		if (++this.headlampTimer >= 10) {
+			this.headlampTimer = 0;
+			this.updateHeadlamp(level, driver != null);
+		}
 		if (driver != null && ++this.stationLookTimer >= 20) {
 			this.stationLookTimer = 0;
 			this.lookForStation(level);
@@ -1180,6 +1202,53 @@ public class LocomotiveEntity extends PaintableMinecart {
 				this.getY() + up,
 				this.getZ() + this.headingZ * along
 		};
+	}
+
+	/**
+	 * Lights the lamp on the leading end when it's dark and the engine is in use (driven, or
+	 * running automatically). "Dark" goes by daylight, not lamps nearby, so a train doesn't put its
+	 * headlamp out under the platform lights: the sky light here after the time of day, worked out
+	 * from the brightest light here (sky or block) and the block light alone. Where block light
+	 * outshines the sky, the sky can't be measured, so the lamp stays as it was unless even the
+	 * block light is dim.
+	 */
+	private void updateHeadlamp(ServerLevel level, boolean driven) {
+		BlockPos here = this.blockPosition();
+		int brightest = level.getMaxLocalRawBrightness(here);
+		int blockLight = level.getBrightness(LightLayer.BLOCK, here);
+		if (brightest > blockLight) {
+			// The sky is the brightest light here, so brightest is the sky light.
+			if (brightest < LAMP_ON_BELOW) {
+				this.dark = true;
+			} else if (brightest > LAMP_OFF_ABOVE) {
+				this.dark = false;
+			}
+		} else if (blockLight < LAMP_ON_BELOW) {
+			this.dark = true; // the sky is no brighter than this dim block light
+		}
+
+		int lamp = EngineBodyBlock.LAMP_OFF;
+		if (this.dark && (driven || this.automatic)) {
+			lamp = EngineBodyBlock.LAMP_FRONT;
+			if (this.kind != Kind.STEAM && this.hasHeading) {
+				// Diesels and electrics light whichever end leads. Steam has a lamp at the front only.
+				Vec3 v = this.getDeltaMovement();
+				double along = v.x * this.headingX + v.z * this.headingZ;
+				boolean backwards = Math.abs(along) > 0.005 ? along < 0.0
+						: (this.notch != 0 ? this.notch : this.automatic ? this.departureNotch() : 1) < 0;
+				if (backwards) {
+					lamp = EngineBodyBlock.LAMP_REAR;
+				}
+			}
+		}
+		if (this.entityData.get(DATA_HEADLAMP) != lamp) {
+			this.entityData.set(DATA_HEADLAMP, lamp);
+		}
+	}
+
+	/** Which headlamp is lit: 0 none, 1 front, 2 rear. */
+	public int getHeadlamp() {
+		return this.entityData.get(DATA_HEADLAMP);
 	}
 
 	private void measureSpeed() {
