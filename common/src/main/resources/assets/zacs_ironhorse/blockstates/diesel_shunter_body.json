@@ -1,55 +1,156 @@
 {
-  "variants": {
-    "paint=0": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body"
+  "multipart": [
+    {
+      "when": {
+        "paint": "0"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body"
+      }
     },
-    "paint=1": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_white"
+    {
+      "when": {
+        "paint": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_white"
+      }
     },
-    "paint=2": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_orange"
+    {
+      "when": {
+        "paint": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_orange"
+      }
     },
-    "paint=3": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_magenta"
+    {
+      "when": {
+        "paint": "3"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_magenta"
+      }
     },
-    "paint=4": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_light_blue"
+    {
+      "when": {
+        "paint": "4"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_light_blue"
+      }
     },
-    "paint=5": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_yellow"
+    {
+      "when": {
+        "paint": "5"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_yellow"
+      }
     },
-    "paint=6": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_lime"
+    {
+      "when": {
+        "paint": "6"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_lime"
+      }
     },
-    "paint=7": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_pink"
+    {
+      "when": {
+        "paint": "7"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_pink"
+      }
     },
-    "paint=8": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_gray"
+    {
+      "when": {
+        "paint": "8"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_gray"
+      }
     },
-    "paint=9": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_light_gray"
+    {
+      "when": {
+        "paint": "9"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_light_gray"
+      }
     },
-    "paint=10": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_cyan"
+    {
+      "when": {
+        "paint": "10"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_cyan"
+      }
     },
-    "paint=11": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_purple"
+    {
+      "when": {
+        "paint": "11"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_purple"
+      }
     },
-    "paint=12": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_blue"
+    {
+      "when": {
+        "paint": "12"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_blue"
+      }
     },
-    "paint=13": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_brown"
+    {
+      "when": {
+        "paint": "13"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_brown"
+      }
     },
-    "paint=14": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_green"
+    {
+      "when": {
+        "paint": "14"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_green"
+      }
     },
-    "paint=15": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_red"
+    {
+      "when": {
+        "paint": "15"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_red"
+      }
     },
-    "paint=16": {
-      "model": "zacs_ironhorse:block/diesel_shunter_body_black"
+    {
+      "when": {
+        "paint": "16"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_body_black"
+      }
+    },
+    {
+      "when": {
+        "headlamp": "1"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_headlamp_front"
+      }
+    },
+    {
+      "when": {
+        "headlamp": "2"
+      },
+      "apply": {
+        "model": "zacs_ironhorse:block/diesel_shunter_headlamp_rear"
+      }
     }
-  }
+  ]
 }

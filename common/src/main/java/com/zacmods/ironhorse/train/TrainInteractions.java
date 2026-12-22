@@ -1,6 +1,7 @@
 package com.zacmods.ironhorse.train;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +21,10 @@ import net.minecraft.world.level.Level;
 
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.entity.PaintableMinecart;
+import com.zacmods.ironhorse.entity.WagonEntity;
 import com.zacmods.ironhorse.registry.ModItems;
 
-/** Right-click handling for the coupler and for fuelling locomotives. */
+/** Right-click handling for the coupler, fuelling locomotives, and putting animals in coaches. */
 public final class TrainInteractions {
 	/** Player UUID to the UUID of the cart they selected first with the coupler. */
 	private static final Map<UUID, UUID> PENDING = new HashMap<>();
@@ -55,7 +58,30 @@ public final class TrainInteractions {
 		if (cart instanceof LocomotiveEntity engine && stack.isEmpty() && player.isShiftKeyDown()) {
 			return turnAround(player, level, engine);
 		}
+		if (cart instanceof WagonEntity coach && coach.carriesPassengers() && (stack.isEmpty() || stack.is(Items.LEAD))) {
+			if (player.isShiftKeyDown() && stack.isEmpty() && Passengers.hasMobAboard(coach)) {
+				return letOff(player, level, coach);
+			}
+			if (!player.isShiftKeyDown() && !coach.isVehicle()) {
+				List<Mob> led = Passengers.ledBy(player);
+				if (!led.isEmpty()) {
+					// The animal on your lead gets in rather than you.
+					if (!level.isClientSide() && Passengers.boardLed(player, coach, led)) {
+						level.playSound(null, coach.getX(), coach.getY(), coach.getZ(), SoundEvents.CHAIN_HIT, SoundSource.NEUTRAL, 0.6F, 1.4F);
+					}
+					return InteractionResult.SUCCESS;
+				}
+			}
+		}
 		return InteractionResult.PASS;
+	}
+
+	/** Sneak-use with an empty hand lets a coach's animal or villager off. */
+	private static InteractionResult letOff(Player player, Level level, WagonEntity coach) {
+		if (!level.isClientSide() && Passengers.letOff(coach) > 0) {
+			say(player, "message.zacs_ironhorse.passenger_off", ChatFormatting.AQUA);
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult fuel(Player player, Level level, InteractionHand hand, LocomotiveEntity engine, ItemStack stack) {

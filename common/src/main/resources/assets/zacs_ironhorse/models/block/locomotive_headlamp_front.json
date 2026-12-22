@@ -1,0 +1,34 @@
+{
+  "textures": {
+    "particle": "zacs_ironhorse:block/loco_lamp_lit",
+    "glow": "zacs_ironhorse:block/loco_lamp_lit"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [
+        6,
+        16.5,
+        23.0
+      ],
+      "to": [
+        10,
+        19.5,
+        23.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        }
+      },
+      "shade": false,
+      "light_emission": 15
+    }
+  ]
+}
