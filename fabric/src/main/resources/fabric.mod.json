@@ -22,11 +22,11 @@
 	"mixins": [
 		"zacs_ironhorse.mixins.json"
 	],
-	"accessWidener": "zacs_ironhorse.classtweaker",
+	"accessWidener": "zacs_ironhorse.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": ">=26.1.2 <26.2",
-		"java": ">=25",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
 		"fabric-api": "*"
 	}
 }

@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 	id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
 
@@ -10,12 +10,13 @@ subprojects {
 	group = rootProject.group
 
 	java {
-		toolchain.languageVersion = JavaLanguageVersion.of(25)
+		toolchain.languageVersion = JavaLanguageVersion.of(21)
 	}
 
 	tasks.withType(JavaCompile).configureEach {
-		it.options.release = 25
+		it.options.release = 21
 		it.options.encoding = 'UTF-8'
+		it.options.compilerArgs += ['-Xmaxerrs', '2000']
 	}
 }
 

@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 
 import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.platform.Stored;
@@ -47,7 +47,7 @@ public final class FabricPlatform implements Platform {
 
 	@Override
 	public CreativeModeTab.Builder creativeTab() {
-		return FabricCreativeModeTab.builder();
+		return FabricItemGroup.builder();
 	}
 
 	@Override

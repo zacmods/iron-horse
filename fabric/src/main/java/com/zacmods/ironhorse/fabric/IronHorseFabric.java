@@ -2,7 +2,7 @@ package com.zacmods.ironhorse.fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -20,7 +20,7 @@ public class IronHorseFabric implements ModInitializer {
 	public void onInitialize() {
 		IronHorse.init();
 
-		PayloadTypeRegistry.serverboundPlay().register(DriverInputPayload.TYPE, DriverInputPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(DriverInputPayload.TYPE, DriverInputPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(DriverInputPayload.TYPE,
 				(payload, context) -> ModNetworking.handleDriverInput(context.player(), payload));
 
@@ -29,7 +29,7 @@ public class IronHorseFabric implements ModInitializer {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> IronHorse.onPlayerJoin(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> IronHorse.onPlayerLeave(handler.player));
 		ServerEntityEvents.ENTITY_UNLOAD.register(IronHorse::onEntityUnload);
-		ServerLevelEvents.LOAD.register((server, level) -> IronHorse.onLevelLoad(level));
+		ServerWorldEvents.LOAD.register((server, level) -> IronHorse.onLevelLoad(level));
 		ServerTickEvents.END_SERVER_TICK.register(IronHorse::onServerTickEnd);
 	}
 }

@@ -1,9 +1,11 @@
 plugins {
-	id 'net.fabricmc.fabric-loom'
+	// Minecraft 1.21.11 is still obfuscated, so Fabric builds with the remapping Loom plugin and
+	// Mojang's own names; the finished jar is remapped to Fabric's intermediary names.
+	id 'net.fabricmc.fabric-loom-remap'
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/zacs_ironhorse.classtweaker")
+	accessWidenerPath = file("src/main/resources/zacs_ironhorse.accesswidener")
 
 	mods {
 		"zacs_ironhorse" {
@@ -26,6 +28,7 @@ fabricApi {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 }

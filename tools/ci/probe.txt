@@ -1,0 +1,3 @@
+find net/minecraft/client/renderer/entity/(MinecartRenderer|AbstractMinecartRenderer|EntityRenderers)\.java
+find AbstractMinecart\.java
+net/minecraft/world/level/Level.java isClientSide
