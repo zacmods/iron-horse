@@ -122,32 +122,16 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		context.getInput().resizeWindow(1280, 720);
-		// TEMPORARY (1.21.11 port): if the world hasn't loaded after a minute, print where the threads are.
-		Thread watchdog = new Thread(() -> {
-			try {
-				Thread.sleep(60_000);
-			} catch (InterruptedException e) {
-				return;
-			}
-			Thread.getAllStackTraces().forEach((thread, stack) -> {
-				String name = thread.getName();
-				if (name.contains("Server thread") || name.contains("Render thread") || name.contains("Worker") || name.contains("Test thread")) {
-					StringBuilder out = new StringBuilder("IRONHORSE-STACK " + name + " " + thread.getState());
-					for (StackTraceElement element : stack) {
-						out.append("\n    at ").append(element);
-					}
-					System.out.println(out);
-				}
-			});
-		}, "ironhorse-watchdog");
-		watchdog.setDaemon(true);
-		watchdog.start();
+		// 1.21.11 draws with OpenGL, which the test machines do in software: the blurred menu
+		// background behind the loading screen is slow enough there that the world never finishes
+		// loading in time. No blur, and the full-size window only once the world is up.
+		context.runOnClient(client -> client.options.menuBackgroundBlurriness().set(0));
 
 		try (TestSingleplayerContext singleplayer = context.worldBuilder()
 				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
 				.create()) {
 			TestServerContext server = singleplayer.getServer();
+			context.getInput().resizeWindow(1280, 720);
 			singleplayer.getClientWorld().waitForChunksRender();
 
 			// Forces every mixin to apply now; a missing target method throws here.
