@@ -78,6 +78,18 @@ import com.zacmods.ironhorse.train.Couplings;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class IronHorseClientGameTest implements FabricClientGameTest {
+	/** Turns the player to the given yaw and pitch (1.21.11's test input has no lookAt). */
+	private static void lookAt(ClientGameTestContext context, float yaw, float pitch) {
+		context.runOnClient(client -> {
+			if (client.player != null) {
+				client.player.setYRot(yaw);
+				client.player.setXRot(pitch);
+				client.player.yRotO = yaw;
+				client.player.xRotO = pitch;
+			}
+		});
+	}
+
 	private final List<String> failures = new ArrayList<>();
 
 	/** The integrated server's overworld (26.1's test API has no server-level handle). Use it on the server thread. */
@@ -116,7 +128,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				.adjustSettings(creator -> creator.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE))
 				.create()) {
 			TestServerContext server = singleplayer.getServer();
-			singleplayer.getClientLevel().waitForChunksRender();
+			singleplayer.getClientWorld().waitForChunksRender();
 
 			// Forces every mixin to apply now; a missing target method throws here.
 			MixinEnvironment.getCurrentEnvironment().audit();
@@ -133,7 +145,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 			buildScene(server, x, y, z, track);
 			context.waitTicks(20);
-			singleplayer.getClientLevel().waitForChunksRender();
+			singleplayer.getClientWorld().waitForChunksRender();
 
 			// ---------------------------------------------------- the train
 			double[] offsets = {0.5, -1.1, -2.7, -4.3, -5.9};
@@ -184,7 +196,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			boolean riding = context.computeOnClient(client -> client.player.getVehicle() instanceof LocomotiveEntity);
 			check(riding, "player is riding the locomotive");
 
-			context.getInput().lookAt(-90.0F, 10.0F); // look east, along the track
+			lookAt(context, -90.0F, 10.0F); // look east, along the track
 			context.waitTicks(5);
 			double startX = engineX(singleplayer);
 			for (int i = 0; i < 3; i++) {
@@ -240,7 +252,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				context.waitTicks(3);
 				server.runCommand("execute as @p at @s run ride @s mount @e[type=zacs_ironhorse:%s,limit=1,sort=nearest]".formatted(seat));
 				context.waitTicks(10);
-				context.getInput().lookAt(-90.0F, 5.0F);
+				lookAt(context, -90.0F, 5.0F);
 				context.waitTicks(5);
 				double eye = context.computeOnClient(client -> client.player.getVehicle() == null ? -1.0
 						: client.player.getEyeY() - client.player.getVehicle().getY());
@@ -340,7 +352,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		server.runCommand("execute as @p at @s run ride @s mount @e[type=zacs_ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
-		context.getInput().lookAt(-90.0F, 10.0F);
+		lookAt(context, -90.0F, 10.0F);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.waitTicks(5);
 		for (int i = 0; i < 5; i++) {
@@ -522,7 +534,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		server.runCommand("execute as @p at @s run ride @s mount @e[type=zacs_ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
-		context.getInput().lookAt(-90.0F, 10.0F);
+		lookAt(context, -90.0F, 10.0F);
 		for (int i = 0; i < 3; i++) {
 			context.getInput().holdKeyFor(options -> options.keyDown, 3); // reverse, three notches
 			context.waitTicks(4);
@@ -634,7 +646,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		server.runCommand("execute as @p at @s run ride @s mount @e[type=zacs_ironhorse:locomotive,limit=1,sort=nearest]");
 		context.waitTicks(10);
-		context.getInput().lookAt(-90.0F, 10.0F);
+		lookAt(context, -90.0F, 10.0F);
 		for (int i = 0; i < 3; i++) {
 			context.getInput().holdKeyFor(options -> options.keyUp, 3);
 			context.waitTicks(4);
