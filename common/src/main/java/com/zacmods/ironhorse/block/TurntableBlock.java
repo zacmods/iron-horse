@@ -58,7 +58,7 @@ public class TurntableBlock extends Block {
 		if (!level.isClientSide()) {
 			String problem = turn(level, pos, !player.isShiftKeyDown());
 			if (problem != null) {
-				player.sendOverlayMessage(Component.translatable(problem).withStyle(ChatFormatting.YELLOW));
+				player.displayClientMessage(Component.translatable(problem).withStyle(ChatFormatting.YELLOW), true);
 			}
 		}
 		return InteractionResult.SUCCESS;

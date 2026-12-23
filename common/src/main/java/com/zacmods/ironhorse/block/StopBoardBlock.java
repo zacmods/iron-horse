@@ -67,8 +67,8 @@ public class StopBoardBlock extends PoweredFacingBlock {
 			if (!level.isClientSide()) {
 				BlockState next = state.cycle(WAIT);
 				level.setBlock(pos, next, UPDATE_ALL);
-				player.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.stop_board_wait", waitSeconds(next))
-						.withStyle(ChatFormatting.AQUA));
+				player.displayClientMessage(Component.translatable("message.zacs_ironhorse.stop_board_wait", waitSeconds(next))
+						.withStyle(ChatFormatting.AQUA), true);
 				level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
 			}
 			return InteractionResult.SUCCESS;
@@ -87,7 +87,7 @@ public class StopBoardBlock extends PoweredFacingBlock {
 						Component.translatable("direction.zacs_ironhorse." + heading.getSerializedName()));
 			}
 			level.setBlock(pos, next, UPDATE_ALL);
-			player.sendOverlayMessage(message.copy().withStyle(ChatFormatting.AQUA));
+			player.displayClientMessage(message.copy().withStyle(ChatFormatting.AQUA), true);
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.0F);
 		}
 		return InteractionResult.SUCCESS;

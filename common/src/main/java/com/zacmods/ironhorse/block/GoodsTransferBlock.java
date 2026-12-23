@@ -162,8 +162,8 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 		if (level instanceof ServerLevel server) {
 			LoaderSettings.Settings old = LoaderSettings.get(level, pos);
 			LoaderSettings.set(server, pos, new LoaderSettings.Settings(stack.getItem(), old.hold()));
-			player.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.loader_filter", stack.getHoverName())
-					.withStyle(ChatFormatting.AQUA));
+			player.displayClientMessage(Component.translatable("message.zacs_ironhorse.loader_filter", stack.getHoverName())
+					.withStyle(ChatFormatting.AQUA), true);
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
 		}
 		return InteractionResult.SUCCESS;
@@ -185,7 +185,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 				message = "message.zacs_ironhorse.loader_everything";
 			}
 			LoaderSettings.set(server, pos, next);
-			player.sendOverlayMessage(Component.translatable(message).withStyle(ChatFormatting.AQUA));
+			player.displayClientMessage(Component.translatable(message).withStyle(ChatFormatting.AQUA), true);
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, next.hold() ? 1.0F : 0.8F);
 		}
 		return InteractionResult.SUCCESS;

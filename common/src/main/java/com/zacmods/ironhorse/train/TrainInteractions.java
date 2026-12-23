@@ -93,7 +93,7 @@ public final class TrainInteractions {
 			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(),
 					SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.35F, 1.6F);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.fuel_full").withStyle(ChatFormatting.YELLOW));
+			player.displayClientMessage(Component.translatable("message.zacs_ironhorse.fuel_full").withStyle(ChatFormatting.YELLOW), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -196,6 +196,6 @@ public final class TrainInteractions {
 	}
 
 	private static void say(Player player, String key, ChatFormatting color) {
-		player.sendOverlayMessage(Component.translatable(key).withStyle(color));
+		player.displayClientMessage(Component.translatable(key).withStyle(color), true);
 	}
 }

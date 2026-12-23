@@ -1637,7 +1637,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		check(between.equals("3 3 3") && gap.equals("0 0") && mended.equals("3 3"),
 				"wires restring when a pole is put in, take down when the gap is too wide, and come back");
 		long strays = server.computeOnServer(s -> (long) serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
-				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.entityTags().contains(TelegraphWires.TAG)).size());
+				new AABB(x - 2, y - 2, poleZ - 2, x + 30, y + 8, poleZ + 2), e -> e.getTags().contains(TelegraphWires.TAG)).size());
 		check(strays == 9, "no stray wires are left behind (found " + strays + " segments, expected 9)");
 		String shown = server.computeOnServer(s -> {
 			try {
@@ -1645,7 +1645,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 				getter.setAccessible(true);
 				StringBuilder blocks = new StringBuilder();
 				for (var wire : serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
-						new AABB(p0), e -> e.entityTags().contains(TelegraphWires.TAG))) {
+						new AABB(p0), e -> e.getTags().contains(TelegraphWires.TAG))) {
 					blocks.append(((BlockState) getter.invoke(wire)).is(ModBlocks.TELEGRAPH_WIRES) ? "wire " : "EMPTY ");
 				}
 				return blocks.toString().trim();
@@ -1940,7 +1940,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		java.util.UUID id = server.computeOnServer(s -> {
 			LocomotiveEntity engine = serverLevel(singleplayer).getEntitiesOfClass(LocomotiveEntity.class,
-					new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.entityTags().contains("ih_far_train")).get(0);
+					new AABB(x - 4, y - 1, line - 1, x + 40, y + 3, line + 2), e -> e.getTags().contains("ih_far_train")).get(0);
 			engine.addFuelUnits(24000);
 			engine.toggleAutomatic(new net.minecraft.world.phys.Vec3(1, 0, 0));
 			return engine.getUUID();
@@ -1990,7 +1990,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 					s.createCommandSourceStack().withLevel(level).withSuppressedOutput(),
 					"summon zacs_ironhorse:%s %.2f %d %.2f {Tags:[\"ih14\",\"ih14_new\"]}".formatted(type, x, y, z));
 			List<AbstractMinecart> found = level.getEntitiesOfClass(AbstractMinecart.class, new AABB(x - 1, y - 1, z - 1, x + 1, y + 2, z + 1),
-					c -> c.entityTags().contains("ih14_new"));
+					c -> c.getTags().contains("ih14_new"));
 			AbstractMinecart cart = found.get(0);
 			cart.removeTag("ih14_new");
 			return cart;

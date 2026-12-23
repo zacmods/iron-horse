@@ -104,11 +104,11 @@ public final class LoaderSettings {
 
 	/** Whether the gantry is showing a filter item (for the in-game test). */
 	public static int displayCount(Level level, BlockPos pos) {
-		return level.getEntitiesOfClass(Display.ItemDisplay.class, displayBox(pos), e -> e.entityTags().contains(TAG)).size();
+		return level.getEntitiesOfClass(Display.ItemDisplay.class, displayBox(pos), e -> e.getTags().contains(TAG)).size();
 	}
 
 	private static void show(ServerLevel level, BlockPos pos, Settings settings) {
-		for (Entity old : level.getEntitiesOfClass(Display.ItemDisplay.class, displayBox(pos), e -> e.entityTags().contains(TAG))) {
+		for (Entity old : level.getEntitiesOfClass(Display.ItemDisplay.class, displayBox(pos), e -> e.getTags().contains(TAG))) {
 			old.discard();
 		}
 		if (settings.filter() == null) {

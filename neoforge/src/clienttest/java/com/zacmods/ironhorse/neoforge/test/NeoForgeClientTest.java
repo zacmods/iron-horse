@@ -154,7 +154,7 @@ public final class NeoForgeClientTest {
 			server.execute(() -> {
 				ServerLevel level = server.overworld();
 				List<AbstractMinecart> stock = level.getEntitiesOfClass(AbstractMinecart.class,
-						new net.minecraft.world.phys.AABB(0, Y - 2, -2, 80, Y + 4, 2), e -> e.entityTags().contains("stock"));
+						new net.minecraft.world.phys.AABB(0, Y - 2, -2, 80, Y + 4, 2), e -> e.getTags().contains("stock"));
 				stock.sort((a, b) -> Double.compare(a.getX(), b.getX()));
 				AbstractMinecart leader = stock.get(3);
 				AbstractMinecart follower = stock.get(4);
@@ -273,7 +273,7 @@ public final class NeoForgeClientTest {
 
 	private static LocomotiveEntity findEngine(MinecraftServer server) {
 		return server.overworld().getEntitiesOfClass(LocomotiveEntity.class,
-				new net.minecraft.world.phys.AABB(-10, Y - 2, 4, 100, Y + 4, 9), e -> e.entityTags().contains("drive")).get(0);
+				new net.minecraft.world.phys.AABB(-10, Y - 2, 4, 100, Y + 4, 9), e -> e.getTags().contains("drive")).get(0);
 	}
 
 	// ---------------------------------------------------------------- helpers

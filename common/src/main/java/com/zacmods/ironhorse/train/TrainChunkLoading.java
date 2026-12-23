@@ -74,7 +74,7 @@ public final class TrainChunkLoading {
 		}
 		// An engine out of fuel (or charge) can't go anywhere: it stops keeping land loaded.
 		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().get(KEEP_LOADED);
-		ChunkPos chunk = ChunkPos.containing(engine.blockPosition());
+		ChunkPos chunk = new ChunkPos(engine.blockPosition());
 		if (keep) {
 			level.getChunkSource().addTicketWithRadius(TICKET, chunk, RADIUS);
 			// A long train reaches past the engine's area: keep its far end going too.
@@ -86,7 +86,7 @@ public final class TrainChunkLoading {
 				}
 				last = next;
 			}
-			ChunkPos rear = ChunkPos.containing(last.blockPosition());
+			ChunkPos rear = new ChunkPos(last.blockPosition());
 			if (!rear.equals(chunk)) {
 				level.getChunkSource().addTicketWithRadius(TICKET, rear, RADIUS);
 			}
@@ -112,7 +112,7 @@ public final class TrainChunkLoading {
 		Map<String, Long> saved = ModAttachments.TRAIN_CHUNKS.get(target);
 		String key = engine.getUUID().toString();
 		Long now = saved == null ? null : saved.get(key);
-		Long next = chunk == null ? null : ((long) chunk.x() << 32) | (chunk.z() & 0xFFFFFFFFL);
+		Long next = chunk == null ? null : ((long) chunk.x << 32) | (chunk.z & 0xFFFFFFFFL);
 		if (now == null ? next == null : now.equals(next)) {
 			return;
 		}

@@ -101,7 +101,7 @@ public final class LeverLinks {
 	}
 
 	private static void tell(Player player, String key, ChatFormatting colour, Object... args) {
-		player.sendOverlayMessage(Component.translatable(key, args).withStyle(colour));
+		player.displayClientMessage(Component.translatable(key, args).withStyle(colour), true);
 	}
 
 	// ---------------------------------------------------------------- storage

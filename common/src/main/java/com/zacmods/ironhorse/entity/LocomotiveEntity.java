@@ -484,7 +484,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 				&& ((this.inputForward && !this.lastForward) || (this.inputBack && !this.lastBack))) {
 			// A driver touching the controls takes over from automatic running.
 			this.stopAutomatic();
-			driver.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.auto_takeover").withStyle(ChatFormatting.YELLOW));
+			driver.displayClientMessage(Component.translatable("message.zacs_ironhorse.auto_takeover").withStyle(ChatFormatting.YELLOW), true);
 			this.hudTimer = -30;
 		}
 		if (this.inputForward && !this.lastForward) {
@@ -561,7 +561,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 
 		if (driver != null && (changed || ++this.hudTimer >= 10)) {
 			this.hudTimer = 0;
-			driver.sendOverlayMessage(this.buildHud());
+			driver.displayClientMessage(this.buildHud(), true);
 		}
 	}
 
@@ -717,7 +717,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 			this.dwellTicks = this.stationDwellTicks(level);
 		}
 		if (driver != null && !this.automatic) {
-			driver.sendOverlayMessage(Component.translatable("message.zacs_ironhorse.arrived").withStyle(ChatFormatting.AQUA));
+			driver.displayClientMessage(Component.translatable("message.zacs_ironhorse.arrived").withStyle(ChatFormatting.AQUA), true);
 			this.hudTimer = -30; // leave the arrival message up for a couple of seconds
 		}
 	}

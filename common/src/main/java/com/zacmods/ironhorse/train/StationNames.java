@@ -99,11 +99,11 @@ public final class StationNames {
 
 	/** How many text displays the sign at this position has up (2 when it's showing its name). */
 	public static int textCount(Level level, BlockPos pos) {
-		return level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.entityTags().contains(TAG)).size();
+		return level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.getTags().contains(TAG)).size();
 	}
 
 	private static void clearText(ServerLevel level, BlockPos pos) {
-		for (Entity text : level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.entityTags().contains(TAG))) {
+		for (Entity text : level.getEntitiesOfClass(Display.TextDisplay.class, textBox(pos), e -> e.getTags().contains(TAG))) {
 			text.discard();
 		}
 	}

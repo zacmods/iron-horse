@@ -79,11 +79,11 @@ public final class TelegraphWires {
 
 	/** How many wire segments start at this pole (0 or 3). */
 	public static int count(Level level, BlockPos pole) {
-		return level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.entityTags().contains(TAG)).size();
+		return level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.getTags().contains(TAG)).size();
 	}
 
 	private static void unwire(ServerLevel level, BlockPos pole) {
-		for (Entity wire : level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.entityTags().contains(TAG))) {
+		for (Entity wire : level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(pole), e -> e.getTags().contains(TAG))) {
 			wire.discard();
 		}
 	}
