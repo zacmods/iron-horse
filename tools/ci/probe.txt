@@ -1,2 +1,0 @@
-net.minecraft.client.renderer.entity.EntityRenderers register
-net.minecraft.world.entity.vehicle.minecart.AbstractMinecart

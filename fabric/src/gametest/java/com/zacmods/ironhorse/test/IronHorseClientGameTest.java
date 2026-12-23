@@ -92,12 +92,12 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	private final List<String> failures = new ArrayList<>();
 
-	/** The integrated server's overworld (26.1's test API has no server-level handle). Use it on the server thread. */
+	/** The integrated server's overworld (the test API has no server-level handle). Use it on the server thread. */
 	private static ServerLevel serverLevel(TestSingleplayerContext singleplayer) {
 		return java.util.Objects.requireNonNull(net.minecraft.client.Minecraft.getInstance().getSingleplayerServer()).overworld();
 	}
 
-	/** Waits until the test holds on the server, checking once a tick (26.1's test API has no server.waitFor). */
+	/** Waits until the test holds on the server, checking once a tick (the test API has no server.waitFor). */
 	private static int waitOnServer(ClientGameTestContext context, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server,
 			java.util.function.Predicate<net.minecraft.server.MinecraftServer> test, int timeout) {
 		for (int ticks = 0; ticks <= timeout; ticks++) {

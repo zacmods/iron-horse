@@ -17,7 +17,6 @@ subprojects {
 		// Minecraft 1.21.11 runs on Java 21: the build runs on JDK 25 (Loom needs it) but targets 21.
 		it.options.release = 21
 		it.options.encoding = 'UTF-8'
-		it.options.compilerArgs += ['-Xmaxerrs', '2000']
 	}
 }
 

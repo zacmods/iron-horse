@@ -2,7 +2,7 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 26.1.2** (this is the 26.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge**. Java 25. MIT licensed.
+For **Minecraft 1.21.11** (this is the 1.21.11 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.11. Java 21. MIT licensed.
 The other Minecraft versions live on the `26.3`, `26.2` and `26.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
@@ -314,11 +314,27 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+26.1.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+26.1.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.11.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.11.jar` for NeoForge
 
-**Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`).
+**Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
+Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.11 runs on.
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
+
+### About the 1.21.11 version
+
+This branch is the 26.1 code moved back one Minecraft version. What changed:
+
+- **Build:** Minecraft 1.21.11 is still obfuscated, so Fabric uses the remapping Loom plugin
+  (`net.fabricmc.fabric-loom-remap`) with Mojang's names, and the jar is remapped on build. NeoForge is 21.11.
+  The code targets Java 21.
+- **Fabric API:** 1.21.11's Fabric API still uses its older class names (`ServerWorldEvents`,
+  `FabricItemGroup`, `PayloadTypeRegistry.playC2S`, `EntityRendererRegistry`).
+- **Game code:** `Player.displayClientMessage(message, true)` for the action-bar messages, `Entity.getTags()`,
+  `new ChunkPos(pos)` and the `ChunkPos.x`/`z` fields. Everything else is the same as 26.1.
+- **In-game test:** 1.21.11 draws with OpenGL, which the test machines run in software, so the test turns off
+  the blurred menu background (otherwise the world never finishes loading in time) and looks around by
+  turning the player directly (1.21.11's test input has no `lookAt`).
 
 ### Project layout
 

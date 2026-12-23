@@ -24,10 +24,7 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build --continue
-      - name: probe sources (temporary, for porting)
-        if: ${{ always() }}
-        run: ./tools/ci/probe.sh
+        run: ./gradlew build
       - name: check the jars
         env:
           # Set in the repo settings, under Secrets and variables > Actions. Skipped when not set.
