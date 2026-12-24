@@ -21,7 +21,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
@@ -34,7 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
@@ -217,9 +216,9 @@ public final class NeoForgeClientTest {
 		state.setWorldType(new WorldCreationUiState.WorldTypeEntry(flat));
 		state.setSeed("1");
 		state.setGenerateStructures(false);
-		state.getGameRules().set(GameRules.ADVANCE_TIME, false, null);
-		state.getGameRules().set(GameRules.ADVANCE_WEATHER, false, null);
-		state.getGameRules().set(GameRules.SPAWN_MOBS, false, null);
+		state.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+		state.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+		state.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
 		String label = Component.translatable("selectWorld.create").getString();
 		if (!press(screen.children(), label)) {
 			throw new IllegalStateException("no Create button");
@@ -229,7 +228,7 @@ public final class NeoForgeClientTest {
 	private static boolean press(List<? extends GuiEventListener> children, String label) {
 		for (GuiEventListener child : children) {
 			if (child instanceof Button button && label.equals(button.getMessage().getString())) {
-				button.onPress(new MouseButtonInfo(0, 0));
+				button.onPress();
 				return true;
 			}
 			if (child instanceof LayoutElement layout && !(child instanceof AbstractWidget)) {
@@ -265,7 +264,7 @@ public final class NeoForgeClientTest {
 	private void checkBasics(Minecraft mc) {
 		check(mc.player.getInventory().contains(stack -> stack.is(Items.WRITTEN_BOOK)),
 				"the Railway Guide is given on joining", "");
-		check(BuiltInRegistries.CREATIVE_MODE_TAB.getValue(ModItems.TAB_KEY) != null,
+		check(BuiltInRegistries.CREATIVE_MODE_TAB.get(ModItems.TAB_KEY) != null,
 				"the Iron Horse creative tab is registered", "");
 		check(mc.getConnection() != null && mc.getConnection().hasChannel(DriverInputPayload.TYPE),
 				"the driver's controls channel is open", "");
@@ -311,17 +310,14 @@ public final class NeoForgeClientTest {
 	}
 
 	private void screenshot(Minecraft mc, String name) {
-		Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
-			try {
-				Path dir = mc.gameDirectory.toPath().resolve("screenshots");
-				Files.createDirectories(dir);
-				image.writeToFile(dir.resolve(name + ".png"));
-			} catch (Exception e) {
-				LOG.error("screenshot {} failed", name, e);
-			} finally {
-				image.close();
-			}
-		});
+		// 1.21.1 takes the screenshot straight away and hands back the image.
+		try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+			Path dir = mc.gameDirectory.toPath().resolve("screenshots");
+			Files.createDirectories(dir);
+			image.writeToFile(dir.resolve(name + ".png"));
+		} catch (Exception e) {
+			LOG.error("screenshot {} failed", name, e);
+		}
 	}
 
 	private void check(boolean ok, String what, String detail) {
