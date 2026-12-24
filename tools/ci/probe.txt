@@ -1,2 +1,3 @@
-cfr net.minecraft.world.entity.Display$TextDisplay readAdditionalSaveData
-cfr net.minecraft.world.entity.Display readAdditionalSaveData
+cfr net.minecraft.Util fetchChoiceType
+cfr net.minecraft.Util doFetchChoiceType
+net.minecraft.SharedConstants CHECK_DATA_FIXER_SCHEMA|IS_RUNNING_IN_IDE
