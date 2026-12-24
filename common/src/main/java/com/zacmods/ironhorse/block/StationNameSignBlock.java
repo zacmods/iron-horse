@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.level.LevelAccessor;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
@@ -20,7 +22,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -94,17 +95,17 @@ public class StationNameSignBlock extends Block {
 	}
 
 	@Override
-	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hitResult) {
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
 		if (!stack.is(Items.NAME_TAG) || name == null) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
+			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (level instanceof ServerLevel server) {
 			StationNames.setName(server, base(state, pos), name.getString());
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.0F);
 		}
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	/** In creative, clear the bottom half quietly when the top is broken, as vanilla does for doors. */
@@ -123,8 +124,8 @@ public class StationNameSignBlock extends Block {
 
 	/** One half goes when the other does. */
 	@Override
-	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-			Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos,
+			BlockPos neighborPos) {
 		DoubleBlockHalf half = state.getValue(HALF);
 		boolean towardsOther = half == DoubleBlockHalf.LOWER ? direction == Direction.UP : direction == Direction.DOWN;
 		if (towardsOther && !(neighbor.is(this) && neighbor.getValue(HALF) != half)) {
@@ -134,7 +135,15 @@ public class StationNameSignBlock extends Block {
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+			this.removed(state, serverLevel, pos);
+		}
+		super.onRemove(state, level, pos, newState, movedByPiston);
+	}
+
+	/** The block has gone (replaced by another block, not just a new state of this one). */
+	private void removed(BlockState state, ServerLevel level, BlockPos pos) {
 		if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
 			StationNames.forget(level, pos);
 		}

@@ -125,13 +125,15 @@ public final class StationNames {
 		var server = level.getServer();
 		var source = server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		String safe = name.replace("\\", "").replace("\"", "");
+		// On 1.21.1 a text display's text is a JSON string inside single quotes.
+		String quoted = safe.replace("'", "\\'");
 		for (Direction face : new Direction[] {front, front.getOpposite()}) {
 			double x = pos.getX() + 0.5 + face.getStepX() * 0.058;
 			double z = pos.getZ() + 0.5 + face.getStepZ() * 0.058;
 			String command = String.format(Locale.ROOT,
-					"summon minecraft:text_display %.4f %.4f %.4f {Tags:[\"%s\"],Rotation:[%.1ff,0f],text:{text:\"%s\",color:\"white\",bold:true},"
+					"summon minecraft:text_display %.4f %.4f %.4f {Tags:[\"%s\"],Rotation:[%.1ff,0f],text:'{\"text\":\"%s\",\"color\":\"white\",\"bold\":true}',"
 							+ "background:0,line_width:400,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff]}}",
-					x, y, z, TAG, face.toYRot(), safe, scale, scale, scale);
+					x, y, z, TAG, face.toYRot(), quoted, scale, scale, scale);
 			server.getCommands().performPrefixedCommand(source, command);
 		}
 	}

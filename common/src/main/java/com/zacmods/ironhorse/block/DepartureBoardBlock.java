@@ -125,7 +125,7 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return switch (state.getValue(STATUS)) {
 			case HERE -> 15;
 			case DUE -> 10;

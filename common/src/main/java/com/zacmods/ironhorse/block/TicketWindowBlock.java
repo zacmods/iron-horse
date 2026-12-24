@@ -1,5 +1,6 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -28,10 +29,10 @@ public class TicketWindowBlock extends DecorativeFacingBlock {
 	}
 
 	@Override
-	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hitResult) {
 		if (!stack.is(Items.PAPER) || stack.has(DataComponents.CUSTOM_NAME)) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
+			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (!level.isClientSide()) {
 			ItemStack ticket = makeTicket(StationNames.nearest(level, pos));
@@ -41,7 +42,7 @@ public class TicketWindowBlock extends DecorativeFacingBlock {
 			}
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.6F, 1.6F);
 		}
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	/** A paper named "Ticket to NAME", or "Platform Ticket" with no station nearby. */

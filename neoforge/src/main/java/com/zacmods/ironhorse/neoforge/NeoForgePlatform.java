@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.neoforge;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
@@ -13,7 +15,7 @@ import net.minecraft.world.item.CreativeModeTab;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import com.zacmods.ironhorse.platform.Platform;
@@ -30,7 +32,7 @@ public final class NeoForgePlatform implements Platform {
 	public <T> Stored<T> stored(ResourceLocation id, Codec<T> codec) {
 		// No default value: the shared code only ever asks whether something is there.
 		AttachmentType<T> type = AttachmentType.<T>builder(() -> null)
-				.serialize(codec.fieldOf("value"))
+				.serialize(codec)
 				.build();
 		Registry.register(NeoForgeRegistries.ATTACHMENT_TYPES, id, type);
 		return new Stored<>() {
@@ -74,7 +76,12 @@ public final class NeoForgePlatform implements Platform {
 		}
 
 		static void send(CustomPacketPayload payload) {
-			ClientPacketDistributor.sendToServer(payload);
+			PacketDistributor.sendToServer(payload);
 		}
+	}
+
+	@Override
+	public int burnTime(ItemStack stack) {
+		return stack.isEmpty() ? 0 : Math.max(0, stack.getBurnTime(RecipeType.SMELTING));
 	}
 }

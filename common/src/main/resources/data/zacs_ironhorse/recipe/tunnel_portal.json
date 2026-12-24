@@ -2,7 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "S": "minecraft:stone_bricks"
+    "S": {
+      "item": "minecraft:stone_bricks"
+    }
   },
   "pattern": [
     "SSS",

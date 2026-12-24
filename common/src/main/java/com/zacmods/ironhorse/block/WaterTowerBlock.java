@@ -1,5 +1,6 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.world.level.LevelAccessor;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -17,7 +18,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -98,8 +98,8 @@ public class WaterTowerBlock extends Block {
 
 	/** One half goes when the other does. */
 	@Override
-	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-			Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos,
+			BlockPos neighborPos) {
 		DoubleBlockHalf half = state.getValue(HALF);
 		boolean towardsOther = half == DoubleBlockHalf.LOWER ? direction == Direction.UP : direction == Direction.DOWN;
 		if (towardsOther && !(neighbor.is(this) && neighbor.getValue(HALF) != half)) {

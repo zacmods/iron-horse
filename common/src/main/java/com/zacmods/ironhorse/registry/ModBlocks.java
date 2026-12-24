@@ -328,22 +328,13 @@ public final class ModBlocks {
 	}
 
 	private static Block registerBlockOnly(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, IronHorse.id(name));
-		Block block = factory.apply(properties.setId(key));
-		return Registry.register(BuiltInRegistries.BLOCK, key, block);
+		return Registry.register(BuiltInRegistries.BLOCK, IronHorse.id(name), factory.apply(properties));
 	}
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceLocation id = IronHorse.id(name);
-		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
-		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
-
-		Block block = factory.apply(properties.setId(blockKey));
-		Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
-
-		BlockItem item = new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey));
-		Registry.register(BuiltInRegistries.ITEM, itemKey, item);
-
+		Block block = Registry.register(BuiltInRegistries.BLOCK, id, factory.apply(properties));
+		Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
 		return block;
 	}
 

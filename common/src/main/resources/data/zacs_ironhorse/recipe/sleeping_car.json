@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "zacs_ironhorse:passenger_coach",
-    "#minecraft:beds"
+    {
+      "item": "zacs_ironhorse:passenger_coach"
+    },
+    {
+      "tag": "minecraft:beds"
+    }
   ],
   "result": {
     "id": "zacs_ironhorse:sleeping_car"

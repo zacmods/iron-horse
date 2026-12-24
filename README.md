@@ -141,7 +141,7 @@ looking along the track, at a steady speed, with nobody aboard. It:
 While it runs automatically an engine keeps the chunks round it loaded (a 9 x 9 chunk area, with
 things moving in the middle 5 x 5), so a train keeps working its line when nobody is near, and
 automatic trains pick up again after the world is reloaded. Turn it off with
-`/gamerule zacs_ironhorse:trains_keep_chunks_loaded false`.
+`/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
 
 On a dedicated server, Minecraft itself pauses the whole server 60 seconds after the last player
 leaves, and trains stop with it. To keep them running with nobody online, set

@@ -2,7 +2,8 @@ package com.zacmods.ironhorse.entity;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -29,6 +30,11 @@ public class TenderWagonEntity extends AbstractMinecartContainer {
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		return ModBlocks.COAL_WAGON_BODY.defaultBlockState();
+	}
+
+	@Override
+	public AbstractMinecart.Type getMinecartType() {
+		return AbstractMinecart.Type.CHEST;
 	}
 
 	@Override

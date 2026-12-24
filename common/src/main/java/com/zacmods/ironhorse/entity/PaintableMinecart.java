@@ -1,17 +1,17 @@
 package com.zacmods.ironhorse.entity;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 import com.zacmods.ironhorse.block.PaintableBodyBlock;
+import com.zacmods.ironhorse.NbtCompat;
 
 /** Engines and coaches: rideable carts whose body can be repainted with dye. */
 public abstract class PaintableMinecart extends Minecart {
@@ -50,14 +50,14 @@ public abstract class PaintableMinecart extends Minecart {
 	}
 
 	@Override
-	public void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(CompoundTag output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("IronHorsePaint", this.getPaint());
 	}
 
 	@Override
-	public void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
-		this.setPaint(input.getIntOr("IronHorsePaint", 0));
+		this.setPaint(NbtCompat.getIntOr(input, "IronHorsePaint", 0));
 	}
 }

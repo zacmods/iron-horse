@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.fabric;
 
+import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
@@ -69,5 +71,11 @@ public final class FabricPlatform implements Platform {
 		static void send(CustomPacketPayload payload) {
 			ClientPlayNetworking.send(payload);
 		}
+	}
+
+	@Override
+	public int burnTime(ItemStack stack) {
+		Integer time = stack.isEmpty() ? null : FuelRegistry.INSTANCE.get(stack.getItem());
+		return time == null ? 0 : Math.max(0, time);
 	}
 }

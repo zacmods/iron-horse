@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "Y": "minecraft:yellow_dye",
-    "S": "minecraft:smooth_stone"
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
   },
   "pattern": [
     "YYY",

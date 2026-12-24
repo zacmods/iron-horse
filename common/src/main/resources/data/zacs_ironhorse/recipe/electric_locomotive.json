@@ -2,11 +2,21 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "L": "minecraft:lightning_rod",
-    "R": "minecraft:redstone",
-    "C": "minecraft:copper_block",
-    "M": "minecraft:minecart"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    },
+    "M": {
+      "item": "minecraft:minecart"
+    }
   },
   "pattern": [
     "ILI",

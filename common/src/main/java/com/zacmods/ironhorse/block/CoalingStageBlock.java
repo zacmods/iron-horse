@@ -138,7 +138,7 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 
 	/** How full the engine under the chute is: 0 for none, 1 to 15 otherwise. */
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		LocomotiveEntity engine = engineUnderChute(level, pos, state);
 		if (engine == null) {
 			return 0;

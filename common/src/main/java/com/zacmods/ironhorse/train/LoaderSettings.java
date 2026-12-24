@@ -49,7 +49,7 @@ public final class LoaderSettings {
 			Item item = null;
 			if (!id.isEmpty()) {
 				ResourceLocation key = ResourceLocation.tryParse(id);
-				item = key == null ? null : BuiltInRegistries.ITEM.getValue(key);
+				item = key == null ? null : BuiltInRegistries.ITEM.get(key);
 				if (item == Items.AIR) {
 					item = null;
 				}

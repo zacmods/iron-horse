@@ -1,5 +1,6 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -26,7 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -154,10 +155,10 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hitResult) {
 		if (stack.isEmpty()) {
-			return InteractionResult.TRY_WITH_EMPTY_HAND;
+			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (level instanceof ServerLevel server) {
 			LoaderSettings.Settings old = LoaderSettings.get(level, pos);
@@ -166,7 +167,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 					.withStyle(ChatFormatting.AQUA), true);
 			level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
 		}
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	@Override
@@ -192,7 +193,15 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+			this.removed(state, serverLevel, pos);
+		}
+		super.onRemove(state, level, pos, newState, movedByPiston);
+	}
+
+	/** The block has gone (replaced by another block, not just a new state of this one). */
+	private void removed(BlockState state, ServerLevel level, BlockPos pos) {
 		LoaderSettings.forget(level, pos);
 		Map<Long, Integer> readings = LAST_READING.get(level);
 		if (readings != null) {
@@ -274,7 +283,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 
 	/** How full the wagon under the chute is, like a comparator reading a chest. */
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return reading(wagonUnderChute(level, pos, state));
 	}
 

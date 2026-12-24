@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": "minecraft:red_concrete",
-    "I": "minecraft:iron_ingot",
-    "L": "#minecraft:logs"
+    "R": {
+      "item": "minecraft:red_concrete"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "tag": "minecraft:logs"
+    }
   },
   "pattern": [
     "RRR",

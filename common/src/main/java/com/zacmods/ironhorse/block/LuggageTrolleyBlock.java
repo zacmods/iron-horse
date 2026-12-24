@@ -32,7 +32,9 @@ public class LuggageTrolleyBlock extends DecorativeFacingBlock implements Entity
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-		Containers.updateNeighboursAfterDestroy(state, level, pos);
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		// 1.21.1 block entities don't drop their own contents: the block does it here.
+		Containers.dropContentsOnDestroy(state, newState, level, pos);
+		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
 }

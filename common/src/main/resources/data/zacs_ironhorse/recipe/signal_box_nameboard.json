@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "P": "#minecraft:planks",
-    "D": "minecraft:red_dye"
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "D": {
+      "item": "minecraft:red_dye"
+    }
   },
   "pattern": [
     "PPP",

@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,11 +27,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -41,10 +41,8 @@ import com.zacmods.ironhorse.registry.ModEntities;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.block.state.properties.RailShape;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,6 +57,8 @@ import com.zacmods.ironhorse.train.CabHints;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.FreightActivity;
 import com.zacmods.ironhorse.train.StationNames;
+import com.zacmods.ironhorse.NbtCompat;
+import com.zacmods.ironhorse.platform.Platform;
 
 /**
  * A rideable minecart with an engine in it: steam, diesel or electric (see {@link Kind}).
@@ -286,10 +286,9 @@ public class LocomotiveEntity extends PaintableMinecart {
 		};
 	}
 
-	/** How long a furnace burns the item (0 if it isn't fuel), from the world's fuel table. */
+	/** How long a furnace burns the item (0 if it isn't fuel), from the loader's fuel list. */
 	private int furnaceBurnTime(ItemStack stack) {
-		FuelValues fuel = this.level().fuelValues();
-		return fuel.isFuel(stack) ? Math.max(0, fuel.burnDuration(stack)) : 0;
+		return Platform.INSTANCE.burnTime(stack);
 	}
 
 	/** Furnace burn time of one coal. */
@@ -907,7 +906,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 				DamageSource source = new DamageSource(
 						level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TRAIN_DAMAGE),
 						this, driver != null ? driver : this);
-				victim.hurtServer(level, source, (float) (speed * 30.0));
+				victim.hurt(source, (float) (speed * 30.0));
 			}
 		}
 	}
@@ -1387,7 +1386,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	// ------------------------------------------------------------------
 
 	@Override
-	public void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(CompoundTag output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("IronHorseFuel", this.fuel);
 		output.putInt("IronHorseHasHeading", this.hasHeading ? 1 : 0);
@@ -1400,15 +1399,15 @@ public class LocomotiveEntity extends PaintableMinecart {
 	}
 
 	@Override
-	public void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
-		this.fuel = Math.clamp(input.getIntOr("IronHorseFuel", 0), 0, this.kind.maxFuel);
-		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;
-		this.headingX = input.getIntOr("IronHorseHeadingX", 0) / 10000.0;
-		this.headingZ = input.getIntOr("IronHorseHeadingZ", 10000) / 10000.0;
-		this.automatic = input.getIntOr("IronHorseAutomatic", 0) == 1;
-		this.cruiseNotch = Math.clamp(input.getIntOr("IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
-		this.dwellTicks = Math.max(0, input.getIntOr("IronHorseDwell", 0));
-		this.reverseOnDeparture = input.getIntOr("IronHorseReverseOnDeparture", 0) == 1;
+		this.fuel = Math.clamp(NbtCompat.getIntOr(input, "IronHorseFuel", 0), 0, this.kind.maxFuel);
+		this.hasHeading = NbtCompat.getIntOr(input, "IronHorseHasHeading", 0) == 1;
+		this.headingX = NbtCompat.getIntOr(input, "IronHorseHeadingX", 0) / 10000.0;
+		this.headingZ = NbtCompat.getIntOr(input, "IronHorseHeadingZ", 10000) / 10000.0;
+		this.automatic = NbtCompat.getIntOr(input, "IronHorseAutomatic", 0) == 1;
+		this.cruiseNotch = Math.clamp(NbtCompat.getIntOr(input, "IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
+		this.dwellTicks = Math.max(0, NbtCompat.getIntOr(input, "IronHorseDwell", 0));
+		this.reverseOnDeparture = NbtCompat.getIntOr(input, "IronHorseReverseOnDeparture", 0) == 1;
 	}
 }

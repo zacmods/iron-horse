@@ -47,7 +47,7 @@ public class PointsLeverBlock extends PoweredFacingBlock {
 	// The lever is the power source; it doesn't react to redstone around it.
 	@Override
 	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
-			net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
+			BlockPos fromPos, boolean movedByPiston) {
 	}
 
 	@Override

@@ -13,6 +13,16 @@ subprojects {
 		toolchain.languageVersion = JavaLanguageVersion.of(25)
 	}
 
+	repositories {
+		mavenCentral()
+	}
+
+	dependencies {
+		// Newer Minecraft ships the jspecify nullness annotations; 1.21.1 doesn't, so the few the
+		// mod uses come from here (annotations only, nothing needed at run time).
+		compileOnly 'org.jspecify:jspecify:1.0.0'
+	}
+
 	tasks.withType(JavaCompile).configureEach {
 		// Minecraft 1.21.1 runs on Java 21: the build runs on JDK 25 (Loom needs it) but targets 21.
 		it.options.release = 21

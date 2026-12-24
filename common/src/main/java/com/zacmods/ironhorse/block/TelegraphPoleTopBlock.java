@@ -66,7 +66,15 @@ public class TelegraphPoleTopBlock extends Block {
 	}
 
 	@Override
-	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+			this.removed(state, serverLevel, pos);
+		}
+		super.onRemove(state, level, pos, newState, movedByPiston);
+	}
+
+	/** The block has gone (replaced by another block, not just a new state of this one). */
+	private void removed(BlockState state, ServerLevel level, BlockPos pos) {
 		TelegraphWires.onRemoved(level, pos, state.getValue(AXIS));
 	}
 }

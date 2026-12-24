@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "I": "minecraft:iron_ingot",
-    "S": "#minecraft:signs",
-    "B": "minecraft:blue_dye"
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "tag": "minecraft:signs"
+    },
+    "B": {
+      "item": "minecraft:blue_dye"
+    }
   },
   "pattern": [
     "ISI",

@@ -1,24 +1,16 @@
 package com.zacmods.ironhorse.train;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
-import com.mojang.serialization.Codec;
+import net.minecraft.world.level.GameRules;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.level.gamerules.GameRule;
-import net.minecraft.world.level.gamerules.GameRuleCategory;
-import net.minecraft.world.level.gamerules.GameRuleType;
-import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 
-import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.registry.ModAttachments;
 
@@ -30,7 +22,7 @@ import com.zacmods.ironhorse.registry.ModAttachments;
  * <p>Where automatic engines were is also saved with the world, and those chunks are woken when
  * the world loads, so trains carry on after a restart.
  *
- * <p>Turn it off with {@code /gamerule zacs_ironhorse:trains_keep_chunks_loaded false}.
+ * <p>Turn it off with {@code /gamerule zacs_ironhorse.trains_keep_chunks_loaded false}.
  */
 public final class TrainChunkLoading {
 	/** Chunks within this many are loaded; within RADIUS - 2 (a 5 x 5 square) things move. */
@@ -38,13 +30,12 @@ public final class TrainChunkLoading {
 	private static final int REFRESH_TICKS = 20;
 	private static final long TICKET_TICKS = 100L;
 
-	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, IronHorse.id("train"),
-			new TicketType(TICKET_TICKS, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
+	public static final TicketType<ChunkPos> TICKET = TicketType.create("zacs_ironhorse_train",
+			Comparator.comparingLong(ChunkPos::toLong), (int) TICKET_TICKS);
 
-	public static final GameRule<Boolean> KEEP_LOADED = Registry.register(BuiltInRegistries.GAME_RULE,
-			IronHorse.id("trains_keep_chunks_loaded"),
-			new GameRule<>(GameRuleCategory.UPDATES, GameRuleType.BOOL, BoolArgumentType.bool(),
-					GameRuleTypeVisitor::visitBoolean, Codec.BOOL, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
+	/** 1.21.1 game rules are named, not registered by id; the name matches the translation key. */
+	public static final GameRules.Key<GameRules.BooleanValue> KEEP_LOADED = GameRules.register(
+			"zacs_ironhorse.trains_keep_chunks_loaded", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
 
 	private TrainChunkLoading() {
 	}
@@ -59,11 +50,12 @@ public final class TrainChunkLoading {
 	 */
 	public static void onLevelLoad(ServerLevel level) {
 		Map<String, Long> saved = ModAttachments.TRAIN_CHUNKS.get(level);
-		if (saved == null || !level.getGameRules().get(KEEP_LOADED)) {
+		if (saved == null || !level.getGameRules().getBoolean(KEEP_LOADED)) {
 			return;
 		}
 		for (long chunk : saved.values()) {
-			level.getChunkSource().addTicketWithRadius(TICKET, new ChunkPos((int) (chunk >> 32), (int) (long) chunk), RADIUS);
+			ChunkPos pos = new ChunkPos((int) (chunk >> 32), (int) (long) chunk);
+			level.getChunkSource().addRegionTicket(TICKET, pos, RADIUS, pos);
 		}
 	}
 
@@ -73,10 +65,13 @@ public final class TrainChunkLoading {
 			return;
 		}
 		// An engine out of fuel (or charge) can't go anywhere: it stops keeping land loaded.
-		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().get(KEEP_LOADED);
+		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().getBoolean(KEEP_LOADED);
 		ChunkPos chunk = new ChunkPos(engine.blockPosition());
 		if (keep) {
-			level.getChunkSource().addTicketWithRadius(TICKET, chunk, RADIUS);
+			level.getChunkSource().addRegionTicket(TICKET, chunk, RADIUS, chunk);
+			// On 1.21.1 a level with no players stops moving entities after 15 seconds unless it
+			// has force-loaded chunks; a running train counts as someone being there.
+			level.resetEmptyTime();
 			// A long train reaches past the engine's area: keep its far end going too.
 			AbstractMinecart last = engine;
 			for (int i = 0; i < 64; i++) {
@@ -88,7 +83,7 @@ public final class TrainChunkLoading {
 			}
 			ChunkPos rear = new ChunkPos(last.blockPosition());
 			if (!rear.equals(chunk)) {
-				level.getChunkSource().addTicketWithRadius(TICKET, rear, RADIUS);
+				level.getChunkSource().addRegionTicket(TICKET, rear, RADIUS, rear);
 			}
 		}
 		remember(level, engine, keep ? chunk : null);

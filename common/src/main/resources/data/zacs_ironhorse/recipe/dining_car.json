@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "zacs_ironhorse:passenger_coach",
-    "minecraft:smoker"
+    {
+      "item": "zacs_ironhorse:passenger_coach"
+    },
+    {
+      "item": "minecraft:smoker"
+    }
   ],
   "result": {
     "id": "zacs_ironhorse:dining_car"

@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "zacs_ironhorse:box_van",
-    "minecraft:paper",
-    "minecraft:red_dye"
+    {
+      "item": "zacs_ironhorse:box_van"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:red_dye"
+    }
   ],
   "result": {
     "id": "zacs_ironhorse:mail_van"
