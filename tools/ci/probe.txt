@@ -1,4 +1,2 @@
-net.minecraft.world.entity.vehicle.VehicleEntity getDropItem
-net.minecraft.world.entity.vehicle.MinecartChest
-net.minecraft.server.level.ServerLevel resetEmptyTime|getEntity
-net.minecraft.server.level.TicketType create
+cfr net.minecraft.world.entity.Display$TextDisplay readAdditionalSaveData
+cfr net.minecraft.world.entity.Display readAdditionalSaveData

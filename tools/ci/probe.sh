@@ -11,6 +11,15 @@ echo "PROBE vanilla=$VANILLA neo=$NEO"
 while IFS= read -r line; do
   [ -z "$line" ] && continue
   case "$line" in \#*) continue;; esac
+  if [[ "$line" == cfr\ * ]]; then
+    # "cfr Class.Name method": decompile one method (needs network for the decompiler)
+    [ -f /tmp/cfr.jar ] || curl -sSL -o /tmp/cfr.jar https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar
+    rest=${line#cfr }; cls=${rest%% *}; method=${rest#* }
+    echo "PROBE ===== cfr $cls $method"
+    rm -rf /tmp/cfrcls && mkdir -p /tmp/cfrcls && (cd /tmp/cfrcls && unzip -q -o "$OLDPWD/$VANILLA" "${cls//.//}.class")
+    java -jar /tmp/cfr.jar --extraclasspath "$VANILLA" --methodname "$method" "/tmp/cfrcls/${cls//.//}.class" 2>&1 | sed 's/^/PROBE /' | head -120
+    continue
+  fi
   if [[ "$line" == find\ * ]]; then
     unzip -Z1 "$VANILLA" | grep -E "${line#find }" | sed 's/^/PROBE find: /' | head -60
     continue
