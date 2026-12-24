@@ -1,4 +1,2 @@
 accessWidener v2 named
-# Lets the mod build its block entity type with the vanilla constructor (as on NeoForge).
-accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
-accessible method net/minecraft/world/level/block/entity/BlockEntityType <init> (Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;)V
+# Nothing to open on 1.21.1: the block entity type is built with the public BlockEntityType.Builder.

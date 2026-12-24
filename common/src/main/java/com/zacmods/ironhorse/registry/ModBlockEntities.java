@@ -1,6 +1,5 @@
 package com.zacmods.ironhorse.registry;
 
-import java.util.Set;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,7 +11,7 @@ import com.zacmods.ironhorse.block.LuggageTrolleyBlockEntity;
 public final class ModBlockEntities {
 	public static final BlockEntityType<LuggageTrolleyBlockEntity> LUGGAGE_TROLLEY = Registry.register(
 			BuiltInRegistries.BLOCK_ENTITY_TYPE, IronHorse.id("luggage_trolley"),
-			new BlockEntityType<>(LuggageTrolleyBlockEntity::new, Set.of(ModBlocks.LUGGAGE_TROLLEY)));
+			BlockEntityType.Builder.of(LuggageTrolleyBlockEntity::new, ModBlocks.LUGGAGE_TROLLEY).build(null));
 
 	private ModBlockEntities() {
 	}

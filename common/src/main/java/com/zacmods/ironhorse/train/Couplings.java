@@ -244,7 +244,7 @@ public final class Couplings {
 		if (cart.getType() == ModEntities.COAL_WAGON) {
 			return true;
 		}
-		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(cart.getType());
+		net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(cart.getType());
 		return id.getNamespace().equals("minecraft") && (id.getPath().equals("chest_minecart") || id.getPath().equals("hopper_minecart"));
 	}
 }

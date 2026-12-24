@@ -1,0 +1,5 @@
+net.minecraft.client.renderer.entity.MinecartRenderer
+net.minecraft.world.entity.vehicle.AbstractMinecart
+net.minecraft.world.item.MinecartItem
+net.minecraft.world.level.GameRules register|BooleanValue|getBoolean
+net.minecraft.server.level.TicketType

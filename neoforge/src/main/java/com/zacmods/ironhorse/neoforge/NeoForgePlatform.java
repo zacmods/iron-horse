@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -27,7 +27,7 @@ public final class NeoForgePlatform implements Platform {
 	}
 
 	@Override
-	public <T> Stored<T> stored(Identifier id, Codec<T> codec) {
+	public <T> Stored<T> stored(ResourceLocation id, Codec<T> codec) {
 		// No default value: the shared code only ever asks whether something is there.
 		AttachmentType<T> type = AttachmentType.<T>builder(() -> null)
 				.serialize(codec.fieldOf("value"))

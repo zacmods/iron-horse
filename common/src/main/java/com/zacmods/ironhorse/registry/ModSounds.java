@@ -2,7 +2,7 @@ package com.zacmods.ironhorse.registry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 import com.zacmods.ironhorse.IronHorse;
@@ -20,7 +20,7 @@ public final class ModSounds {
 	}
 
 	private static SoundEvent register(String name) {
-		Identifier id = IronHorse.id(name);
+		ResourceLocation id = IronHorse.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 

@@ -1,5 +1,5 @@
 plugins {
-	// Minecraft 1.21.11 is still obfuscated, so Fabric builds with the remapping Loom plugin and
+	// Minecraft 1.21.1 is obfuscated, so Fabric builds with the remapping Loom plugin and
 	// Mojang's own names; the finished jar is remapped to Fabric's intermediary names.
 	id 'net.fabricmc.fabric-loom-remap'
 }
@@ -14,17 +14,9 @@ loom {
 	}
 }
 
-// Automated in-game tests (src/gametest). They never ship in the mod jar.
-// Run locally with ./gradlew :fabric:runClientGameTest; CI runs them via .github/workflows/gametest.yml.
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "zacs_ironhorse-test"
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true // Setting this to true agrees to the Minecraft EULA, needed to start the test world.
-	}
-}
+// Fabric's client game test framework only exists from Minecraft 1.21.4, so this branch has no
+// Fabric in-game test (src/gametest is left out of the build). The NeoForge client test and the
+// dedicated-server test still run.
 
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"

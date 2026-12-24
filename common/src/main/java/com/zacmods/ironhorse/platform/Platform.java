@@ -5,7 +5,7 @@ import java.util.ServiceLoader;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 
 /**
@@ -21,7 +21,7 @@ public interface Platform {
 	String loaderName();
 
 	/** Creates saved data under {@code id}, written with {@code codec}. Call while the mod registers its content. */
-	<T> Stored<T> stored(Identifier id, Codec<T> codec);
+	<T> Stored<T> stored(ResourceLocation id, Codec<T> codec);
 
 	/** A fresh builder for the mod's creative tab. */
 	CreativeModeTab.Builder creativeTab();
