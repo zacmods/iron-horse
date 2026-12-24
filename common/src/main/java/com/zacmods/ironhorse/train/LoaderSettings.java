@@ -89,7 +89,7 @@ public final class LoaderSettings {
 		} else {
 			ModAttachments.LOADER_SETTINGS.set(chunk, Map.copyOf(next));
 		}
-		level.getChunkAt(pos).markUnsaved();
+		level.getChunkAt(pos).setUnsaved(true);
 		show(level, pos, settings);
 	}
 

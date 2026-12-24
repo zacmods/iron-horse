@@ -8,7 +8,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -30,7 +30,7 @@ import com.zacmods.ironhorse.train.FreightActivity;
  * and unloader. What you see shows the load: crates pile up in the open wagon, containers
  * appear on the flat, and the box van's doors slide open while it's being worked.
  */
-public class FreightWagonEntity extends AbstractMinecartContainer {
+public class FreightWagonEntity extends MinecartChest {
 	/** 0 to 4: how full (open wagon and container flat), or doors open (box van, 0 or 1). */
 	private static final EntityDataAccessor<Integer> DATA_LOAD =
 			SynchedEntityData.defineId(FreightWagonEntity.class, EntityDataSerializers.INT);
@@ -38,7 +38,7 @@ public class FreightWagonEntity extends AbstractMinecartContainer {
 	/** Box van doors stay open this long after goods last moved. */
 	private static final int DOORS_OPEN_TICKS = 40;
 
-	public FreightWagonEntity(EntityType<?> type, Level level) {
+	public FreightWagonEntity(EntityType<? extends MinecartChest> type, Level level) {
 		super(type, level);
 	}
 
@@ -110,6 +110,12 @@ public class FreightWagonEntity extends AbstractMinecartContainer {
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		return this.body().defaultBlockState().setValue(FreightBodyBlock.LOAD, Math.clamp(this.getLoad(), 0, 4));
+	}
+
+	/** MinecartChest sits its chest higher; keep the plain minecart's offset. */
+	@Override
+	public int getDefaultDisplayOffset() {
+		return 6;
 	}
 
 	@Override

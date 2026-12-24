@@ -72,7 +72,7 @@ public final class StationNames {
 		Map<String, String> next = all == null ? new HashMap<>() : new HashMap<>(all);
 		next.put(key(pos), name);
 		ModAttachments.STATION_NAMES.set(chunk, Map.copyOf(next));
-		level.getChunkAt(pos).markUnsaved();
+		level.getChunkAt(pos).setUnsaved(true);
 		show(level, pos);
 	}
 
@@ -88,7 +88,7 @@ public final class StationNames {
 			} else {
 				ModAttachments.STATION_NAMES.set(chunk, Map.copyOf(next));
 			}
-			level.getChunkAt(pos).markUnsaved();
+			level.getChunkAt(pos).setUnsaved(true);
 		}
 		clearText(level, pos);
 	}

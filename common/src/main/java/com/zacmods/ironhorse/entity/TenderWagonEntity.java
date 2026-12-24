@@ -3,7 +3,7 @@ package com.zacmods.ironhorse.entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -20,16 +20,22 @@ import com.zacmods.ironhorse.registry.ModItems;
  * engine, the engine takes fuel from it as it needs it. Right-click it to fill it by hand; the
  * coaling stage, goods loaders and hoppers fill it too.
  */
-public class TenderWagonEntity extends AbstractMinecartContainer {
+public class TenderWagonEntity extends MinecartChest {
 	public static final int SIZE = 9;
 
-	public TenderWagonEntity(EntityType<?> type, Level level) {
+	public TenderWagonEntity(EntityType<? extends MinecartChest> type, Level level) {
 		super(type, level);
 	}
 
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
 		return ModBlocks.COAL_WAGON_BODY.defaultBlockState();
+	}
+
+	/** MinecartChest sits its chest higher; keep the plain minecart's offset. */
+	@Override
+	public int getDefaultDisplayOffset() {
+		return 6;
 	}
 
 	@Override

@@ -1,5 +1,4 @@
-net.minecraft.client.renderer.entity.MinecartRenderer
-net.minecraft.world.entity.vehicle.AbstractMinecart
-net.minecraft.world.item.MinecartItem
-net.minecraft.world.level.GameRules register|BooleanValue|getBoolean
-net.minecraft.server.level.TicketType
+net.minecraft.world.entity.vehicle.VehicleEntity getDropItem
+net.minecraft.world.entity.vehicle.MinecartChest
+net.minecraft.server.level.ServerLevel resetEmptyTime|getEntity
+net.minecraft.server.level.TicketType create

@@ -2,3 +2,5 @@ accessWidener v2 named
 # The game rule that lets trains keep chunks loaded (1.21.1 registers game rules by name).
 accessible method net/minecraft/world/level/GameRules register (Ljava/lang/String;Lnet/minecraft/world/level/GameRules$Category;Lnet/minecraft/world/level/GameRules$Type;)Lnet/minecraft/world/level/GameRules$Key;
 accessible method net/minecraft/world/level/GameRules$BooleanValue create (Z)Lnet/minecraft/world/level/GameRules$Type;
+# The luggage trolley's block entity is built with BlockEntityType.Builder, whose factory interface is private.
+accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier

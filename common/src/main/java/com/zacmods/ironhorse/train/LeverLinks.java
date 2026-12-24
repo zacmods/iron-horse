@@ -164,7 +164,7 @@ public final class LeverLinks {
 		} else {
 			ModAttachments.LEVER_LINKS.set(chunk, Map.copyOf(next));
 		}
-		level.getChunkAt(frame).markUnsaved();
+		level.getChunkAt(frame).setUnsaved(true);
 	}
 
 	/** The frame has gone: forget its links and let its signals go back to red. */

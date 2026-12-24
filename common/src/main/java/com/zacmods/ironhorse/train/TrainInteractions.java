@@ -166,7 +166,7 @@ public final class TrainInteractions {
 		}
 
 		UUID firstId = PENDING.get(player.getUUID());
-		Entity first = firstId == null ? null : level.getEntity(firstId);
+		Entity first = firstId == null ? null : Couplings.byUuid(level, firstId, cart);
 
 		if (!(first instanceof AbstractMinecart leader) || leader.isRemoved() || leader == cart) {
 			// Start a new coupling: this cart will be the one in front.

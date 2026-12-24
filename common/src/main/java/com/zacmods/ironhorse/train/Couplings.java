@@ -1,5 +1,6 @@
 package com.zacmods.ironhorse.train;
 
+import net.minecraft.world.level.Level;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -55,13 +56,26 @@ public final class Couplings {
 		return ModAttachments.LEADER.get(cart);
 	}
 
+	/**
+	 * The loaded entity with this id. 1.21.1 can only look entities up by id on the server; on the
+	 * client this searches near {@code near}, as coupled carts are always close together.
+	 */
+	public static Entity byUuid(Level level, UUID id, Entity near) {
+		if (level instanceof ServerLevel server) {
+			return server.getEntity(id);
+		}
+		List<AbstractMinecart> found = level.getEntitiesOfClass(AbstractMinecart.class,
+				near.getBoundingBox().inflate(16.0), other -> other.getUUID().equals(id));
+		return found.isEmpty() ? null : found.get(0);
+	}
+
 	/** The loaded cart this one is coupled behind, or null. */
 	public static AbstractMinecart leaderOf(AbstractMinecart cart) {
 		UUID id = leaderId(cart);
 		if (id == null) {
 			return null;
 		}
-		Entity entity = cart.level().getEntity(id);
+		Entity entity = byUuid(cart.level(), id, cart);
 		return entity instanceof AbstractMinecart leader && !leader.isRemoved() ? leader : null;
 	}
 
