@@ -130,7 +130,7 @@ public class FreightWagonEntity extends MinecartChest {
 	}
 
 	@Override
-	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+	public AbstractContainerMenu createMenu(int id, Inventory inventory) {
 		if (this.getContainerSize() == 36) {
 			return new ChestMenu(MenuType.GENERIC_9x4, id, inventory, this, 4);
 		}

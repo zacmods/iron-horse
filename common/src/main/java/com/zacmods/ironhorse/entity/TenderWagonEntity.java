@@ -49,7 +49,7 @@ public class TenderWagonEntity extends MinecartChest {
 	}
 
 	@Override
-	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+	public AbstractContainerMenu createMenu(int id, Inventory inventory) {
 		return new ChestMenu(MenuType.GENERIC_9x1, id, inventory, this, 1);
 	}
 
