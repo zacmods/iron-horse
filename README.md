@@ -2,8 +2,8 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 1.21.11** (this is the 1.21.11 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.11. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `26.2` and `26.1` branches.
+For **Minecraft 1.21.1** (this is the 1.21.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.1. Java 21. MIT licensed.
+The other Minecraft versions live on the `26.3`, `26.2`, `26.1` and `1.21.11` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -314,27 +314,41 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.11.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.11.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.1.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.1.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
-Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.11 runs on.
+Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.1 runs on.
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
 
-### About the 1.21.11 version
+### About the 1.21.1 version
 
-This branch is the 26.1 code moved back one Minecraft version. What changed:
+This branch is the `1.21.11` branch moved back to Minecraft 1.21.1, which a lot of modpacks still use.
+What changed:
 
-- **Build:** Minecraft 1.21.11 is still obfuscated, so Fabric uses the remapping Loom plugin
-  (`net.fabricmc.fabric-loom-remap`) with Mojang's names, and the jar is remapped on build. NeoForge is 21.11.
-  The code targets Java 21.
-- **Fabric API:** 1.21.11's Fabric API still uses its older class names (`ServerWorldEvents`,
-  `FabricItemGroup`, `PayloadTypeRegistry.playC2S`, `EntityRendererRegistry`).
-- **Game code:** `Player.displayClientMessage(message, true)` for the action-bar messages, `Entity.getTags()`,
-  `new ChunkPos(pos)` and the `ChunkPos.x`/`z` fields. Everything else is the same as 26.1.
-- **In-game test:** 1.21.11 draws with OpenGL, which the test machines run in software, so the test turns off
-  the blurred menu background (otherwise the world never finishes loading in time) and looks around by
-  turning the player directly (1.21.11's test input has no `lookAt`).
+- **Build:** Fabric API 0.116 and NeoForge 21.1. As on 1.21.11, Fabric uses the remapping Loom plugin
+  with Mojang's names. The jspecify nullness annotations come from Maven Central, as 1.21.1 doesn't ship them.
+- **Drawing engines:** 1.21.1's minecart renderer has no render state, so `RailVehicleRenderer`
+  overrides `render()` for engines (other rail vehicles are left to vanilla) and does the same
+  front-first choice there.
+- **Placing rolling stock:** 1.21.1's minecart item can only make vanilla minecarts, so trains are
+  placed with the mod's own `RailVehicleItem`.
+- **Saving:** entities and the luggage trolley save to NBT (`CompoundTag`) rather than
+  `ValueInput`/`ValueOutput`.
+- **Blocks:** the 1.21.1 forms of `neighborChanged`, `updateShape`, `useItemOn` (which returns an
+  `ItemInteractionResult`), `onRemove` (in place of `affectNeighborsAfterRemoval`; the luggage
+  trolley drops its contents there) and the comparator output.
+- **Fuel:** each loader's own fuel list (Fabric's `FuelRegistry`, NeoForge's burn times), through `Platform.burnTime`.
+- **Chunk loading:** a 1.21.1 region ticket. A level with no players stops moving entities after
+  15 seconds on 1.21.1, so a running train also tells the level someone is there.
+- **Game rule:** 1.21.1 game rules have names, not ids: `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
+- **Station name signs:** a text display's text is a JSON string on 1.21.1.
+- **Resources:** `tools/assetgen/to_1_21_1.py` converts the generated files: item models in
+  `models/item` (1.21.1 has no `items/` folder), recipe ingredients as `{"item": ...}` objects,
+  `chain` for `iron_chain`, and the guide's pages as JSON strings. Run it after the generators.
+- **Testing:** Fabric's client game test framework only exists from 1.21.4, so the Fabric in-game test
+  (`fabric/src/gametest`) isn't built on this branch. The NeoForge client test and the dedicated-server
+  test still run.
 
 ### Project layout
 
@@ -387,6 +401,8 @@ python3 run_itself.py ../.. && python3 freight.py ../.. && python3 rolling_stock
 python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py ../.. && python3 v14.py ../.. && python3 v15.py ../.. && python3 v16.py ../.. && python3 guide.py ../..
 python3 sounds.py ../../common/src/main/resources/assets/zacs_ironhorse/sounds
 ```
+
+On this branch, finish with `python3 to_1_21_1.py ../..` to convert the files for Minecraft 1.21.1.
 
 `preview.py` renders block models to PNG without starting the game.
 

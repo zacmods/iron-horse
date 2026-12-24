@@ -11,7 +11,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
@@ -115,7 +115,7 @@ public final class Passengers {
 				continue;
 			}
 			if (mob.isLeashed()) {
-				mob.removeLeash();
+				mob.dropLeash(true, false);
 				if (!player.getAbilities().instabuild) {
 					ItemStack lead = new ItemStack(Items.LEAD);
 					if (!player.getInventory().add(lead)) {
