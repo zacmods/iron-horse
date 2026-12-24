@@ -207,7 +207,7 @@ public final class NeoForgeClientTest {
 
 	private void createWorld(Minecraft mc) {
 		Screen previous = mc.screen;
-		CreateWorldScreen.openFresh(mc, () -> mc.setScreen(previous));
+		CreateWorldScreen.openFresh(mc, previous);
 		if (!(mc.screen instanceof CreateWorldScreen screen)) {
 			throw new IllegalStateException("the create world screen did not open");
 		}
