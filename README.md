@@ -342,13 +342,17 @@ What changed:
 - **Chunk loading:** a 1.21.1 region ticket. A level with no players stops moving entities after
   15 seconds on 1.21.1, so a running train also tells the level someone is there.
 - **Game rule:** 1.21.1 game rules have names, not ids: `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
-- **Station name signs:** a text display's text is a JSON string on 1.21.1.
+- **Station name signs:** a text display's text is a JSON string on 1.21.1, and its alignment is given
+  (1.21.1 logs an error for a text display without one).
+- **Container wagons** (tender, freight) are built on vanilla's `MinecartChest`: 1.21.1 declares
+  `getDropItem` package-private, so a minecart class outside vanilla can't provide it itself.
 - **Resources:** `tools/assetgen/to_1_21_1.py` converts the generated files: item models in
   `models/item` (1.21.1 has no `items/` folder), recipe ingredients as `{"item": ...}` objects,
   `chain` for `iron_chain`, and the guide's pages as JSON strings. Run it after the generators.
 - **Testing:** Fabric's client game test framework only exists from 1.21.4, so the Fabric in-game test
   (`fabric/src/gametest`) isn't built on this branch. The NeoForge client test and the dedicated-server
-  test still run.
+  test still run. The server test ignores 1.21.1's "No data fixer registered" lines, which vanilla only
+  logs when it runs from a development setup.
 
 ### Project layout
 
