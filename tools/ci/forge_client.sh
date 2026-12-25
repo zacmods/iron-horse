@@ -7,6 +7,8 @@ Y=-60
 RUN=forge/run
 fail() { echo "FAIL $1"; exit 1; }
 rcon() { python3 tools/ci/rcon.py "$@"; }
+# a click as long as a person's: newer versions of the game can miss one that is over at once
+click() { xdotool mousedown "$1"; sleep 0.15; xdotool mouseup "$1"; }
 
 mkdir -p $RUN/client/saves shots
 echo "eula=true" > $RUN/eula.txt
@@ -47,27 +49,36 @@ printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocu
 openbox & 
 timeout 20m ./gradlew :forge:runClient -PquickPlay=railway > client.log 2>&1 &
 PID=$!
-for _ in $(seq 1 100); do
+for try in $(seq 1 100); do
 	grep -q "joined the game" client.log && break; kill -0 $PID 2>/dev/null || break; sleep 6
-	# Minecraft asks about "experimental settings" before opening a flat world made by a server: "I know what I'm doing!"
+	# Minecraft asks about "experimental settings" before opening a flat world made by a server: choose
+	# "I know what I'm doing!", with the mouse and, every other time, with the keyboard
 	if grep -q "Loaded .* advancements" client.log && ! grep -q "joined the game" client.log; then
 		W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
-		[ -n "$W" ] && xdotool windowactivate --sync "$W" mousemove --window "$W" 586 273 sleep 0.5 click 1
+		[ -n "$W" ] || continue
+		timeout 10 xdotool windowactivate --sync "$W"
+		if [ $((try % 2)) = 0 ]; then
+			xdotool mousemove --window "$W" 560 260; sleep 0.3; xdotool mousemove --window "$W" 586 273; sleep 0.3; click 1; how=mouse
+		else
+			xdotool key --delay 150 Tab Tab Return; how=keyboard
+		fi
+		sleep 1; echo "answered the world question with the $how (window $W, $(xdotool getmouselocation | tr '\n' ' '))"
+		[ -f shots/00_question.png ] || import -window root shots/00_question.png
 	fi
 done
 grep -q "joined the game" client.log || { import -window root shots/00_not_joined.png; tail -80 client.log; fail "the client did not get into the world"; }
 echo "PASS the client opens a world with the mod"
 sleep 25
 W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
-echo "window: $W"; xdotool windowactivate --sync "$W" windowsize "$W" 1280 720; sleep 5
+echo "window: $W"; timeout 10 xdotool windowactivate --sync "$W"; xdotool windowsize "$W" 1280 720; sleep 5
 import -window root shots/01_spawn.png
 # click the loader, put the guide book away, look down at the engine, get in, open the throttle three notches
-xdotool click 3; sleep 2          # sets the goods loader, right in front, to the guide book in the player's hand
+click 3; sleep 2          # sets the goods loader, right in front, to the guide book in the player's hand
 import -window root shots/01b_loader_set.png
 xdotool key 5; sleep 1
-for _ in 1 2 3; do xdotool mousemove_relative --sync -- 0 90; sleep 0.5; done; sleep 1
+for _ in 1 2 3; do timeout 5 xdotool mousemove_relative -- 0 90; sleep 0.5; done; sleep 1
 import -window root shots/02_aiming.png
-xdotool click 3; sleep 4
+click 3; sleep 4
 import -window root shots/03_boarded.png
 for _ in 1 2 3; do xdotool keydown w; sleep 0.4; xdotool keyup w; sleep 0.6; done
 sleep 3; import -window root shots/04_driving.png
