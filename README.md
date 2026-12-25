@@ -327,6 +327,8 @@ This branch is the `1.21.11` branch moved back to Minecraft 1.21.10. What change
 
 - **Build:** Fabric API 0.138 and NeoForge 21.10. As on 1.21.11, Fabric uses the remapping Loom plugin
   with Mojang's names. The jspecify nullness annotations come from Maven Central, as 1.21.10 doesn't ship them.
+- **Versions:** the Fabric jar also loads on Minecraft 1.21.9 (the in-game and server tests pass on it). The
+  NeoForge jar is for 1.21.10 only.
 - **Names:** `ResourceLocation` (1.21.11 calls it `Identifier`), and the minecart and villager classes in
   `entity.vehicle` and `entity.npc` (1.21.11 moved them into packages of their own).
 - **Game rule:** game rules have names, not ids, before 1.21.11:
