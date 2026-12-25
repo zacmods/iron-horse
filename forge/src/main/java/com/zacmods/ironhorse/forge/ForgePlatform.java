@@ -9,7 +9,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.level.chunk.ChunkAccess;
 
 import net.minecraftforge.network.PacketDistributor;
 
@@ -30,36 +29,25 @@ public final class ForgePlatform implements Platform {
 		return new Stored<>() {
 			@Override
 			public @Nullable T get(Object holder) {
-				ForgeStore store = ForgeStore.of(holder);
+				ForgeStore store = ForgeStore.of(holder, false);
 				return store == null ? null : (T) store.get(id);
 			}
 
 			@Override
 			public void set(Object holder, T value) {
-				ForgeStore store = ForgeStore.of(holder);
+				// Entities and levels are always saved whole, so there is nothing to mark as changed.
+				ForgeStore store = ForgeStore.of(holder, true);
 				if (store != null) {
 					store.put(id, value);
-					changed(holder);
 				}
 			}
 
 			@Override
 			public @Nullable T remove(Object holder) {
-				ForgeStore store = ForgeStore.of(holder);
-				T old = store == null ? null : (T) store.remove(id);
-				if (old != null) {
-					changed(holder);
-				}
-				return old;
+				ForgeStore store = ForgeStore.of(holder, false);
+				return store == null ? null : (T) store.remove(id);
 			}
 		};
-	}
-
-	/** Entities and levels are always saved whole; a chunk is only saved once it is marked changed. */
-	private static void changed(Object holder) {
-		if (holder instanceof ChunkAccess chunk) {
-			chunk.markUnsaved();
-		}
 	}
 
 	@Override
