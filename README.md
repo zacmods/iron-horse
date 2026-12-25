@@ -259,7 +259,7 @@ of the road. Finish each end of the line with a buffer stop.
 ### Recipes
 
 - **Steam Locomotive**: furnace minecart, 3 iron ingots, 3 iron blocks (`I  / IFI / BBB`).
-- **Train Coupler**: iron chain + iron ingot (diagonal).
+- **Train Coupler**: chain + iron ingot (diagonal).
 - **Buffer Stop**: 3 red concrete, 2 iron ingots, 3 logs.
 - **Crossing Signal**: 2 white concrete, 2 redstone lamps, 2 iron ingots.
 - **Railway Signal**: red stained glass, lime stained glass, redstone torch, 2 iron ingots.
