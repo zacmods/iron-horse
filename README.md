@@ -2,8 +2,8 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 1.21.10** (this is the 1.21.10 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.10. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `26.2`, `26.1`, `1.21.11` and `1.21.1` branches.
+For **Minecraft 1.21.8** (this is the 1.21.8 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.8. Java 21. MIT licensed.
+The other Minecraft versions live on the `26.3`, `26.2`, `26.1`, `1.21.11`, `1.21.10` and `1.21.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -314,25 +314,24 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.10.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.10.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.8.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.8.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
-Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.10 runs on.
+Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.8 runs on.
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
 
-### About the 1.21.10 version
+### About the 1.21.8 version
 
-This branch is the `1.21.11` branch moved back to Minecraft 1.21.10. What changed:
+This branch is the `1.21.10` branch moved back to Minecraft 1.21.8. What changed:
 
-- **Build:** Fabric API 0.138 and NeoForge 21.10. As on 1.21.11, Fabric uses the remapping Loom plugin
-  with Mojang's names. The jspecify nullness annotations come from Maven Central, as 1.21.10 doesn't ship them.
-- **Names:** `ResourceLocation` (1.21.11 calls it `Identifier`), and the minecart and villager classes in
-  `entity.vehicle` and `entity.npc` (1.21.11 moved them into packages of their own).
-- **Game rule:** game rules have names, not ids, before 1.21.11:
-  `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
+- **Build:** Fabric API 0.136 and NeoForge 21.8.
+- **Chunk loading:** 1.21.8's older chunk ticket. It can't keep a level with no players going (one stops
+  moving entities after 15 seconds), so a running train also tells the level someone is there.
+- **Blocks:** the comparator output isn't told which side it's read from.
+- **Train Coupler:** made with `chain`, which 1.21.9 renamed to `iron_chain`; the Railway Guide says so too.
 
-Everything else, resources included, is the same as 1.21.11.
+Everything else is the same as 1.21.10.
 
 ### Project layout
 

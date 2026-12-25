@@ -21,7 +21,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
-import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
@@ -208,7 +207,7 @@ public final class NeoForgeClientTest {
 
 	private void createWorld(Minecraft mc) {
 		Screen previous = mc.screen;
-		CreateWorldScreen.openFresh(mc, () -> mc.setScreen(previous));
+		CreateWorldScreen.openFresh(mc, previous);
 		if (!(mc.screen instanceof CreateWorldScreen screen)) {
 			throw new IllegalStateException("the create world screen did not open");
 		}
@@ -229,7 +228,7 @@ public final class NeoForgeClientTest {
 	private static boolean press(List<? extends GuiEventListener> children, String label) {
 		for (GuiEventListener child : children) {
 			if (child instanceof Button button && label.equals(button.getMessage().getString())) {
-				button.onPress(new MouseButtonInfo(0, 0));
+				button.onPress();
 				return true;
 			}
 			if (child instanceof LayoutElement layout && !(child instanceof AbstractWidget)) {

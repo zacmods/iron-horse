@@ -338,7 +338,7 @@ def main():
     })
     write_json(os.path.join(rdir, 'coupler.json'), {
         'type': 'minecraft:crafting_shaped', 'category': 'misc',
-        'key': {'C': 'minecraft:iron_chain', 'I': 'minecraft:iron_ingot'},
+        'key': {'C': 'minecraft:chain', 'I': 'minecraft:iron_ingot'},
         'pattern': [' I', 'C '],
         'result': {'id': f'{NS}:coupler'},
     })

@@ -274,7 +274,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 
 	/** How full the wagon under the chute is, like a comparator reading a chest. */
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return reading(wagonUnderChute(level, pos, state));
 	}
 

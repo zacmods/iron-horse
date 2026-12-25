@@ -171,7 +171,7 @@ SECTIONS = [
         B + 'Steam Locomotive:' + R + ' furnace minecart, 3 iron ingots, 3 iron blocks.',
         B + 'Diesel Shunter:' + R + ' minecart, furnace, 2 pistons, 5 iron ingots.',
         B + 'Electric Locomotive:' + R + ' minecart, lightning rod, copper block, 2 redstone, 4 iron ingots.',
-        B + 'Train Coupler:' + R + ' iron chain and iron ingot.',
+        B + 'Train Coupler:' + R + ' chain and iron ingot.',
         B + 'Passenger Coach:' + R + ' minecart, 3 iron ingots, 2 planks.',
         B + 'Dining, Sleeping' + R + ' and ' + B + 'Observation Car:' + R + ' passenger coach and a smoker, a bed or a spyglass.',
     ]),

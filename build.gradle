@@ -18,13 +18,13 @@ subprojects {
 	}
 
 	dependencies {
-		// 1.21.11 and newer ship the jspecify nullness annotations; 1.21.10 doesn't, so the few the
+		// 1.21.11 and newer ship the jspecify nullness annotations; 1.21.8 doesn't, so the few the
 		// mod uses come from here (annotations only, nothing needed at run time).
 		compileOnly 'org.jspecify:jspecify:1.0.0'
 	}
 
 	tasks.withType(JavaCompile).configureEach {
-		// Minecraft 1.21.10 runs on Java 21: the build runs on JDK 25 (Loom needs it) but targets 21.
+		// Minecraft 1.21.8 runs on Java 21: the build runs on JDK 25 (Loom needs it) but targets 21.
 		it.options.release = 21
 		it.options.encoding = 'UTF-8'
 	}

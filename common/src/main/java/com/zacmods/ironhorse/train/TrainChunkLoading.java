@@ -32,7 +32,7 @@ public final class TrainChunkLoading {
 	private static final long TICKET_TICKS = 100L;
 
 	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, IronHorse.id("train"),
-			new TicketType(TICKET_TICKS, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
+			new TicketType(TICKET_TICKS, false, TicketType.TicketUse.LOADING_AND_SIMULATION));
 
 	/** Game rules before 1.21.11 are named, not registered by id; the name matches the translation key. */
 	public static final GameRules.Key<GameRules.BooleanValue> KEEP_LOADED = GameRules.register(
@@ -69,6 +69,9 @@ public final class TrainChunkLoading {
 		ChunkPos chunk = new ChunkPos(engine.blockPosition());
 		if (keep) {
 			level.getChunkSource().addTicketWithRadius(TICKET, chunk, RADIUS);
+			// Before 1.21.9 a ticket can't keep a level going: with no players it stops moving entities
+			// after 15 seconds unless it has force-loaded chunks. A running train counts as someone being there.
+			level.resetEmptyTime();
 			// A long train reaches past the engine's area: keep its far end going too.
 			AbstractMinecart last = engine;
 			for (int i = 0; i < 64; i++) {
