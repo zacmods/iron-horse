@@ -26,6 +26,7 @@ enable-rcon=true
 rcon.password=test
 rcon.port=25575
 level-type=minecraft\:flat
+generate-structures=false
 generator-settings={"layers"\:[{"block"\:"minecraft\:bedrock","height"\:1},{"block"\:"minecraft\:dirt","height"\:2},{"block"\:"minecraft\:grass_block","height"\:1}],"biome"\:"minecraft\:plains"}
 online-mode=false
 spawn-protection=0
