@@ -7,6 +7,8 @@ Y=-60
 RUN=forge/run
 fail() { echo "FAIL $1"; exit 1; }
 rcon() { python3 tools/ci/rcon.py "$@"; }
+# the game's window; xdotool's own search can't see it on the versions that use SDL
+window() { wmctrl -l | awk '/Minecraft/ {id = $1} END {print id}'; }
 # a click as long as a person's: newer versions of the game can miss one that is over at once
 click() { xdotool mousedown "$1"; sleep 0.15; xdotool mouseup "$1"; }
 
@@ -54,7 +56,7 @@ for try in $(seq 1 100); do
 	# Minecraft asks about "experimental settings" before opening a flat world made by a server: choose
 	# "I know what I'm doing!", with the mouse and, every other time, with the keyboard
 	if grep -q "Loaded .* advancements" client.log && ! grep -q "joined the game" client.log; then
-		W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
+		W=$(window)
 		[ -n "$W" ] || continue
 		timeout 10 xdotool windowactivate --sync "$W"
 		if [ $((try % 2)) = 0 ]; then
@@ -69,7 +71,7 @@ done
 grep -q "joined the game" client.log || { import -window root shots/00_not_joined.png; tail -80 client.log; fail "the client did not get into the world"; }
 echo "PASS the client opens a world with the mod"
 sleep 25
-W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
+W=$(window)
 echo "window: $W"; timeout 10 xdotool windowactivate --sync "$W"; xdotool windowsize "$W" 1280 720; sleep 5
 import -window root shots/01_spawn.png
 # click the loader, put the guide book away, look down at the engine, get in, open the throttle three notches
