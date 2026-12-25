@@ -5,12 +5,16 @@
 set -u
 LOADER=$1; shift
 ROOT=$PWD
-CI=$ROOT/versions/$1/tools/ci
+CI=$(cd "$(dirname "$0")" && pwd)
 Y=-60
 WORLD=
 FAIL=0
 BOOT=0
 LEADER=00000000-0000-0000-0000-000000000001
+# where the loader keeps the mod's data on an entity
+if [ "$LOADER" = forge ]; then DATA='ForgeCaps."zacs_ironhorse:data"'; else DATA="\"$LOADER:attachments\""; fi
+COUPLED="{\"zacs_ironhorse:coupled_leader\":\"$LEADER\"}"
+if [ "$LOADER" = forge ]; then COUPLED="ForgeCaps:{\"zacs_ironhorse:data\":$COUPLED}"; else COUPLED="\"$LOADER:attachments\":$COUPLED"; fi
 
 rcon() { python3 "$CI/rcon.py" "$@"; }
 pass() { echo "RESULT PASS $1"; }
@@ -51,7 +55,7 @@ verify() {
 	rcon "forceload add -16 -16 80 32" > /dev/null; sleep 8
 	# touch the sign's chunk, so this version writes it out again
 	rcon "setblock 21 -50 -10 minecraft:$([ $((BOOT % 2)) = 0 ] && echo stone || echo glass)" > /dev/null
-	rcon "data get entity @e[tag=upcoach,limit=1] \"$LOADER:attachments\"" | tee reply.out
+	rcon "data get entity @e[tag=upcoach,limit=1] $DATA" | tee reply.out
 	if grep -q "$LEADER" reply.out; then pass "$V: the coach is still coupled"; else bad "$V: the coach lost its coupling"; fi
 	# 1.21.11 renamed the game rules; the world's own settings must come through
 	if rcon "gamerule keepInventory" "gamerule keep_inventory" | tee rule.out | grep -q "set to: true"; then pass "$V: the world's game rules are kept"; else cat rule.out; bad "$V: the world's game rules were reset"; fi
@@ -77,7 +81,7 @@ for f in "" " replace minecraft:air"; do
 done
 rcon "setblock 20 $Y -6 zacs_ironhorse:station_name_sign[facing=south,half=lower]" "setblock 20 $((Y + 1)) -6 zacs_ironhorse:station_name_sign[facing=south,half=upper]" \
 	"summon zacs_ironhorse:locomotive 12.5 $Y 0.5 {Tags:[\"upengine\"],UUID:[I;0,0,0,1]}" \
-	"summon zacs_ironhorse:passenger_coach 10.8 $Y 0.5 {Tags:[\"upcoach\"],\"$LOADER:attachments\":{\"zacs_ironhorse:coupled_leader\":\"$LEADER\"}}" \
+	"summon zacs_ironhorse:passenger_coach 10.8 $Y 0.5 {Tags:[\"upcoach\"],$COUPLED}" \
 	"summon zacs_ironhorse:diesel_shunter 1002.5 $Y 40.5 {Tags:[\"far\"],IronHorseAutomatic:1,IronHorseCruiseNotch:4,IronHorseFuel:24000,IronHorseHasHeading:1,IronHorseHeadingX:10000,IronHorseHeadingZ:0}"
 sleep 4
 rcon "forceload remove 1000 32 2800 47" > /dev/null; sleep 10

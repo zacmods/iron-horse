@@ -1,5 +1,5 @@
 """For the world upgrade test: puts a station name and a goods loader setting into a saved chunk the
-way Iron Horse for 1.21.1 first saved them, or checks that a saved chunk still has them.
+way Iron Horse saves them (on NeoForge, the way it first did on 1.21.1), or checks that a saved chunk still has them.
 
     chunk_data.py put|check WORLD LOADER"""
 import struct
@@ -32,7 +32,6 @@ def main():
     length, kind = struct.unpack_from('>IB', region, start)
     assert kind == 2, f'compression {kind}'
     nbt = zlib.decompress(bytes(region[start + 5:start + 4 + length]))
-    root = f'{loader}:attachments'
 
     if mode == 'check':
         ok = True
@@ -43,11 +42,17 @@ def main():
             ok &= found
         sys.exit(0 if ok else 1)
 
-    assert nbt[:3] == b'\x0a\x00\x00' and root.encode() not in nbt
+    assert nbt[:3] == b'\x0a\x00\x00' and b'station_names' not in nbt
     maps = b''.join(
         b'\x0a' + text(f'zacs_ironhorse:{what}') + b'\x08' + text(key(X + dx, Y, Z)) + text(value) + b'\x00'
         for what, dx, value in (('station_names', 0, NAME), ('loader_settings', 2, SETTING)))
-    nbt = nbt[:3] + b'\x0a' + text(root) + maps + b'\x00' + nbt[3:]
+    if loader == 'forge':
+        # Forge writes the mod's (empty) data into every chunk: fill it in
+        data = b'\x0a' + text('ForgeCaps') + b'\x0a' + text('zacs_ironhorse:data')
+        assert nbt.count(data) == 1, 'no Iron Horse data in the chunk'
+        nbt = nbt.replace(data, data + maps)
+    else:
+        nbt = nbt[:3] + b'\x0a' + text(f'{loader}:attachments') + maps + b'\x00' + nbt[3:]
     packed = zlib.compress(nbt)
     chunk = struct.pack('>IB', len(packed) + 1, 2) + packed
     sectors = -(-len(chunk) // 4096)
