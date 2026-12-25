@@ -3,7 +3,7 @@
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
 For **Minecraft 1.21.10** (this is the 1.21.10 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.10. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `26.2`, `26.1`, `1.21.11`, `1.21.8`, `1.21.5` and `1.21.1` branches.
+The other Minecraft versions live on the `26.3`, `feature/26.2-1.4.0`, `feature/26.1-1.4.0`, `1.21.11`, `1.21.8`, `1.21.5` and `1.21.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
