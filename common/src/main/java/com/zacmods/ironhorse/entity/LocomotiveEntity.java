@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -43,8 +44,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.block.state.properties.RailShape;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -1387,7 +1386,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	// ------------------------------------------------------------------
 
 	@Override
-	public void addAdditionalSaveData(ValueOutput output) {
+	public void addAdditionalSaveData(CompoundTag output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("IronHorseFuel", this.fuel);
 		output.putInt("IronHorseHasHeading", this.hasHeading ? 1 : 0);
@@ -1400,7 +1399,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	}
 
 	@Override
-	public void readAdditionalSaveData(ValueInput input) {
+	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
 		this.fuel = Math.clamp(input.getIntOr("IronHorseFuel", 0), 0, this.kind.maxFuel);
 		this.hasHeading = input.getIntOr("IronHorseHasHeading", 0) == 1;

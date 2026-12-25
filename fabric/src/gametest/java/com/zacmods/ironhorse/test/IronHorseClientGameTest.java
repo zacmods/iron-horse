@@ -78,7 +78,7 @@ import com.zacmods.ironhorse.train.Couplings;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class IronHorseClientGameTest implements FabricClientGameTest {
-	/** Turns the player to the given yaw and pitch (1.21.8's test input has no lookAt). */
+	/** Turns the player to the given yaw and pitch (1.21.5's test input has no lookAt). */
 	private static void lookAt(ClientGameTestContext context, float yaw, float pitch) {
 		context.runOnClient(client -> {
 			if (client.player != null) {
@@ -122,7 +122,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		// 1.21.8 draws with OpenGL, which the test machines do in software: the blurred menu
+		// 1.21.5 draws with OpenGL, which the test machines do in software: the blurred menu
 		// background behind the loading screen is slow enough there that the world never finishes
 		// loading in time. No blur, and the full-size window only once the world is up.
 		context.runOnClient(client -> client.options.menuBackgroundBlurriness().set(0));
