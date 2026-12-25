@@ -2,7 +2,7 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 1.21.10** (this is the 1.21.10 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.10. Java 21. MIT licensed.
+For **Minecraft 1.21.10** (this is the 1.21.10 branch with Forge added; `main` is 26.4), on **Fabric** (with Fabric API), **NeoForge** 21.10 or **Forge** 60. Java 21. MIT licensed.
 The other Minecraft versions live on the `26.3`, `feature/26.2-1.4.0`, `feature/26.1-1.4.0`, `1.21.11`, `1.21.8`, `1.21.5` and `1.21.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
@@ -316,6 +316,7 @@ artifact. It holds both versions (ignore the `-sources` files):
 
 - `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.10.jar` for Fabric
 - `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.10.jar` for NeoForge
+- `forge/build/libs/iron-horse-forge-1.5.0+1.21.10.jar` for Forge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
 Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.10 runs on.
@@ -426,6 +427,7 @@ fabric/src/main/java/.../fabric/                        starts the mod on Fabric
 fabric/src/gametest/                                    automated in-game test (Fabric)
 neoforge/src/main/java/.../neoforge/                    starts the mod on NeoForge (neoforge.mods.toml)
 neoforge/src/clienttest/                                client check for NeoForge
+forge/src/main/java/.../forge/                          starts the mod on Forge (mods.toml)
 tools/assetgen/                                         scripts that generate the art and data
 common/src/main/resources/assets/zacs_ironhorse/             models, textures, sounds, lang
 common/src/main/resources/data/                         recipes, loot tables, tags

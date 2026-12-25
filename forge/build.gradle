@@ -1,0 +1,51 @@
+plugins {
+	id 'net.minecraftforge.gradle'
+}
+
+// Mixin finds the mod's config through the jar's manifest in a real game, and through this
+// argument in the dev runs (which use the compiled classes, not the jar).
+def mixinConfig = 'zacs_ironhorse.mixins.json'
+
+minecraft {
+	// Mojang's own names, which Forge also uses in the real game: the jar needs no remapping.
+	mappings channel: 'official', version: minecraft_version
+
+	runs {
+		configureEach {
+			args "--mixin.config=${mixinConfig}"
+		}
+		register('client') {
+			workingDir = layout.projectDirectory.dir('run/client')
+		}
+		register('server') {
+			workingDir = layout.projectDirectory.dir('run')
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+processResources {
+	// Forge's Mixin logs an error for a config without a minimum Mixin version, so give it one.
+	filesMatching(mixinConfig) {
+		filter { String line ->
+			line.replace('"required": true,', '"required": true,\n\t"minVersion": "0.8",')
+		}
+	}
+}
+
+jar {
+	manifest {
+		attributes['MixinConfigs'] = mixinConfig
+	}
+}
