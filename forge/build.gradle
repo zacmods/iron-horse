@@ -13,6 +13,12 @@ minecraft {
 		}
 		register('client') {
 			workingDir = layout.projectDirectory.dir('run/client')
+			// -PquickPlay=NAME opens that saved world straight away (used by tools/ci/forge_client.sh)
+			if (project.hasProperty('quickPlay')) {
+				args '--quickPlaySingleplayer', project.property('quickPlay')
+				// The test machines have no graphics card: let Minecraft use the software one.
+				systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
+			}
 		}
 		register('server') {
 			workingDir = layout.projectDirectory.dir('run')
