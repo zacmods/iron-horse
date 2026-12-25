@@ -330,6 +330,8 @@ This branch is the `1.21.8` branch moved back to Minecraft 1.21.5. What changed:
   `ValueInput` and `ValueOutput`). The saved names and values are the same.
 - **NeoForge:** older calls for sending the driver's controls and for saving couplings, station names, lever
   links and loader settings. Those are saved in the shape 1.21.6 and newer expect, so they survive an upgrade.
+- **Blocks removed by commands:** 1.21.5 doesn't tell a block when `/setblock` or `/fill` replaces it (1.21.6
+  does). A small mixin does, so telegraph wires come down and names, links and settings are forgotten.
 
 Everything else is the same as 1.21.8.
 

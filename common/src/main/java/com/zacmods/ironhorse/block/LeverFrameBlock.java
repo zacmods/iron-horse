@@ -31,7 +31,7 @@ import com.zacmods.ironhorse.train.LeverLinks;
  * to a railway signal or a points lever up to 64 blocks away; pulling the lever clears the
  * signal or switches the points, with no redstone to run.
  */
-public class LeverFrameBlock extends Block {
+public class LeverFrameBlock extends Block implements CleansUpWhenRemoved {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final int COUNT = 4;
 	/** Lever 1 is on the left as you face the frame. True = pulled (reversed). */

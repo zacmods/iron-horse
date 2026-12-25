@@ -39,7 +39,7 @@ import com.zacmods.ironhorse.train.StationNames;
  * in the top half. It shows the name it was given in an anvil before placing, or the name on a
  * name tag it is clicked with. The name belongs to the bottom half.
  */
-public class StationNameSignBlock extends Block {
+public class StationNameSignBlock extends Block implements CleansUpWhenRemoved {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 

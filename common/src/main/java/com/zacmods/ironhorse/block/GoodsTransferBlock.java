@@ -53,7 +53,7 @@ import com.zacmods.ironhorse.train.FreightActivity;
  * {@link FreightActivity} how it is getting on, so an automatic train can wait, edge forward to
  * bring the next wagon under the chute, or leave.
  */
-public class GoodsTransferBlock extends PoweredFacingBlock {
+public class GoodsTransferBlock extends PoweredFacingBlock implements CleansUpWhenRemoved {
 	private static final int INTERVAL = 4;
 	/** Items moved every {@link #INTERVAL} ticks: four a tick, so a stack of 64 takes 16 ticks. */
 	private static final int ITEMS_PER_MOVE = 16;

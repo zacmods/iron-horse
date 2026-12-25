@@ -21,7 +21,7 @@ import com.zacmods.ironhorse.train.TelegraphWires;
  * The top of a telegraph pole: a crossarm with four insulators. Wires string themselves to the
  * next pole top along the line, up to 12 blocks away. AXIS is the way the line runs.
  */
-public class TelegraphPoleTopBlock extends Block {
+public class TelegraphPoleTopBlock extends Block implements CleansUpWhenRemoved {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
 	private static final VoxelShape POLE = Block.box(6.5, 0, 6.5, 9.5, 12, 9.5);

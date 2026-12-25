@@ -3,7 +3,8 @@
 	"package": "com.zacmods.ironhorse.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"AbstractMinecartMixin"
+		"AbstractMinecartMixin",
+		"LevelChunkMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
