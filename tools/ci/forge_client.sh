@@ -62,7 +62,7 @@ echo "window: $W"; xdotool windowactivate --sync "$W" windowsize "$W" 1280 720; 
 import -window root shots/01_spawn.png
 # put the guide book away, look down at the engine, get in, open the throttle three notches
 xdotool key 5; sleep 1
-for _ in 1 2 3 4; do xdotool mousemove_relative --sync -- 0 90; sleep 0.5; done; sleep 1
+for _ in 1 2 3; do xdotool mousemove_relative --sync -- 0 90; sleep 0.5; done; sleep 1
 import -window root shots/02_aiming.png
 xdotool click 3; sleep 4
 import -window root shots/03_boarded.png
