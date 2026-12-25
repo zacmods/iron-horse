@@ -16,6 +16,10 @@ minecraft {
 		}
 		register('client') {
 			workingDir = layout.projectDirectory.dir('run/client')
+			// -PquickPlay=NAME opens that saved world straight away (used by tools/ci/forge_client.sh)
+			if (project.hasProperty('quickPlay')) {
+				args '--quickPlaySingleplayer', project.property('quickPlay')
+			}
 		}
 		register('server') {
 			workingDir = layout.projectDirectory.dir('run')
