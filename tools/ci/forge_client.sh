@@ -21,10 +21,13 @@ online-mode=false
 spawn-protection=0
 pause-when-empty-seconds=0
 PROPS
-./gradlew :forge:runServer > server.log 2>&1 &
-PID=$!
-for _ in $(seq 1 120); do grep -q "Done (" server.log && break; kill -0 $PID 2>/dev/null || break; sleep 4; done
-grep -q "Done (" server.log || { tail -60 server.log; fail "the server did not start"; }
+server() {
+	./gradlew :forge:runServer > server.log 2>&1 &
+	PID=$!
+	for _ in $(seq 1 120); do grep -q "Done (" server.log && break; kill -0 $PID 2>/dev/null || break; sleep 4; done
+	grep -q "Done (" server.log || { tail -60 server.log; fail "the server did not start"; }
+}
+server
 rcon "forceload add -16 -16 80 48" > /dev/null; sleep 8
 CMDS=("time set noon" "gamerule spawnRadius 0" "gamerule respawn_radius 0" "gamerule doMobSpawning false" "gamerule spawn_mobs false" "kill @e[type=!player]" "setworldspawn 8 $Y 9"
 	"fill 0 $Y 12 79 $Y 12 minecraft:rail[shape=east_west]" "fill 0 $Y 17 79 $Y 17 minecraft:rail[shape=east_west]")
@@ -57,8 +60,9 @@ sleep 25
 W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
 echo "window: $W"; xdotool windowactivate --sync "$W" windowsize "$W" 1280 720; sleep 5
 import -window root shots/01_spawn.png
-# look down at the engine, get in, open the throttle three notches
-xdotool mousemove_relative --sync -- 0 100; sleep 1; xdotool mousemove_relative --sync -- 0 90; sleep 2
+# put the guide book away, look down at the engine, get in, open the throttle three notches
+xdotool key 5; sleep 1
+for _ in 1 2 3 4; do xdotool mousemove_relative --sync -- 0 90; sleep 0.5; done; sleep 1
 import -window root shots/02_aiming.png
 xdotool click 3; sleep 4
 import -window root shots/03_boarded.png
@@ -66,8 +70,22 @@ for _ in 1 2 3; do xdotool keydown w; sleep 0.4; xdotool keyup w; sleep 0.6; don
 sleep 3; import -window root shots/04_driving.png
 xdotool key F5; sleep 3; import -window root shots/05_driving_outside.png
 kill -0 $PID 2>/dev/null || { tail -80 client.log; fail "the client stopped"; }
-pkill -f 'quickPlaySingleplayer' ; sleep 5
+# get off, then close the window so the game saves the world
+xdotool keydown shift; sleep 0.5; xdotool keyup shift; sleep 3
+import -window root shots/06_got_off.png
+wmctrl -c Minecraft
+for _ in $(seq 1 45); do kill -0 $PID 2>/dev/null || break; sleep 2; done
 echo "---- warnings and errors about the mod ----"
 grep -iE "(WARN|ERROR|Exception).*zacs_ironhorse|zacs_ironhorse.*(missing|unable|failed|couldn't|invalid)|at com\.zacmods" client.log | head -40
 if grep -qiE "ERROR\].*zacs_ironhorse|at com\.zacmods|has crashed|Crash Report" client.log; then fail "errors in the client log"; fi
+# the engine started at 8.5: read where the saved world has it now
+rm -rf $RUN/world; cp -r $RUN/client/saves/railway $RUN/world
+server
+rcon "forceload add -16 -16 200 48" > /dev/null; sleep 6
+engine=$(rcon "data get entity 00000000-0000-0000-0000-000000000001 Pos" | grep -oE '\[[-0-9.]+d' | tr -d '[d')
+coach=$(rcon "data get entity @e[type=zacs_ironhorse:passenger_coach,x=-16,y=-62,z=12,dx=220,dy=4,dz=1,limit=1] Pos" | grep -oE '\[[-0-9.]+d' | tr -d '[d')
+rcon "stop" > /dev/null 2>&1; wait $PID
+echo "engine: 8.5 -> $engine, coach behind it: 6.8 -> $coach"
+python3 -c "import sys; sys.exit(0 if float('$engine' or 0) > 13 and 0 < float('$engine') - float('$coach' or 0) < 3 else 1)" || fail "the engine was not driven, or left its coach behind"
+echo "PASS the player boarded the engine, drove it and it pulled its coach"
 echo "CLIENT CHECKS PASSED"
