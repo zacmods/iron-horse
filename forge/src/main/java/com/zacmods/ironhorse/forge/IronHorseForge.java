@@ -41,11 +41,6 @@ public final class IronHorseForge {
 				event.addCapability(ForgeStore.KEY, new ForgeStore());
 			}
 		});
-		AttachCapabilitiesEvent.LevelChunks.BUS.addListener(event -> {
-			if (!event.getObject().getLevel().isClientSide()) {
-				event.addCapability(ForgeStore.KEY, new ForgeStore());
-			}
-		});
 		AttachCapabilitiesEvent.Levels.BUS.addListener(event -> {
 			if (event.getObject() instanceof ServerLevel) {
 				event.addCapability(ForgeStore.KEY, new ForgeStore());
