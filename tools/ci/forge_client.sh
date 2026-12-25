@@ -43,7 +43,14 @@ printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocu
 openbox & 
 timeout 20m ./gradlew :forge:runClient -PquickPlay=railway > client.log 2>&1 &
 PID=$!
-for _ in $(seq 1 200); do grep -q "joined the game" client.log && break; kill -0 $PID 2>/dev/null || break; sleep 3; done
+for _ in $(seq 1 100); do
+	grep -q "joined the game" client.log && break; kill -0 $PID 2>/dev/null || break; sleep 6
+	# Minecraft asks about "experimental settings" before opening a flat world made by a server: "I know what I'm doing!"
+	if grep -q "Loaded .* advancements" client.log && ! grep -q "joined the game" client.log; then
+		W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
+		[ -n "$W" ] && xdotool windowactivate --sync "$W" mousemove --window "$W" 586 273 sleep 0.5 click 1
+	fi
+done
 grep -q "joined the game" client.log || { import -window root shots/00_not_joined.png; tail -80 client.log; fail "the client did not get into the world"; }
 echo "PASS the client opens a world with the mod"
 sleep 25
