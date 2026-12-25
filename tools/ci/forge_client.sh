@@ -1,6 +1,7 @@
 #!/bin/bash
-# Forge client check. A dedicated server lays a small railway, then the client opens that world, boards
-# Forge client check. Needs a display (xvfb), openbox, xdotool and imagemagick.
+# Forge client check. A dedicated server lays a small railway, then the client opens that world, sets a
+# goods loader, boards the engine in front of the player and drives it. The saved world must have all of
+# it. Needs a display (xvfb), openbox, xdotool, wmctrl and imagemagick.
 set -u
 Y=-60
 RUN=forge/run
@@ -83,7 +84,7 @@ if grep -qiE "ERROR\].*zacs_ironhorse|at com\.zacmods|has crashed|Crash Report" 
 # is what the mod keeps for a chunk (here the loader's setting) in the saved world?
 kept() {
 	python3 - "$1" <<'PY'
-import glob, gzip, re, sys, zlib
+import glob, gzip, re, sys
 for path in glob.glob(sys.argv[1] + '/**/capabilities.dat', recursive=True):
     with gzip.open(path) as f:
         found = re.search(rb'zacs_ironhorse:loader_settings.{0,60}?minecraft:written_book', f.read(), re.S)
