@@ -80,6 +80,9 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Changelog
 
+### 1.5.1 for Forge
+- Fixed: station names, lever frame links and goods loader settings are now saved with the world. Before, Forge forgot them whenever the world was closed. Anything lost that way has to be set once more. Trains and their couplings weren't affected.
+
 ### 1.5.0
 - Villagers and pets ride in coaches and the caboose. A villager who walks into an empty coach gets in; a tame pet follows you aboard when you're riding the train; right-click an empty coach while leading an animal and it gets in (you get the lead back). Sneak-right-click the coach to let it off.
 - Station stop boards set their own wait: right-click one with an empty hand to choose 5, 8, 10, 15, 20, 30, 45 or 60 seconds for automatic trains. Existing boards keep 8 seconds.
