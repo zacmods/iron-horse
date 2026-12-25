@@ -18,5 +18,9 @@ neoForge {
 
 dependencies {
 	// Both loaders ship Fabric's Mixin, so the shared code may use it.
-	compileOnly 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'
+	// Without its own dependencies: it asks for a newer ASM than Minecraft 1.21.10 pins, and the
+	// shared code only uses the annotations.
+	compileOnly('net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7') {
+		transitive = false
+	}
 }
