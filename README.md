@@ -326,6 +326,8 @@ Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.2
 This branch is the `1.21.10` branch moved back to Minecraft 1.21.8. What changed:
 
 - **Build:** Fabric API 0.136 and NeoForge 21.8.
+- **Versions:** the Fabric jar also loads on Minecraft 1.21.6 and 1.21.7 (the in-game and server tests pass on
+  both). The NeoForge jar is for 1.21.8 only.
 - **Chunk loading:** 1.21.8's older chunk ticket. It can't keep a level with no players going (one stops
   moving entities after 15 seconds), so a running train also tells the level someone is there.
 - **Blocks:** the comparator output isn't told which side it's read from.
