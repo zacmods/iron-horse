@@ -3,7 +3,7 @@
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
 For **Minecraft 1.21.1** (this is the 1.21.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.1. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `26.2`, `26.1` and `1.21.11` branches.
+The other Minecraft versions live on the `26.3`, `26.2`, `26.1`, `1.21.11`, `1.21.10`, `1.21.8` and `1.21.5` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -259,7 +259,7 @@ of the road. Finish each end of the line with a buffer stop.
 ### Recipes
 
 - **Steam Locomotive**: furnace minecart, 3 iron ingots, 3 iron blocks (`I  / IFI / BBB`).
-- **Train Coupler**: iron chain + iron ingot (diagonal).
+- **Train Coupler**: chain + iron ingot (diagonal).
 - **Buffer Stop**: 3 red concrete, 2 iron ingots, 3 logs.
 - **Crossing Signal**: 2 white concrete, 2 redstone lamps, 2 iron ingots.
 - **Railway Signal**: red stained glass, lime stained glass, redstone torch, 2 iron ingots.
@@ -349,6 +349,9 @@ What changed:
 - **Resources:** `tools/assetgen/to_1_21_1.py` converts the generated files: item models in
   `models/item` (1.21.1 has no `items/` folder), recipe ingredients as `{"item": ...}` objects,
   `chain` for `iron_chain`, and the guide's pages as JSON strings. Run it after the generators.
+- **Upgrading a world:** NeoForge changed how it stores a mod's extra data in 1.21.6. This version saves in
+  the newer shape, so couplings, station names, lever links, loader settings and automatic trains survive.
+  `.github/workflows/upgrade.yml` checks it: a 1.21.1 world is opened on 1.21.5, 1.21.8, 1.21.10 and 1.21.11.
 - **Testing:** Fabric's client game test framework only exists from 1.21.4, so the Fabric in-game test
   (`fabric/src/gametest`) isn't built on this branch. The NeoForge client test and the dedicated-server
   test still run. The server test ignores 1.21.1's "No data fixer registered" lines, which vanilla only

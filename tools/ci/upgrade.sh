@@ -43,7 +43,7 @@ PROPS
 
 stop() {
 	rcon "save-all flush" "stop" > /dev/null 2>&1; wait $PID; (cd "$DIR" && ./gradlew --stop > /dev/null)
-	grep -iE 'attachment|zacs_ironhorse|game ?rule' "$LOG" | grep -E 'WARN|ERROR' | grep -v 'No data fixer registered' | sort -u | cut -c1-300 | head -20
+	grep -iE 'attachment|zacs_ironhorse|game ?rule' "$LOG" | grep -E 'WARN|ERROR' | grep -v 'No data fixer registered' | sort -u | cut -c1-700 | head -20
 }
 
 verify() {
@@ -52,6 +52,8 @@ verify() {
 	rcon "setblock 21 -50 -10 minecraft:$([ $((BOOT % 2)) = 0 ] && echo stone || echo glass)" > /dev/null
 	rcon "data get entity @e[tag=upcoach,limit=1] \"$LOADER:attachments\"" | tee reply.out
 	if grep -q "$LEADER" reply.out; then pass "$V: the coach is still coupled"; else bad "$V: the coach lost its coupling"; fi
+	# 1.21.11 renamed the game rules; the world's own settings must come through
+	if rcon "gamerule keepInventory" "gamerule keep_inventory" | tee rule.out | grep -q "set to: true"; then pass "$V: the world's game rules are kept"; else cat rule.out; bad "$V: the world's game rules were reset"; fi
 	a=$(where far); sleep 15; b=$(where far)
 	echo "far train: $a -> $b"
 	if python3 -c "import sys; sys.exit(0 if float('$b' or 0) > float('$a' or 1e9) + 5 else 1)"; then
@@ -67,6 +69,7 @@ saved() {
 
 # ---- the world, on the first version ----
 start "$1"
+rcon "gamerule keepInventory true" > /dev/null
 rcon "forceload add -16 -16 80 32" "forceload add 1000 32 2800 47" > /dev/null; sleep 25
 for f in "" " replace minecraft:air"; do
 	rcon "fill 0 $Y 0 79 $Y 0 minecraft:rail[shape=east_west]$f" "fill 1000 $Y 40 2799 $Y 40 minecraft:rail[shape=east_west]$f"; sleep 3

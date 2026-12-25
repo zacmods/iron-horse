@@ -32,7 +32,10 @@ public final class NeoForgePlatform implements Platform {
 	public <T> Stored<T> stored(ResourceLocation id, Codec<T> codec) {
 		// No default value: the shared code only ever asks whether something is there.
 		AttachmentType<T> type = AttachmentType.<T>builder(() -> null)
-				.serialize(codec)
+				// Saved as {value: ...}, the shape NeoForge uses from 1.21.6 on, so couplings, station names
+				// and the rest survive when a world is upgraded. The bare shape is what this version saved
+				// at first; it can still be read.
+				.serialize(Codec.withAlternative(codec.fieldOf("value").codec(), codec))
 				.build();
 		Registry.register(NeoForgeRegistries.ATTACHMENT_TYPES, id, type);
 		return new Stored<>() {
