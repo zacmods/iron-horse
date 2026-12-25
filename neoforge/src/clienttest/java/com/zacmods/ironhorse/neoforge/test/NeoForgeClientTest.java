@@ -32,9 +32,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
@@ -217,9 +217,9 @@ public final class NeoForgeClientTest {
 		state.setWorldType(new WorldCreationUiState.WorldTypeEntry(flat));
 		state.setSeed("1");
 		state.setGenerateStructures(false);
-		state.getGameRules().set(GameRules.ADVANCE_TIME, false, null);
-		state.getGameRules().set(GameRules.ADVANCE_WEATHER, false, null);
-		state.getGameRules().set(GameRules.SPAWN_MOBS, false, null);
+		state.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+		state.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+		state.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
 		String label = Component.translatable("selectWorld.create").getString();
 		if (!press(screen.children(), label)) {
 			throw new IllegalStateException("no Create button");

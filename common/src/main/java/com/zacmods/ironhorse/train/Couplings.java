@@ -13,7 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -244,7 +244,7 @@ public final class Couplings {
 		if (cart.getType() == ModEntities.COAL_WAGON) {
 			return true;
 		}
-		net.minecraft.resources.Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(cart.getType());
+		net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(cart.getType());
 		return id.getNamespace().equals("minecraft") && (id.getPath().equals("chest_minecart") || id.getPath().equals("hopper_minecart"));
 	}
 }

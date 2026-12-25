@@ -7,16 +7,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.level.ChunkPos;
-import com.mojang.serialization.Codec;
-
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.level.gamerules.GameRule;
-import net.minecraft.world.level.gamerules.GameRuleCategory;
-import net.minecraft.world.level.gamerules.GameRuleType;
-import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.minecraft.world.level.GameRules;
 
 import com.zacmods.ironhorse.IronHorse;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
@@ -30,7 +23,7 @@ import com.zacmods.ironhorse.registry.ModAttachments;
  * <p>Where automatic engines were is also saved with the world, and those chunks are woken when
  * the world loads, so trains carry on after a restart.
  *
- * <p>Turn it off with {@code /gamerule zacs_ironhorse:trains_keep_chunks_loaded false}.
+ * <p>Turn it off with {@code /gamerule zacs_ironhorse.trains_keep_chunks_loaded false}.
  */
 public final class TrainChunkLoading {
 	/** Chunks within this many are loaded; within RADIUS - 2 (a 5 x 5 square) things move. */
@@ -41,10 +34,9 @@ public final class TrainChunkLoading {
 	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, IronHorse.id("train"),
 			new TicketType(TICKET_TICKS, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
 
-	public static final GameRule<Boolean> KEEP_LOADED = Registry.register(BuiltInRegistries.GAME_RULE,
-			IronHorse.id("trains_keep_chunks_loaded"),
-			new GameRule<>(GameRuleCategory.UPDATES, GameRuleType.BOOL, BoolArgumentType.bool(),
-					GameRuleTypeVisitor::visitBoolean, Codec.BOOL, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
+	/** Game rules before 1.21.11 are named, not registered by id; the name matches the translation key. */
+	public static final GameRules.Key<GameRules.BooleanValue> KEEP_LOADED = GameRules.register(
+			"zacs_ironhorse.trains_keep_chunks_loaded", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
 
 	private TrainChunkLoading() {
 	}
@@ -59,7 +51,7 @@ public final class TrainChunkLoading {
 	 */
 	public static void onLevelLoad(ServerLevel level) {
 		Map<String, Long> saved = ModAttachments.TRAIN_CHUNKS.get(level);
-		if (saved == null || !level.getGameRules().get(KEEP_LOADED)) {
+		if (saved == null || !level.getGameRules().getBoolean(KEEP_LOADED)) {
 			return;
 		}
 		for (long chunk : saved.values()) {
@@ -73,7 +65,7 @@ public final class TrainChunkLoading {
 			return;
 		}
 		// An engine out of fuel (or charge) can't go anywhere: it stops keeping land loaded.
-		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().get(KEEP_LOADED);
+		boolean keep = engine.isAutomatic() && !engine.isStalled() && level.getGameRules().getBoolean(KEEP_LOADED);
 		ChunkPos chunk = new ChunkPos(engine.blockPosition());
 		if (keep) {
 			level.getChunkSource().addTicketWithRadius(TICKET, chunk, RADIUS);

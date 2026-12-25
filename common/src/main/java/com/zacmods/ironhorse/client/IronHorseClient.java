@@ -3,7 +3,7 @@ package com.zacmods.ironhorse.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.network.DriverInputPayload;

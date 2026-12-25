@@ -2,8 +2,8 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 1.21.11** (this is the 1.21.11 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.11. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `26.2` and `26.1` branches.
+For **Minecraft 1.21.10** (this is the 1.21.10 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.10. Java 21. MIT licensed.
+The other Minecraft versions live on the `26.3`, `26.2`, `26.1`, `1.21.11` and `1.21.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -141,7 +141,7 @@ looking along the track, at a steady speed, with nobody aboard. It:
 While it runs automatically an engine keeps the chunks round it loaded (a 9 x 9 chunk area, with
 things moving in the middle 5 x 5), so a train keeps working its line when nobody is near, and
 automatic trains pick up again after the world is reloaded. Turn it off with
-`/gamerule zacs_ironhorse:trains_keep_chunks_loaded false`.
+`/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
 
 On a dedicated server, Minecraft itself pauses the whole server 60 seconds after the last player
 leaves, and trains stop with it. To keep them running with nobody online, set
@@ -314,27 +314,25 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.11.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.11.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.10.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.10.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
-Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.11 runs on.
+Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.10 runs on.
 `./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
 
-### About the 1.21.11 version
+### About the 1.21.10 version
 
-This branch is the 26.1 code moved back one Minecraft version. What changed:
+This branch is the `1.21.11` branch moved back to Minecraft 1.21.10. What changed:
 
-- **Build:** Minecraft 1.21.11 is still obfuscated, so Fabric uses the remapping Loom plugin
-  (`net.fabricmc.fabric-loom-remap`) with Mojang's names, and the jar is remapped on build. NeoForge is 21.11.
-  The code targets Java 21.
-- **Fabric API:** 1.21.11's Fabric API still uses its older class names (`ServerWorldEvents`,
-  `FabricItemGroup`, `PayloadTypeRegistry.playC2S`, `EntityRendererRegistry`).
-- **Game code:** `Player.displayClientMessage(message, true)` for the action-bar messages, `Entity.getTags()`,
-  `new ChunkPos(pos)` and the `ChunkPos.x`/`z` fields. Everything else is the same as 26.1.
-- **In-game test:** 1.21.11 draws with OpenGL, which the test machines run in software, so the test turns off
-  the blurred menu background (otherwise the world never finishes loading in time) and looks around by
-  turning the player directly (1.21.11's test input has no `lookAt`).
+- **Build:** Fabric API 0.138 and NeoForge 21.10. As on 1.21.11, Fabric uses the remapping Loom plugin
+  with Mojang's names. The jspecify nullness annotations come from Maven Central, as 1.21.10 doesn't ship them.
+- **Names:** `ResourceLocation` (1.21.11 calls it `Identifier`), and the minecart and villager classes in
+  `entity.vehicle` and `entity.npc` (1.21.11 moved them into packages of their own).
+- **Game rule:** game rules have names, not ids, before 1.21.11:
+  `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
+
+Everything else, resources included, is the same as 1.21.11.
 
 ### Project layout
 

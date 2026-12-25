@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -25,7 +25,7 @@ public final class FabricPlatform implements Platform {
 	}
 
 	@Override
-	public <T> Stored<T> stored(Identifier id, Codec<T> codec) {
+	public <T> Stored<T> stored(ResourceLocation id, Codec<T> codec) {
 		AttachmentType<T> type = AttachmentRegistry.create(id, builder -> builder.persistent(codec));
 		return new Stored<>() {
 			@Override

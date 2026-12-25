@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -78,7 +78,7 @@ import com.zacmods.ironhorse.train.Couplings;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class IronHorseClientGameTest implements FabricClientGameTest {
-	/** Turns the player to the given yaw and pitch (1.21.11's test input has no lookAt). */
+	/** Turns the player to the given yaw and pitch (1.21.10's test input has no lookAt). */
 	private static void lookAt(ClientGameTestContext context, float yaw, float pitch) {
 		context.runOnClient(client -> {
 			if (client.player != null) {
@@ -122,7 +122,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		// 1.21.11 draws with OpenGL, which the test machines do in software: the blurred menu
+		// 1.21.10 draws with OpenGL, which the test machines do in software: the blurred menu
 		// background behind the loading screen is slow enough there that the world never finishes
 		// loading in time. No blur, and the full-size window only once the world is up.
 		context.runOnClient(client -> client.options.menuBackgroundBlurriness().set(0));
@@ -1523,7 +1523,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		// Far away: the test area's chunks unload and the train is written to disk. Earlier tests
 		// leave automatic trains running, which would keep the area loaded: switch that off here.
-		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded false");
+		server.runCommand("gamerule zacs_ironhorse.trains_keep_chunks_loaded false");
 		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
 		boolean unloaded = false;
 		for (int i = 0; i < 60 && !unloaded; i++) {
@@ -1531,7 +1531,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			unloaded = server.computeOnServer(s -> serverLevel(singleplayer).getEntity(java.util.UUID.fromString(before[0])) == null);
 		}
 		check(unloaded, "the train unloads with its chunks when the player goes away");
-		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
+		server.runCommand("gamerule zacs_ironhorse.trains_keep_chunks_loaded true");
 		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 6));
 		boolean back = false;
 		for (int i = 0; i < 60 && !back; i++) {
@@ -1967,7 +1967,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			return "automatic=%s fuel=%d x=%.1f".formatted(e.isAutomatic(), e.getFuel(), e.getX());
 		});
 		log("far train set going: " + state);
-		String rule = server.computeOnServer(s -> TrainChunkLoading.KEEP_LOADED.id() + " / " + TrainChunkLoading.KEEP_LOADED.getDescriptionId());
+		String rule = server.computeOnServer(s -> TrainChunkLoading.KEEP_LOADED.getId() + " / " + TrainChunkLoading.KEEP_LOADED.getDescriptionId());
 		log("gamerule: " + rule);
 
 		server.runCommand("tp @a %d %d %d".formatted(x + 3000, y + 2, line));
@@ -1984,10 +1984,10 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("automatic train with nobody near: x %.1f -> %.1f".formatted(start, later));
 		check(!Double.isNaN(later) && later > start + 15, "an automatic train keeps running with nobody near it");
 
-		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded false");
+		server.runCommand("gamerule zacs_ironhorse.trains_keep_chunks_loaded false");
 		context.waitTicks(200);
 		boolean gone = server.computeOnServer(s -> serverLevel(singleplayer).getEntity(id) == null);
-		server.runCommand("gamerule zacs_ironhorse:trains_keep_chunks_loaded true");
+		server.runCommand("gamerule zacs_ironhorse.trains_keep_chunks_loaded true");
 		check(gone, "with the gamerule off, a train with nobody near unloads with its chunks");
 		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 4));
 		context.waitTicks(40);

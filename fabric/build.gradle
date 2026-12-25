@@ -1,5 +1,5 @@
 plugins {
-	// Minecraft 1.21.11 is still obfuscated, so Fabric builds with the remapping Loom plugin and
+	// Minecraft 1.21.10 is obfuscated, so Fabric builds with the remapping Loom plugin and
 	// Mojang's own names; the finished jar is remapped to Fabric's intermediary names.
 	id 'net.fabricmc.fabric-loom-remap'
 }

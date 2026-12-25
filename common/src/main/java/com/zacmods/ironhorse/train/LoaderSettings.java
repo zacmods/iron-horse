@@ -6,7 +6,7 @@ import java.util.Map;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -48,7 +48,7 @@ public final class LoaderSettings {
 			boolean hold = bar >= 0 && raw.substring(bar + 1).equals("1");
 			Item item = null;
 			if (!id.isEmpty()) {
-				Identifier key = Identifier.tryParse(id);
+				ResourceLocation key = ResourceLocation.tryParse(id);
 				item = key == null ? null : BuiltInRegistries.ITEM.getValue(key);
 				if (item == Items.AIR) {
 					item = null;
