@@ -161,11 +161,16 @@ For a proper goods yard:
    so trains running through are left alone.
 3. At the other end, a **Goods Unloader** empties wagons into the chest behind (or under) it.
 
+A chute works only the track right in front of it, so on a double track a wagon standing on the
+far line is left alone (the same goes for the coaling stage and the water tower). Loaders and
+unloaders can't be moved by pistons, so they keep their settings.
+
 Redstone power pauses a loader. A comparator next to one reads how full the wagon under its chute
 is, so you can, for example, turn a signal green when the wagon is full.
 
 Right-click a loader or unloader with an item and it moves only that item (shown floating above
-the gantry); right-click it with an empty hand to move everything again. That way one mixed train
+the gantry); right-click it with an empty hand to move everything again. A chest, barrel or hopper
+clicked onto the top or back of the gantry is placed there as usual, not taken as the filter. That way one mixed train
 can drop coal at one station and logs at the next.
 
 **Loading runs.** An automatic train with more goods wagons than chutes edges forward one wagon
@@ -314,8 +319,8 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.20.1.jar` for Fabric
-- `forge/build/libs/iron-horse-forge-1.5.0+1.20.1.jar` for Forge and for NeoForge 1.20.1
+- `fabric/build/libs/iron-horse-fabric-1.5.2+1.20.1.jar` for Fabric
+- `forge/build/libs/iron-horse-forge-1.5.2+1.20.1.jar` for Forge and for NeoForge 1.20.1
 
 **Locally:** install JDK 25 and JDK 17, then run `./gradlew build` (Windows: `gradlew.bat build`). The build
 tools run on Java 25; the mod and the test game use Java 17, which is what Minecraft 1.20.1 runs on.

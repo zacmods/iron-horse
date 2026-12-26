@@ -122,7 +122,7 @@ public class WaterTowerBlock extends ModBlock {
 		}
 		level.scheduleTick(pos, this, INTERVAL);
 		Direction facing = state.getValue(FACING);
-		LocomotiveEntity engine = GoodsTransferBlock.stoppedUnder(level, pos.relative(facing), LocomotiveEntity.class,
+		LocomotiveEntity engine = GoodsTransferBlock.stoppedUnder(level, pos.relative(facing), facing, LocomotiveEntity.class,
 				e -> e.getKind() == LocomotiveEntity.Kind.STEAM);
 		if (engine == null) {
 			return;

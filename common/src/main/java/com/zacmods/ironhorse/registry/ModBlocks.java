@@ -128,18 +128,22 @@ public final class ModBlocks {
 	// Freight
 	// ------------------------------------------------------------------
 
-	/** Fills the stopped wagon under its chute from the container behind or above it. */
+	/**
+	 * Fills the stopped wagon under its chute from the container behind or above it. Loaders keep
+	 * their item filter and wait setting by position, so a piston can't move them (as with the
+	 * lever frame and the station name sign): a pushed loader used to lose its settings.
+	 */
 	public static final Block GOODS_LOADER = register(
 			"goods_loader",
 			props -> new GoodsTransferBlock(props, FacingShapes.of(2, 0, 2, 14, 16, 14), true),
-			metal(3.0F)
+			metal(3.0F).pushReaction(PushReaction.BLOCK)
 	);
 
 	/** Empties the stopped wagon under its chute into the container behind or below it. */
 	public static final Block GOODS_UNLOADER = register(
 			"goods_unloader",
 			props -> new GoodsTransferBlock(props, FacingShapes.of(2, 0, 2, 14, 16, 14), false),
-			metal(3.0F)
+			metal(3.0F).pushReaction(PushReaction.BLOCK)
 	);
 
 	// ------------------------------------------------------------------

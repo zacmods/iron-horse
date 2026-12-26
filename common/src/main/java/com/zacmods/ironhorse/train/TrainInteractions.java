@@ -34,6 +34,11 @@ public final class TrainInteractions {
 	private TrainInteractions() {
 	}
 
+	/** Forgets a half-made coupling when its player leaves. */
+	public static void onDisconnect(Player player) {
+		PENDING.remove(player.getUUID());
+	}
+
 	/**
 	 * A player right-clicked an entity. Returns PASS to let the click go on as normal, or the
 	 * result of using a coupler, clock, paint, fuel or an empty hand on one of our vehicles.
