@@ -112,7 +112,8 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 	 * charcoal and coal blocks if it has no engine yet).
 	 */
 	private void fillTender(ServerLevel level, BlockPos pos, BlockState state, Container store, Direction face) {
-		TenderWagonEntity tender = GoodsTransferBlock.stoppedUnder(level, pos.relative(state.getValue(FACING)), TenderWagonEntity.class, t -> true);
+		Direction facing = state.getValue(FACING);
+		TenderWagonEntity tender = GoodsTransferBlock.stoppedUnder(level, pos.relative(facing), facing, TenderWagonEntity.class, t -> true);
 		if (tender == null) {
 			return;
 		}
@@ -127,7 +128,8 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 
 	/** The stopped steam or diesel engine under the chute, if any. */
 	public static LocomotiveEntity engineUnderChute(Level level, BlockPos pos, BlockState state) {
-		return GoodsTransferBlock.stoppedUnder(level, pos.relative(state.getValue(FACING)), LocomotiveEntity.class,
+		Direction facing = state.getValue(FACING);
+		return GoodsTransferBlock.stoppedUnder(level, pos.relative(facing), facing, LocomotiveEntity.class,
 				engine -> engine.getKind() != LocomotiveEntity.Kind.ELECTRIC);
 	}
 
