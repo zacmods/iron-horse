@@ -318,8 +318,8 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.1.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.1.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.2+1.21.1.jar` for Fabric
+- `neoforge/build/libs/iron-horse-neoforge-1.5.2+1.21.1.jar` for NeoForge
 
 **Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
 Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.1 runs on.
