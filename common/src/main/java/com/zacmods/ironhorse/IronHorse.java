@@ -90,6 +90,7 @@ public final class IronHorse {
 	/** A player left the server. */
 	public static void onPlayerLeave(ServerPlayer player) {
 		LeverLinks.onDisconnect(player);
+		TrainInteractions.onDisconnect(player);
 	}
 
 	/** A player right-clicked an entity. PASS means "carry on as normal". */
