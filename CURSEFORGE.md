@@ -80,6 +80,13 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Changelog
 
+### 1.5.2
+- Fixed: automatic trains running backwards slowed down for good after a reload. Trains already saved that way get their speed back.
+- Fixed: a train saved while stopping at a station could stop there twice, or run into the buffer stop.
+- Fixed: on a double track, goods loaders, unloaders, coaling stages and water towers no longer work trains on the other line.
+- Fixed: clicking a chest, barrel or hopper onto the top or back of a loader now places it, instead of setting the loader's filter.
+- Fixed: pistons can no longer push goods loaders and unloaders (they lost their settings).
+
 ### 1.5.1 for Forge
 - Fixed: station names, lever frame links and goods loader settings are now saved with the world. Before, Forge forgot them whenever the world was closed. Anything lost that way has to be set once more. Trains and their couplings weren't affected.
 
