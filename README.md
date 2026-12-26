@@ -394,8 +394,8 @@ and the gallery images are in `docs/screenshots`.
 - **release jars on real servers** (`.github/workflows/release-server.yml`): the same scenario on
   installed servers with the finished jars: Fabric, Forge 47.1.3 and 47.4.32, and NeoForge 47.1.106.
 
-The client and real-server tests run on pushes to this branch; all three can be started from the
-Actions tab.
+The client and real-server tests run on every push to this branch (GitHub only offers "Run workflow"
+for workflows that are on `main` too). The dedicated-server test can be started from the Actions tab.
 
 ## Regenerating the art
 
