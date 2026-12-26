@@ -1396,6 +1396,20 @@ public class LocomotiveEntity extends PaintableMinecart {
 		output.putInt("IronHorseCruiseNotch", this.cruiseNotch);
 		output.putInt("IronHorseDwell", this.dwellTicks);
 		output.putInt("IronHorseReverseOnDeparture", this.reverseOnDeparture ? 1 : 0);
+		// A stop in progress, so a train saved while braking or standing at a board carries on
+		// from there: without these it ran on into the buffer stop, or stopped at the same board twice.
+		output.putInt("IronHorseStationBraking", this.stationBraking ? 1 : 0);
+		output.putInt("IronHorseBufferBraking", this.bufferBraking ? 1 : 0);
+		output.putLong("IronHorseLastStopBoard", this.lastStopBoard == null ? NO_POS : this.lastStopBoard.asLong());
+		output.putLong("IronHorseLastBufferStop", this.lastBufferStop == null ? NO_POS : this.lastBufferStop.asLong());
+	}
+
+	/** Saved in place of a block position that isn't set. */
+	private static final long NO_POS = Long.MIN_VALUE;
+
+	private static BlockPos readPos(CompoundTag input, String key) {
+		long packed = NbtCompat.getLongOr(input, key, NO_POS);
+		return packed == NO_POS ? null : BlockPos.of(packed);
 	}
 
 	/** The notch automatic running cruises at (negative when it runs backwards). For the in-game test. */
@@ -1411,8 +1425,16 @@ public class LocomotiveEntity extends PaintableMinecart {
 		this.headingX = NbtCompat.getIntOr(input, "IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = NbtCompat.getIntOr(input, "IronHorseHeadingZ", 10000) / 10000.0;
 		this.automatic = NbtCompat.getIntOr(input, "IronHorseAutomatic", 0) == 1;
-		this.cruiseNotch = Math.clamp(NbtCompat.getIntOr(input, "IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
+		// Automatic running always cruises at notch 4, forwards or backwards. That is past the
+		// driver's three reverse notches, and clamping to those slowed every train running
+		// backwards (every shuttle, once it has turned at a buffer stop) to notch 3 for good after a
+		// reload. Only the direction is read, which also puts right worlds saved with that fault.
+		this.cruiseNotch = NbtCompat.getIntOr(input, "IronHorseCruiseNotch", AUTO_CRUISE_NOTCH) < 0 ? -AUTO_CRUISE_NOTCH : AUTO_CRUISE_NOTCH;
 		this.dwellTicks = Math.max(0, NbtCompat.getIntOr(input, "IronHorseDwell", 0));
 		this.reverseOnDeparture = NbtCompat.getIntOr(input, "IronHorseReverseOnDeparture", 0) == 1;
+		this.stationBraking = NbtCompat.getIntOr(input, "IronHorseStationBraking", 0) == 1;
+		this.bufferBraking = NbtCompat.getIntOr(input, "IronHorseBufferBraking", 0) == 1;
+		this.lastStopBoard = readPos(input, "IronHorseLastStopBoard");
+		this.lastBufferStop = readPos(input, "IronHorseLastBufferStop");
 	}
 }
