@@ -1398,6 +1398,11 @@ public class LocomotiveEntity extends PaintableMinecart {
 		output.putInt("IronHorseReverseOnDeparture", this.reverseOnDeparture ? 1 : 0);
 	}
 
+	/** The notch automatic running cruises at (negative when it runs backwards). For the in-game test. */
+	public int getCruiseNotch() {
+		return this.cruiseNotch;
+	}
+
 	@Override
 	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
