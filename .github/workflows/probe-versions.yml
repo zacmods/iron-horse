@@ -1,4 +1,4 @@
-# TEMPORARY: inspects library APIs for porting decisions. Delete with this branch.
+# TEMPORARY: lists library versions for porting decisions. Delete with this branch.
 name: probe versions
 on:
   push:
@@ -7,38 +7,9 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 21 }
       - run: |
           set +e
-          echo "== bisect neoforge getExistingDataOrNull"
-          VERS=$(curl -sSL https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE '<version>21\.1\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -t. -k3 -n)
-          arr=($VERS); lo=0; hi=$((${#arr[@]}-1))
-          has(){ curl -sSL -o n.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$1/neoforge-$1-universal.jar"; javap -cp n.jar net.neoforged.neoforge.attachment.IAttachmentHolder 2>/dev/null | grep -q getExistingDataOrNull; }
-          while [ $lo -lt $hi ]; do mid=$(( (lo+hi)/2 )); if has ${arr[$mid]}; then hi=$mid; else lo=$((mid+1)); fi; echo "  tried ${arr[$mid]} -> lo=${arr[$lo]} hi=${arr[$hi]}"; done
-          echo "FIRST_WITH_METHOD=${arr[$lo]}"
           md(){ curl -sSL "$1" | grep -oE '<version>[^<]+</version>' | sed -E 's#</?version>##g'; }
-          jp(){ jar=$1; shift; for c in "$@"; do echo "---- $c"; javap -cp "$jar" "$c" 2>&1 | head -60; done; }
-          curl -sSL -o mdg.jar https://maven.neoforged.net/releases/net/neoforged/moddev-gradle/2.0.151/moddev-gradle-2.0.151.jar
-          echo "== MDG legacy classes"; unzip -Z1 mdg.jar | grep -i legacy | grep -vE '\$' | head -40
-          jp mdg.jar net.neoforged.moddevgradle.legacyforge.dsl.LegacyForgeExtension net.neoforged.moddevgradle.legacyforge.dsl.MixinExtension net.neoforged.moddevgradle.legacyforge.dsl.ObfuscationExtension
-          echo "== fabric-api 0.92.x attachment module per version"
-          for v in 0.92.0 0.92.1 0.92.2 0.92.3 0.92.4 0.92.5 0.92.6; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-data-attachment-api-v1/maven-metadata.xml")
-            curl -sSL -o fa.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$v+1.20.1/fabric-api-$v+1.20.1.jar" && echo "$v: $(unzip -Z1 fa.jar | grep -o 'fabric-data-attachment-api-v1-[0-9.+a-z]*jar')"
-          done
-          echo "== attachment versions"; md https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-data-attachment-api-v1/maven-metadata.xml | grep 1.20.1 | tr '\n' ' '; echo
-          AV=$(md https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-data-attachment-api-v1/maven-metadata.xml | grep '+1\.20\.1$' | tail -1)
-          curl -sSL -o att.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-data-attachment-api-v1/$AV/fabric-data-attachment-api-v1-$AV.jar"
-          jp att.jar net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry 'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' net.fabricmc.fabric.api.attachment.v1.AttachmentTarget
-          unzip -p att.jar fabric.mod.json | head -40
-          NV=$(md https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/maven-metadata.xml | grep '+1\.20\.1$' | tail -1)
-          curl -sSL -o net.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/$NV/fabric-networking-api-v1-$NV.jar"
-          jp net.jar net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking 'net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking$PlayChannelHandler' net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
-          F=1.20.1-47.1.3
-          curl -sSL -o forge.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$F/forge-$F-universal.jar"; ls -la forge.jar
-          jp forge.jar net.minecraftforge.network.simple.SimpleChannel net.minecraftforge.network.NetworkRegistry net.minecraftforge.network.NetworkEvent\$Context net.minecraftforge.common.capabilities.ICapabilitySerializable net.minecraftforge.registries.ForgeRegistry net.minecraftforge.common.ForgeHooks net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext net.minecraftforge.network.PacketDistributor
-          N=1.20.1-47.1.106
-          curl -sSL -o neo.jar "https://maven.neoforged.net/releases/net/neoforged/forge/$N/forge-$N-universal.jar"; ls -la neo.jar
-          jp neo.jar net.minecraftforge.network.simple.SimpleChannel net.minecraftforge.registries.ForgeRegistry
-          unzip -p neo.jar META-INF/mods.toml | head -30
+          F=$(md https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml)
+          for mc in 1.21.1 1.21.5 1.21.8; do echo "== forge $mc: $(echo "$F" | grep "^$mc-" | wc -l) builds, newest: $(echo "$F" | grep "^$mc-" | sort -V | tail -3 | tr '\n' ' ')"; done
+          echo "== promotions"; curl -sSL https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | tr ',' '\n' | grep -E '"1\.21\.(1|5|8)-'
