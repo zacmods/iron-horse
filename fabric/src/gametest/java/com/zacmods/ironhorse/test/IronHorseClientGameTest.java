@@ -296,6 +296,8 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			server.runCommand("kill @e[tag=ih14]");
 			this.hillTest(context, singleplayer, x, y, z + 246);
 			server.runCommand("kill @e[tag=ih14]");
+			this.nextTrackTest(context, singleplayer, x, y, z + 254);
+			server.runCommand("kill @e[tag=ih14]");
 			this.saveAndReloadTest(context, singleplayer, x, y, z + 142);
 			this.linesideAfterReloadTest(context, singleplayer);
 			this.stationAfterReloadTest(context, singleplayer);
@@ -1496,6 +1498,60 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 	 * paint, the engine's front and a wagon's goods must all survive, and it must still run.
 	 * Then breaks a car in the middle: the car behind must let go.
 	 */
+	/**
+	 * On a double track a loader only works the line right in front of it, and leaves a wagon on
+	 * the far line alone. A barrel clicked onto the top of a loader goes on top (it doesn't become
+	 * the filter), and a piston can't shove a loader away from its settings.
+	 */
+	private void nextTrackTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
+		TestServerContext server = singleplayer.getServer();
+		server.runCommand("tp @a %d %d %d".formatted(x, y + 2, line - 5));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line, x + 8, y, line));
+		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 4, y, line + 1, x + 8, y, line + 1));
+		BlockPos loader = new BlockPos(x, y, line - 1);
+		server.runCommand("setblock %d %d %d minecraft:chest".formatted(x, y, line - 2));
+		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(x, y, line - 1));
+		server.computeOnServer(s -> {
+			fill(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x, y, line - 2)), Items.COAL, 3);
+			return true;
+		});
+		AbstractMinecart far = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 1.5);
+		context.waitTicks(40);
+		int farFirst = server.computeOnServer(s -> countItems((Container) far));
+		AbstractMinecart near = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 0.5);
+		context.waitTicks(60);
+		int[] got = server.computeOnServer(s -> new int[] {countItems((Container) near), countItems((Container) far)});
+		log("next track: far wagon %d then %d, near wagon %d".formatted(farFirst, got[1], got[0]));
+		check(farFirst == 0 && got[1] == 0, "a loader leaves a wagon on the next track alone (%d, then %d)".formatted(farFirst, got[1]));
+		check(got[0] == 192, "the loader fills the wagon on its own track (%d of 192)".formatted(got[0]));
+
+		// a barrel clicked onto the top of the gantry is placed there
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:barrel");
+		context.waitTicks(3);
+		clickOn(context, server, x + 2.5, y, line - 0.5, x + 0.5, y + 1.0, line - 0.5);
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		boolean barrelOnTop = stateAt(singleplayer, loader.above()).is(net.minecraft.world.level.block.Blocks.BARREL);
+		boolean noFilter = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).filter() == null);
+		check(barrelOnTop && noFilter, "a barrel clicked onto a loader's top is placed there, not taken as its filter (placed %s, no filter %s)"
+				.formatted(barrelOnTop, noFilter));
+
+		// a piston can't push the loader away from its filter
+		server.computeOnServer(s -> {
+			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, new LoaderSettings.Settings(Items.COAL, false));
+			return true;
+		});
+		server.runCommand("setblock %d %d %d minecraft:piston[facing=east]".formatted(x - 1, y, line - 1));
+		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x - 2, y, line - 1));
+		context.waitTicks(10);
+		boolean stayed = stateAt(singleplayer, loader).is(ModBlocks.GOODS_LOADER);
+		boolean kept = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).filter() == Items.COAL);
+		check(stayed && kept, "a piston can't push a goods loader, so it keeps its filter (stayed %s, filter kept %s)".formatted(stayed, kept));
+		server.computeOnServer(s -> {
+			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, LoaderSettings.Settings.DEFAULT);
+			return true;
+		});
+	}
+
 	private void saveAndReloadTest(ClientGameTestContext context, TestSingleplayerContext singleplayer, int x, int y, int line) {
 		TestServerContext server = singleplayer.getServer();
 		server.runCommand("fill %d %d %d %d %d %d minecraft:rail[shape=east_west]".formatted(x - 12, y, line, x + 40, y, line));
@@ -1516,6 +1572,9 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 			engine.addFuelUnits(12345);
 			engine.setPaint(15);
 			engine.turnAround(new Vec3(1, 0, 0));
+			// Set to run automatically backwards, then stopped: it keeps that cruising notch.
+			engine.toggleAutomatic(new Vec3(-1, 0, 0));
+			engine.toggleAutomatic(new Vec3(-1, 0, 0));
 			fill((Container) carts.get(1), Items.IRON_INGOT, 5);
 			return new String[] {engine.getUUID().toString(), carts.get(1).getUUID().toString(),
 					carts.get(2).getUUID().toString(), carts.get(3).getUUID().toString(), String.valueOf(engine.getFrontYaw())};
@@ -1555,6 +1614,11 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("after reloading: " + after + " (front before " + before[4] + ")");
 		check(back && after.equals("fuel=12345 paint=15 front=%.0f wagon=true goods=320 coach=true caboose=true".formatted(Float.parseFloat(before[4]))),
 				"a train comes back from disk coupled, with its fuel, paint, front and goods (" + after + ")");
+		int cruise = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+				.getEntity(java.util.UUID.fromString(before[0])) instanceof LocomotiveEntity e ? e.getCruiseNotch() : 0);
+		check(cruise == -LocomotiveEntity.AUTO_CRUISE_NOTCH,
+				"an engine set to run automatically backwards keeps its full cruising speed after reloading (notch %d, want %d)"
+						.formatted(cruise, -LocomotiveEntity.AUTO_CRUISE_NOTCH));
 
 		server.computeOnServer(s -> ((LocomotiveEntity) serverLevel(singleplayer)
 				.getEntity(java.util.UUID.fromString(before[0]))).toggleAutomatic(new Vec3(1, 0, 0)));
@@ -1929,6 +1993,16 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		int apples = server.computeOnServer(s -> serverLevel(singleplayer).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
 				new AABB(trolley).inflate(3), e -> e.getItem().is(net.minecraft.world.item.Items.APPLE)).stream().mapToInt(e -> e.getItem().getCount()).sum());
 		check(apples == 5, "breaking the trolley drops what was in it (" + apples + " apples)");
+
+		// a group of four milk churns breaks into four churns
+		int churns = server.computeOnServer(s -> {
+			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			level.setBlock(trolley, ModBlocks.MILK_CHURNS.defaultBlockState().setValue(MilkChurnsBlock.CHURNS, 4), Block.UPDATE_ALL);
+			level.destroyBlock(trolley, true);
+			return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(trolley).inflate(3),
+					e -> e.getItem().is(ModBlocks.MILK_CHURNS.asItem())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+		});
+		check(churns == 4, "breaking a group of four milk churns drops all four (" + churns + ")");
 
 		// take the top half down: the bottom goes with it, and the name text with that
 		server.runCommand("setblock %d %d %d minecraft:air".formatted(sign.getX(), sign.getY() + 1, sign.getZ()));
