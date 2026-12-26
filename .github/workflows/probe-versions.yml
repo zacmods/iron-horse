@@ -1,4 +1,4 @@
-# TEMPORARY: lists library versions for porting decisions. Delete with this branch.
+# TEMPORARY: inspects library APIs for porting decisions. Delete with this branch.
 name: probe versions
 on:
   push:
@@ -7,9 +7,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
       - run: |
           set +e
-          md(){ curl -sSL "$1" | grep -oE '<version>[^<]+</version>' | sed -E 's#</?version>##g'; }
-          F=$(md https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml)
-          for mc in 1.21.1 1.21.5 1.21.8; do echo "== forge $mc: $(echo "$F" | grep "^$mc-" | wc -l) builds, newest: $(echo "$F" | grep "^$mc-" | sort -V | tail -3 | tr '\n' ' ')"; done
-          echo "== promotions"; curl -sSL https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | tr ',' '\n' | grep -E '"1\.21\.(1|5|8)-'
+          jp(){ jar=$1; shift; for c in "$@"; do echo "---- $c"; javap -cp "$jar" "$c" 2>&1 | grep -v '^Compiled' | head -45; done; }
+          for V in 1.21.1-52.1.22 1.21.5-55.1.18; do
+            echo "################ $V"
+            curl -sSLf -o f.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$V/forge-$V-universal.jar"
+            curl -sSLf -o j.jar "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/$V/javafmllanguage-$V.jar" || echo "no javafmllanguage jar"
+            jp j.jar net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext
+            jp f.jar 'net.minecraftforge.event.TickEvent$ServerTickEvent' 'net.minecraftforge.event.TickEvent$ClientTickEvent' net.minecraftforge.event.TickEvent net.minecraftforge.event.AttachCapabilitiesEvent net.minecraftforge.network.ChannelBuilder net.minecraftforge.network.PayloadChannel 'net.minecraftforge.network.payload.PayloadProtocol' net.minecraftforge.common.capabilities.ICapabilitySerializable net.minecraftforge.common.util.INBTSerializable
+            unzip -Z1 f.jar | grep -E 'network/(payload/)?[A-Z][A-Za-z]*\.class' | head -40 | tr '\n' ' '; echo
+          done
