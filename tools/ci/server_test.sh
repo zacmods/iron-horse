@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the dedicated-server scenario: places every block and vehicle over RCON, sets trains running
 # (one far from any player or forceload), restarts the server and checks the far train carried on.
-# Writes server.log, rcon.out, wires.out, sign.out, far1.out and far2.out in the current folder;
+# Writes server.log, rcon.out, wires.out, sign.out, far1.out, far2.out and trolley.out in the current folder;
 # server_check.sh then reads them.
 #
 # Usage: server_test.sh <command that starts the server>
@@ -49,6 +49,13 @@ X=2
 for b in "buffer_stop" "crossing_signal" "railway_signal" "crossing_gate" "station_stop_board" "whistle_post" "points_lever" "goods_loader" "goods_unloader" "coaling_stage" "tunnel_portal" "girder_bridge" "bridge_pier" "departure_board" "turntable" "platform_edge" "platform_lamp" "platform_bench" "station_clock"; do
   CMDS+=("setblock $X $Y 4 zacs_ironhorse:$b"); X=$((X+2))
 done
+# the rest of the blocks, in a row of their own
+X=2
+for b in "lever_frame" "mile_post" "gradient_post" "telegraph_pole" "platform_canopy" "canopy_column" "ticket_office_window" "milk_churns" "lineside_fence" "signal_box_nameboard"; do
+  CMDS+=("setblock $X $Y 2 zacs_ironhorse:$b"); X=$((X+2))
+done
+# the luggage trolley holds items: they must still be there after the restart below
+CMDS+=("setblock 60 $Y 6 zacs_ironhorse:luggage_trolley" "item replace block 60 $Y 6 container.0 with minecraft:coal 5")
 CMDS+=("setblock 50 $Y 4 zacs_ironhorse:water_tower[half=lower]" "setblock 50 $((Y+1)) 4 zacs_ironhorse:water_tower[half=upper]")
 python3 "$CI/rcon.py" "${CMDS[@]}"
 # summon the engines once the track is in place, so they settle on the rails
@@ -100,6 +107,7 @@ for i in $(seq 1 120); do
 done
 sleep 20
 python3 "$CI/rcon.py" "data get entity @e[tag=far,limit=1] Pos" | tee far2.out
+python3 "$CI/rcon.py" "data get block 60 $Y 6 Items" | tee trolley.out
 python3 "$CI/rcon.py" "stop" || true
 wait || true
 cat server2.log >> server.log

@@ -21,6 +21,7 @@ x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | hea
 echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"
 python3 -c "import sys; a,b=float('$x1' or 0),float('$x2' or 0); sys.exit(0 if a>10 and b>28 else 1)" && echo "PASS trains ran on the dedicated server" || { echo "FAIL trains did not run"; fail=1; }
 if grep -qi "count: 3" wires.out; then echo "PASS telegraph wires strung on the dedicated server"; else echo "FAIL telegraph wires"; cat wires.out || true; fail=1; fi
+if grep -q "minecraft:coal" trolley.out && grep -q "Count: 5b" trolley.out; then echo "PASS the luggage trolley kept its items over a restart"; else echo "FAIL luggage trolley contents"; cat trolley.out || true; fail=1; fi
 if grep -qi "count: 2" sign.out; then echo "PASS station name sign text shown on the dedicated server"; else echo "FAIL station name sign"; cat sign.out || true; fail=1; fi
 f1=$(grep -oE "\[[-0-9.]+d" far1.out | head -1 | tr -d '[d'); f2=$(grep -oE "\[[-0-9.]+d" far2.out | head -1 | tr -d '[d')
 echo "far train: x=$f1 after 20 s alone (started 1002.5), x=$f2 after a restart"

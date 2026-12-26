@@ -37,7 +37,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         # Everything runs inside the virtual display, Gradle's daemon included, so the game it starts can
         # find the display.
-        run: xvfb-run -a -s "-screen 0 1280x720x24" bash -c './gradlew --quiet :${{ matrix.loader }}:classes && bash tools/ci/client_test.sh ${{ matrix.loader }}'
+        run: xvfb-run -a -s "-screen 0 1280x720x24 -ac" bash -c './gradlew --quiet :${{ matrix.loader }}:classes && bash tools/ci/client_test.sh ${{ matrix.loader }}'
       - name: print screenshots into the log
         if: ${{ !cancelled() }}
         run: |

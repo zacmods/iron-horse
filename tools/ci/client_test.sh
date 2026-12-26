@@ -81,6 +81,8 @@ sleep 25
 echo "---- client display ----"
 grep -aiE "Backend library|OpenGL|GLFW|LWJGL|GL_" client.log | head -10
 xwininfo -root -tree | grep -iE "minecraft|glfw|\"" | head -20
+echo "script: DISPLAY=${DISPLAY:-} XAUTHORITY=${XAUTHORITY:-}"
+for p in $(pgrep -f "quickPlaySingleplayer|KnotClient|DevLaunchInjector" ); do echo "process $p: $(tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -E '^(DISPLAY|XAUTHORITY|WAYLAND_DISPLAY)=' | tr '\n' ' ')"; done | head -6
 W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
 [ -n "$W" ] || W=$(xdotool search --name Minecraft | tail -1)
 [ -n "$W" ] || W=$(xdotool search --class Minecraft | tail -1)
