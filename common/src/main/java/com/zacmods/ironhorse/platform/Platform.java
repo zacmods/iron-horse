@@ -4,6 +4,7 @@ import java.util.ServiceLoader;
 
 import com.mojang.serialization.Codec;
 
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,12 @@ public interface Platform {
 
 	/** "Fabric" or "Forge". */
 	String loaderName();
+
+	/**
+	 * Registers {@code value} under {@code id} and returns it. Forge 1.20.1 refuses vanilla's
+	 * {@code Registry.register} for the registries it manages, so each loader does it its own way.
+	 */
+	<V, T extends V> T register(Registry<V> registry, ResourceLocation id, T value);
 
 	/** Creates saved data under {@code id}, written with {@code codec}. Call while the mod registers its content. */
 	<T> Stored<T> stored(ResourceLocation id, Codec<T> codec);

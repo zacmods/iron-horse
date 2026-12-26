@@ -2,7 +2,6 @@ package com.zacmods.ironhorse.registry;
 
 import java.util.function.Function;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -175,10 +174,10 @@ public final class ModItems {
 	}
 
 	private static Item register(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
-		return Registry.register(BuiltInRegistries.ITEM, IronHorse.id(name), factory.apply(properties));
+		return Platform.INSTANCE.register(BuiltInRegistries.ITEM, IronHorse.id(name), factory.apply(properties));
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, TAB);
+		Platform.INSTANCE.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY.location(), TAB);
 	}
 }

@@ -2,7 +2,6 @@ package com.zacmods.ironhorse.registry;
 
 import java.util.List;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -10,6 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
 import com.zacmods.ironhorse.IronHorse;
+import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.entity.FreightWagonEntity;
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
 import com.zacmods.ironhorse.entity.TenderWagonEntity;
@@ -48,7 +48,7 @@ public final class ModEntities {
 	 */
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.EntityFactory<T> factory) {
 		ResourceLocation id = IronHorse.id(name);
-		return Registry.register(
+		return Platform.INSTANCE.register(
 				BuiltInRegistries.ENTITY_TYPE,
 				id,
 				EntityType.Builder.of(factory, MobCategory.MISC)

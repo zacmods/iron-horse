@@ -11,7 +11,11 @@ if grep -q "Iron Horse loaded on" server.log; then echo "PASS $(grep -o "Iron Ho
 # 1.20.1 logs "No data fixer registered" for every modded entity type when it runs from a
 # development setup (vanilla only checks that in development), so that line doesn't count.
 if grep -E "Exception|/ERROR\]" server.log | grep -qv "No data fixer registered for zacs_ironhorse:"; then echo "FAIL errors in the server log"; fail=1; fi
-if grep -qiE "WARN\].*zacs_ironhorse" server.log; then echo "FAIL warnings about the mod"; fail=1; fi
+# A development run uses Mojang's names, so it needs no refmap; Forge's Mixin says so in a warning.
+# DEV_RUN=1 lets that warning through. A real server must read the refmap.
+IGNORE='^$'
+[ "${DEV_RUN:-0}" = 1 ] && IGNORE="Reference map 'zacs_ironhorse.refmap.json'"
+if grep -iE "WARN\].*zacs_ironhorse" server.log | grep -qvE "$IGNORE"; then echo "FAIL warnings about the mod"; fail=1; fi
 n=$(grep -c "Test passed" rcon.out || true); echo "vehicle types present: $n of 14"; [ "$n" -ge 14 ] || fail=1
 x1=$(grep -A1 "locomotive,x=0,y=-62,z=0" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d'); x2=$(grep -A1 "diesel_shunter,x=0,y=-62,z=8" rcon.out | grep -oE "\[[-0-9.]+d" | head -1 | tr -d '[d')
 echo "steam engine x=$x1 (started 2.5), diesel x=$x2 (started 20.5)"

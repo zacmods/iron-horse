@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
 
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.registries.ForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import com.zacmods.ironhorse.network.DriverInputPayload;
 import com.zacmods.ironhorse.platform.Platform;
@@ -23,6 +26,18 @@ public final class ForgePlatform implements Platform {
 	@Override
 	public String loaderName() {
 		return "Forge";
+	}
+
+	@Override
+	public <V, T extends V> T register(Registry<V> registry, ResourceLocation id, T value) {
+		// Forge 1.20.1 keeps its own copy of most registries and locks vanilla's view of them, so
+		// those go straight to Forge's. The rest (creative tabs...) are plain vanilla registries.
+		ForgeRegistry<V> forge = RegistryManager.ACTIVE.getRegistry(registry.key().location());
+		if (forge != null) {
+			forge.register(id, value);
+			return value;
+		}
+		return Registry.register(registry, id, value);
 	}
 
 	@Override

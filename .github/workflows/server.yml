@@ -41,4 +41,4 @@ jobs:
           ../tools/ci/server_test.sh ../gradlew ${{ inputs.gradle_args }} :${{ matrix.loader }}:runServer ${{ matrix.loader == 'fabric' && '--args=nogui' || '' }}
       - name: Check the log
         if: always()
-        run: ../tools/ci/server_check.sh
+        run: DEV_RUN=1 ../tools/ci/server_check.sh

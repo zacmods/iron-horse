@@ -1,11 +1,11 @@
 package com.zacmods.ironhorse.registry;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 import com.zacmods.ironhorse.IronHorse;
+import com.zacmods.ironhorse.platform.Platform;
 
 public final class ModSounds {
 	public static final SoundEvent LOCOMOTIVE_WHISTLE = register("locomotive_whistle");
@@ -21,7 +21,7 @@ public final class ModSounds {
 
 	private static SoundEvent register(String name) {
 		ResourceLocation id = IronHorse.id(name);
-		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+		return Platform.INSTANCE.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 
 	public static void init() {

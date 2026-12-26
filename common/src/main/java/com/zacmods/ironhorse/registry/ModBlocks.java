@@ -2,7 +2,6 @@ package com.zacmods.ironhorse.registry;
 
 import java.util.function.Function;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.zacmods.ironhorse.IronHorse;
+import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.block.BufferStopBlock;
 import com.zacmods.ironhorse.block.CrossingSignalBlock;
 import com.zacmods.ironhorse.block.DecorativeFacingBlock;
@@ -328,13 +328,13 @@ public final class ModBlocks {
 	}
 
 	private static Block registerBlockOnly(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-		return Registry.register(BuiltInRegistries.BLOCK, IronHorse.id(name), factory.apply(properties));
+		return Platform.INSTANCE.register(BuiltInRegistries.BLOCK, IronHorse.id(name), factory.apply(properties));
 	}
 
 	private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
 		ResourceLocation id = IronHorse.id(name);
-		Block block = Registry.register(BuiltInRegistries.BLOCK, id, factory.apply(properties));
-		Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
+		Block block = Platform.INSTANCE.register(BuiltInRegistries.BLOCK, id, factory.apply(properties));
+		Platform.INSTANCE.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
 		return block;
 	}
 

@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -29,6 +30,11 @@ public final class FabricPlatform implements Platform {
 	@Override
 	public String loaderName() {
 		return "Fabric";
+	}
+
+	@Override
+	public <V, T extends V> T register(Registry<V> registry, ResourceLocation id, T value) {
+		return Registry.register(registry, id, value);
 	}
 
 	@Override
