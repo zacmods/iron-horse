@@ -4,6 +4,11 @@ name: dedicated server
 # over RCON, sets a train running on its own, and fails on any error in the server log.
 on:
   workflow_dispatch:
+    inputs:
+      gradle_args:
+        description: 'Extra Gradle arguments, e.g. -Pneoforge_version=21.1.1 -Ploader_version=0.15.11 to test the oldest loaders'
+        required: false
+        default: ''
   push:
     branches: ['release/**']
 
@@ -44,7 +49,7 @@ jobs:
           spawn-protection=0
           pause-when-empty-seconds=0
           PROPS
-          ../gradlew :${{ matrix.loader }}:runServer ${{ matrix.loader == 'fabric' && '--args=nogui' || '' }} > server.log 2>&1 &
+          ../gradlew ${{ inputs.gradle_args }} :${{ matrix.loader }}:runServer ${{ matrix.loader == 'fabric' && '--args=nogui' || '' }} > server.log 2>&1 &
           PID=$!
           for i in $(seq 1 120); do
             grep -q "Done (" server.log && break
@@ -107,7 +112,7 @@ jobs:
           python3 ../tools/ci/rcon.py "save-all flush" "stop" || true
           wait || true
           # restart: the train should be woken where it was and carry on
-          ../gradlew :${{ matrix.loader }}:runServer ${{ matrix.loader == 'fabric' && '--args=nogui' || '' }} > server2.log 2>&1 &
+          ../gradlew ${{ inputs.gradle_args }} :${{ matrix.loader }}:runServer ${{ matrix.loader == 'fabric' && '--args=nogui' || '' }} > server2.log 2>&1 &
           PID=$!
           for i in $(seq 1 120); do
             grep -q "Done (" server2.log && break

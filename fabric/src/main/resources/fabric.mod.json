@@ -24,7 +24,7 @@
 	],
 	"accessWidener": "zacs_ironhorse.accesswidener",
 	"depends": {
-		"fabricloader": ">=0.20.1",
+		"fabricloader": ">=${fabric_loader_min_version}",
 		"minecraft": ">=1.21.1 <1.21.2",
 		"java": ">=21",
 		"fabric-api": "*"

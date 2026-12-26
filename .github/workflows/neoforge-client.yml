@@ -3,6 +3,11 @@
 name: neoforge client test
 on:
   workflow_dispatch:
+    inputs:
+      gradle_args:
+        description: 'Extra Gradle arguments, e.g. -Pneoforge_version=21.1.1 -Ploader_version=0.15.11 to test the oldest loaders'
+        required: false
+        default: ''
   push:
     branches: ['feature/neoforge', 'feature/26.3-1.4.0', 'feature/26.2-1.4.0', 'feature/26.1-1.4.0', '1.21.11', '1.21.1']
 
@@ -28,7 +33,7 @@ jobs:
         run: |
           mkdir -p neoforge/run/clienttest
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nnarrator:0\nrenderDistance:8\nsoundCategory_master:0.0\n' > neoforge/run/clienttest/options.txt
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 20m ./gradlew :neoforge:runClientTest --stacktrace 2>&1 | tee client-output.txt || true
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 20m ./gradlew ${{ inputs.gradle_args }} :neoforge:runClientTest --stacktrace 2>&1 | tee client-output.txt || true
       - name: results
         if: ${{ !cancelled() }}
         run: |
