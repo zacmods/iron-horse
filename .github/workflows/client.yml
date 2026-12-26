@@ -1,0 +1,54 @@
+# Starts the real client (Fabric and Forge) in a world with a small railway, boards an engine with
+# the mouse, opens the throttle with the keyboard and takes screenshots (tools/ci/client_test.sh).
+# The screenshots are printed into the log and attached to the run.
+name: client test
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/**', '1.20.1']
+
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, forge]
+    name: client (${{ matrix.loader }})
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - name: Cache Gradle downloads
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: install virtual display, software OpenGL and input tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool wmctrl openbox
+      - name: run the client
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: ./gradlew --quiet :${{ matrix.loader }}:classes && xvfb-run -a -s "-screen 0 1280x720x24" bash tools/ci/client_test.sh ${{ matrix.loader }}
+      - name: print screenshots into the log
+        if: ${{ !cancelled() }}
+        run: |
+          for f in $(ls shots/*.png 2>/dev/null | sort); do
+            name=$(basename "$f" .png)
+            convert "$f" -resize 960x -quality 80 "/tmp/$name.jpg"
+            echo "=====BEGIN-SCREENSHOT $name====="
+            base64 -w 4000 "/tmp/$name.jpg"
+            echo "=====END-SCREENSHOT $name====="
+          done
+      - name: upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-screenshots-${{ matrix.loader }}
+          path: shots/*.png
