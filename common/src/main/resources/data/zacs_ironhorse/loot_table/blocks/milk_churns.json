@@ -2,57 +2,103 @@
   "type": "minecraft:block",
   "pools": [
     {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "zacs_ironhorse:milk_churns",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": 2,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "zacs_ironhorse:milk_churns",
-                  "properties": {
-                    "churns": "2"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "count": 3,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "zacs_ironhorse:milk_churns",
-                  "properties": {
-                    "churns": "3"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:set_count",
-              "count": 4,
-              "add": false,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "zacs_ironhorse:milk_churns",
-                  "properties": {
-                    "churns": "4"
-                  }
-                }
-              ]
-            },
-            {
-              "function": "minecraft:explosion_decay"
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "2"
             }
-          ]
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "3"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "4"
+            }
+          }
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "3"
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "4"
+            }
+          }
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "zacs_ironhorse:milk_churns",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "zacs_ironhorse:milk_churns",
+            "state": {
+              "churns": "4"
+            }
+          }
         }
       ],
       "rolls": 1
