@@ -161,11 +161,16 @@ For a proper goods yard:
    so trains running through are left alone.
 3. At the other end, a **Goods Unloader** empties wagons into the chest behind (or under) it.
 
+A chute works only the track right in front of it, so on a double track a wagon standing on the
+far line is left alone (the same goes for the coaling stage and the water tower). Loaders and
+unloaders can't be moved by pistons, so they keep their settings.
+
 Redstone power pauses a loader. A comparator next to one reads how full the wagon under its chute
 is, so you can, for example, turn a signal green when the wagon is full.
 
 Right-click a loader or unloader with an item and it moves only that item (shown floating above
-the gantry); right-click it with an empty hand to move everything again. That way one mixed train
+the gantry); right-click it with an empty hand to move everything again. A chest, barrel or hopper
+clicked onto the top or back of the gantry is placed there as usual, not taken as the filter. That way one mixed train
 can drop coal at one station and logs at the next.
 
 **Loading runs.** An automatic train with more goods wagons than chutes edges forward one wagon
