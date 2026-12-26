@@ -58,7 +58,22 @@ sleep 3; rcon "forceload remove all" "save-all flush" "stop" > /dev/null 2>&1; w
 rm -rf $CLIENT_DIR/saves/railway; cp -r $RUN/world $CLIENT_DIR/saves/railway
 
 printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nnarrator:0\nrenderDistance:6\nrawMouseInput:false\nfullscreen:false\nmenuBackgroundBlurriness:0\nsoundCategory_master:0.0\n' > $CLIENT_DIR/options.txt
-openbox & 
+openbox &
+# Fabric's Loom starts its own virtual display for the client when it sees it's on CI. Find the
+# display the game is really on and work there (with a window manager of its own).
+adopt_display() {
+	local pid d a
+	pid=$(pgrep -f "KnotClient|forgeclient|quickPlaySingleplayer" | while read p; do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -q '^DISPLAY=' && echo $p; done | tail -1)
+	[ -n "$pid" ] || return 0
+	d=$(tr '\0' '\n' < /proc/$pid/environ | sed -n 's/^DISPLAY=//p')
+	a=$(tr '\0' '\n' < /proc/$pid/environ | sed -n 's/^XAUTHORITY=//p')
+	if [ -n "$d" ] && [ "$d" != "$DISPLAY" ]; then
+		echo "the game is on display $d, not $DISPLAY: using it"
+		export DISPLAY=$d XAUTHORITY=$a
+		openbox &
+		sleep 2
+	fi
+}
 if [ "$LOADER" = fabric ]; then
 	timeout 20m ./gradlew :fabric:runClient --args="--quickPlaySingleplayer railway" > client.log 2>&1 &
 else
@@ -67,6 +82,7 @@ fi
 PID=$!
 for _ in $(seq 1 100); do
 	grep -q "joined the game" client.log && break; kill -0 $PID 2>/dev/null || break; sleep 6
+	adopt_display
 	# Minecraft asks about "experimental settings" before opening a flat world made by a server: "I know what I'm doing!"
 	if grep -q "Loaded .* advancements" client.log && ! grep -q "joined the game" client.log; then
 		W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
@@ -77,6 +93,7 @@ for _ in $(seq 1 100); do
 done
 grep -q "joined the game" client.log || { import -window root shots/00_not_joined.png; tail -80 client.log; fail "the client did not get into the world"; }
 echo "PASS the client opens a world with the mod"
+adopt_display
 sleep 25
 echo "---- client display ----"
 grep -aiE "Backend library|OpenGL|GLFW|LWJGL|GL_" client.log | head -10
