@@ -1407,7 +1407,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	/** Saved in place of a block position that isn't set. */
 	private static final long NO_POS = Long.MIN_VALUE;
 
-	private static BlockPos readPos(ValueInput input, String key) {
+	private static BlockPos readPos(CompoundTag input, String key) {
 		long packed = input.getLongOr(key, NO_POS);
 		return packed == NO_POS ? null : BlockPos.of(packed);
 	}
