@@ -24,7 +24,7 @@ import com.zacmods.ironhorse.registry.ModSounds;
  * Railroad crossing signal. Give it a redstone signal (a detector rail works well)
  * and its two red lamps flash alternately while the bell rings.
  */
-public class CrossingSignalBlock extends Block {
+public class CrossingSignalBlock extends ModBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	/** Which lamp is lit while flashing: false = left, true = right. */
@@ -65,19 +65,19 @@ public class CrossingSignalBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (!oldState.is(state.getBlock()) && state.getValue(POWERED)) {
 			level.scheduleTick(pos, this, 1);
 		}
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
 		if (level.isClientSide()) {
 			return;
 		}
@@ -91,7 +91,7 @@ public class CrossingSignalBlock extends Block {
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (!state.getValue(POWERED)) {
 			return;
 		}

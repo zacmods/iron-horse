@@ -36,7 +36,7 @@ import com.zacmods.ironhorse.train.FreightActivity;
  * Place it beside the line, looking at the track. When a steam engine stops under the spout,
  * water pours into it for a few seconds; an automatic train waits until it has finished.
  */
-public class WaterTowerBlock extends Block {
+public class WaterTowerBlock extends ModBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
@@ -59,7 +59,7 @@ public class WaterTowerBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
@@ -84,7 +84,7 @@ public class WaterTowerBlock extends Block {
 	 * clear it quietly first, as vanilla does for doors. (Only the bottom half has a loot drop.)
 	 */
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 		if (!level.isClientSide() && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
 			BlockPos below = pos.below();
 			BlockState lower = level.getBlockState(below);
@@ -93,12 +93,12 @@ public class WaterTowerBlock extends Block {
 				level.levelEvent(player, 2001, below, Block.getId(lower));
 			}
 		}
-		return super.playerWillDestroy(level, pos, state, player);
+		super.playerWillDestroy(level, pos, state, player);
 	}
 
 	/** One half goes when the other does. */
 	@Override
-	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos,
+	public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level, BlockPos pos,
 			BlockPos neighborPos) {
 		DoubleBlockHalf half = state.getValue(HALF);
 		boolean towardsOther = half == DoubleBlockHalf.LOWER ? direction == Direction.UP : direction == Direction.DOWN;
@@ -109,14 +109,14 @@ public class WaterTowerBlock extends Block {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (!level.isClientSide() && state.getValue(HALF) == DoubleBlockHalf.LOWER) {
 			level.scheduleTick(pos, this, INTERVAL);
 		}
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (state.getValue(HALF) != DoubleBlockHalf.LOWER) {
 			return;
 		}

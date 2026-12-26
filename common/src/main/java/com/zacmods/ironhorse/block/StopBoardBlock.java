@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.util.Mth;
+
 import java.util.Map;
 
 import net.minecraft.ChatFormatting;
@@ -44,7 +46,7 @@ public class StopBoardBlock extends PoweredFacingBlock {
 
 	/** Seconds an automatic train waits at a board in this state. */
 	public static int waitSeconds(BlockState state) {
-		return WAIT_SECONDS[Math.clamp(state.getValue(WAIT), 0, WAIT_SECONDS.length - 1)];
+		return WAIT_SECONDS[Mth.clamp(state.getValue(WAIT), 0, WAIT_SECONDS.length - 1)];
 	}
 
 	@Override

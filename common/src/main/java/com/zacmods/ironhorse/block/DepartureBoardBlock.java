@@ -58,17 +58,17 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (!level.isClientSide() && !oldState.is(this)) {
 			level.scheduleTick(pos, this, INTERVAL);
 		}
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		level.scheduleTick(pos, this, INTERVAL);
 		int[] reading = read(level, pos);
-		int seconds = Math.clamp(reading[1], 0, 99);
+		int seconds = Mth.clamp(reading[1], 0, 99);
 		BlockState next = state.setValue(STATUS, reading[0]).setValue(TENS, seconds / 10).setValue(ONES, seconds % 10);
 		if (next != state) {
 			level.setBlock(pos, next, UPDATE_ALL);
@@ -120,12 +120,12 @@ public class DepartureBoardBlock extends DecorativeFacingBlock {
 	}
 
 	@Override
-	protected boolean hasAnalogOutputSignal(BlockState state) {
+	public boolean hasAnalogOutputSignal(BlockState state) {
 		return true;
 	}
 
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return switch (state.getValue(STATUS)) {
 			case HERE -> 15;
 			case DUE -> 10;

@@ -21,7 +21,7 @@ import com.zacmods.ironhorse.train.TelegraphWires;
  * The top of a telegraph pole: a crossarm with four insulators. Wires string themselves to the
  * next pole top along the line, up to 12 blocks away. AXIS is the way the line runs.
  */
-public class TelegraphPoleTopBlock extends Block {
+public class TelegraphPoleTopBlock extends ModBlock {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
 	private static final VoxelShape POLE = Block.box(6.5, 0, 6.5, 9.5, 12, 9.5);
@@ -54,19 +54,19 @@ public class TelegraphPoleTopBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return state.getValue(AXIS) == Direction.Axis.X ? ALONG_X : ALONG_Z;
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (level instanceof ServerLevel server && !oldState.is(this)) {
 			TelegraphWires.onPlaced(server, pos, state.getValue(AXIS));
 		}
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
 			this.removed(state, serverLevel, pos);
 		}

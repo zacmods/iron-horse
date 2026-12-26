@@ -1,9 +1,9 @@
 package com.zacmods.ironhorse.block;
 
-import net.minecraft.world.ItemInteractionResult;
+import com.zacmods.ironhorse.ItemCompat;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -31,12 +31,12 @@ public class TicketWindowBlock extends DecorativeFacingBlock {
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
 			InteractionHand hand, BlockHitResult hitResult) {
-		if (!stack.is(Items.PAPER) || stack.has(DataComponents.CUSTOM_NAME)) {
+		if (!stack.is(Items.PAPER) || ItemCompat.customName(stack) != null) {
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		}
 		if (!level.isClientSide()) {
 			ItemStack ticket = makeTicket(StationNames.nearest(level, pos));
-			stack.consume(1, player);
+			ItemCompat.consume(stack, 1, player);
 			if (!player.getInventory().add(ticket)) {
 				level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), ticket));
 			}
@@ -51,7 +51,7 @@ public class TicketWindowBlock extends DecorativeFacingBlock {
 		Component name = station == null
 				? Component.translatable("item.zacs_ironhorse.platform_ticket")
 				: Component.translatable("item.zacs_ironhorse.ticket_to", station);
-		ticket.set(DataComponents.CUSTOM_NAME, name.copy().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD)));
+		ItemCompat.setCustomName(ticket, name.copy().withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GOLD)));
 		return ticket;
 	}
 }

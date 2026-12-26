@@ -64,7 +64,7 @@ public class RailVehicleRenderer extends MinecartRenderer<AbstractMinecart> {
 			return;
 		}
 		if (this.shouldShowName(minecart)) {
-			this.renderNameTag(minecart, minecart.getDisplayName(), poseStack, buffers, light, partialTick);
+			this.renderNameTag(minecart, minecart.getDisplayName(), poseStack, buffers, light);
 		}
 
 		poseStack.pushPose();
@@ -146,7 +146,7 @@ public class RailVehicleRenderer extends MinecartRenderer<AbstractMinecart> {
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		this.model.setupAnim(minecart, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F);
 		VertexConsumer vertices = buffers.getBuffer(this.model.renderType(this.getTextureLocation(minecart)));
-		this.model.renderToBuffer(poseStack, vertices, light, OverlayTexture.NO_OVERLAY);
+		this.model.renderToBuffer(poseStack, vertices, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
 		poseStack.popPose();
 
 		if (memory == null) {

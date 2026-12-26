@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       gradle_args:
-        description: 'Extra Gradle arguments, e.g. -Pneoforge_version=21.1.1 -Ploader_version=0.15.11 to test the oldest loaders'
+        description: 'Extra Gradle arguments, e.g. -Ploader_version=0.14.21 -Pfabric_api_version=0.92.0+1.20.1 to test the oldest Fabric pieces'
         required: false
         default: ''
   push:
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [fabric, neoforge]
+        loader: [fabric, forge]
     name: server (${{ matrix.loader }})
     defaults:
       run:
@@ -29,7 +29,9 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 25
+          java-version: |
+            17
+            25
       - name: Cache Gradle downloads
         uses: gradle/actions/setup-gradle@v6
         with:

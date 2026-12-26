@@ -31,7 +31,7 @@ import com.zacmods.ironhorse.train.LeverLinks;
  * to a railway signal or a points lever up to 64 blocks away; pulling the lever clears the
  * signal or switches the points, with no redstone to run.
  */
-public class LeverFrameBlock extends Block {
+public class LeverFrameBlock extends ModBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final int COUNT = 4;
 	/** Lever 1 is on the left as you face the frame. True = pulled (reversed). */
@@ -62,7 +62,7 @@ public class LeverFrameBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return this.shapes.get(state.getValue(FACING));
 	}
 
@@ -91,7 +91,7 @@ public class LeverFrameBlock extends Block {
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
 			this.removed(state, serverLevel, pos);
 		}

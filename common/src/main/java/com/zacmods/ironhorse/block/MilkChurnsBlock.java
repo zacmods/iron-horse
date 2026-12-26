@@ -11,7 +11,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Milk churns: one to four in a block. Place more on the same spot to add another. */
-public class MilkChurnsBlock extends Block {
+public class MilkChurnsBlock extends ModBlock {
 	public static final IntegerProperty CHURNS = IntegerProperty.create("churns", 1, 4);
 	private static final VoxelShape[] SHAPES = {
 			Block.box(5, 0, 5, 11, 12, 11),
@@ -39,13 +39,13 @@ public class MilkChurnsBlock extends Block {
 	}
 
 	@Override
-	protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+	public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
 		return !context.isSecondaryUseActive() && context.getItemInHand().is(this.asItem()) && state.getValue(CHURNS) < 4
 				|| super.canBeReplaced(state, context);
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPES[state.getValue(CHURNS) - 1];
 	}
 }

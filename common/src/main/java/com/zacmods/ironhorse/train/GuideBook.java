@@ -1,17 +1,15 @@
 package com.zacmods.ironhorse.train;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.Filterable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 
 /**
  * The Iron Horse Railway Guide: a written book explaining every piece of the mod. Each player
@@ -31,13 +29,19 @@ public final class GuideBook {
 	}
 
 	public static ItemStack create() {
-		List<Filterable<Component>> pages = new ArrayList<>();
+		// 1.20.1 keeps a written book's contents in its NBT, each page as a JSON text component.
+		// The pages are translatable, so each player reads them in their own language.
+		ListTag pages = new ListTag();
 		for (int i = 1; i <= PAGE_COUNT; i++) {
-			pages.add(Filterable.passThrough(Component.translatable("book.zacs_ironhorse.guide." + i)));
+			pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("book.zacs_ironhorse.guide." + i))));
 		}
 		ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT,
-				new WrittenBookContent(Filterable.passThrough(TITLE), AUTHOR, 0, pages, true));
+		CompoundTag tag = book.getOrCreateTag();
+		tag.putString("title", TITLE);
+		tag.putString("author", AUTHOR);
+		tag.putInt("generation", 0);
+		tag.put("pages", pages);
+		tag.putBoolean("resolved", true);
 		return book;
 	}
 

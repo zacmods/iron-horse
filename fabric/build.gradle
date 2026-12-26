@@ -1,5 +1,5 @@
 plugins {
-	// Minecraft 1.21.1 is obfuscated, so Fabric builds with the remapping Loom plugin and
+	// Minecraft 1.20.1 is obfuscated, so Fabric builds with the remapping Loom plugin and
 	// Mojang's own names; the finished jar is remapped to Fabric's intermediary names.
 	id 'net.fabricmc.fabric-loom-remap'
 }
@@ -15,8 +15,7 @@ loom {
 }
 
 // Fabric's client game test framework only exists from Minecraft 1.21.4, so this branch has no
-// Fabric in-game test (src/gametest is left out of the build). The NeoForge client test and the
-// dedicated-server test still run.
+// Fabric in-game test (src/gametest is left out of the build). The dedicated-server test still runs.
 
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraft_version}"

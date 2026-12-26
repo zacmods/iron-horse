@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "zacs_ironhorse:telegraph_pole"
+    }
+  },
+  "pattern": [
+    "NSN",
+    "NPN"
+  ],
+  "result": {
+    "item": "zacs_ironhorse:telegraph_pole_top"
+  }
+}

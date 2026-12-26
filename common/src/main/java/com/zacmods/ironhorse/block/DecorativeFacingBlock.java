@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A purely decorative block that turns to face a direction when placed: benches,
  * lamps, clocks, platform edges and the like.
  */
-public class DecorativeFacingBlock extends Block {
+public class DecorativeFacingBlock extends ModBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
 	private final Map<Direction, VoxelShape> shapes;
@@ -48,7 +48,7 @@ public class DecorativeFacingBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return this.shapes.get(state.getValue(FACING));
 	}
 }

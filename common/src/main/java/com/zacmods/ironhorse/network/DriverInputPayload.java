@@ -1,26 +1,24 @@
 package com.zacmods.ironhorse.network;
 
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 import com.zacmods.ironhorse.IronHorse;
 
-/** Sent by the client while riding a locomotive whenever the driver's keys change. */
-public record DriverInputPayload(boolean forward, boolean back, boolean whistle) implements CustomPacketPayload {
-	public static final CustomPacketPayload.Type<DriverInputPayload> TYPE =
-			new CustomPacketPayload.Type<>(IronHorse.id("driver_input"));
+/**
+ * Sent from the client to the server while a player drives an engine: which of the driving keys
+ * are held. Each loader carries it on its own channel (see {@link com.zacmods.ironhorse.platform.Platform}).
+ */
+public record DriverInputPayload(boolean forward, boolean back, boolean whistle) {
+	public static final ResourceLocation ID = IronHorse.id("driver_input");
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, DriverInputPayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.BOOL, DriverInputPayload::forward,
-			ByteBufCodecs.BOOL, DriverInputPayload::back,
-			ByteBufCodecs.BOOL, DriverInputPayload::whistle,
-			DriverInputPayload::new
-	);
+	public void write(FriendlyByteBuf buf) {
+		buf.writeBoolean(this.forward);
+		buf.writeBoolean(this.back);
+		buf.writeBoolean(this.whistle);
+	}
 
-	@Override
-	public Type<? extends CustomPacketPayload> type() {
-		return TYPE;
+	public static DriverInputPayload read(FriendlyByteBuf buf) {
+		return new DriverInputPayload(buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
 	}
 }

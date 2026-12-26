@@ -29,7 +29,6 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.item.Item;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -246,7 +245,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 		};
 		BlockState state = this.painted(body.defaultBlockState());
 		return state.hasProperty(EngineBodyBlock.HEADLAMP)
-				? state.setValue(EngineBodyBlock.HEADLAMP, Math.clamp(this.entityData.get(DATA_HEADLAMP), 0, 2))
+				? state.setValue(EngineBodyBlock.HEADLAMP, Mth.clamp(this.entityData.get(DATA_HEADLAMP), 0, 2))
 				: state;
 	}
 
@@ -443,10 +442,10 @@ public class LocomotiveEntity extends PaintableMinecart {
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
-		builder.define(DATA_FRONT_YAW, Float.NaN);
-		builder.define(DATA_HEADLAMP, EngineBodyBlock.LAMP_OFF);
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_FRONT_YAW, Float.NaN);
+		this.entityData.define(DATA_HEADLAMP, EngineBodyBlock.LAMP_OFF);
 	}
 
 	/**
@@ -914,7 +913,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 	private boolean stepNotch(int delta, ServerPlayer driver) {
 		if (this.signalHold != null) {
 			// Held at a red signal: the driver sets the notch to move off with once it clears.
-			int resume = Math.clamp(this.resumeNotch + delta, MIN_NOTCH, MAX_NOTCH);
+			int resume = Mth.clamp(this.resumeNotch + delta, MIN_NOTCH, MAX_NOTCH);
 			if (resume == this.resumeNotch) {
 				return false;
 			}
@@ -923,7 +922,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 					SoundEvents.COMPARATOR_CLICK, SoundSource.NEUTRAL, 0.5F, 0.9F);
 			return true;
 		}
-		int next = Math.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
+		int next = Mth.clamp(this.notch + delta, MIN_NOTCH, MAX_NOTCH);
 		if (next == this.notch) {
 			return false;
 		}
@@ -1136,7 +1135,7 @@ public class LocomotiveEntity extends PaintableMinecart {
 			}
 
 			// Chuffs come faster as the engine picks up speed.
-			int interval = Math.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
+			int interval = Mth.clamp((int) Math.round(18.0 - speed * 35.0), 4, 18);
 			if (--this.chuffTimer <= 0) {
 				this.chuffTimer = interval;
 				float pitch = 0.9F + level.getRandom().nextFloat() * 0.2F;
@@ -1401,12 +1400,12 @@ public class LocomotiveEntity extends PaintableMinecart {
 	@Override
 	public void readAdditionalSaveData(CompoundTag input) {
 		super.readAdditionalSaveData(input);
-		this.fuel = Math.clamp(NbtCompat.getIntOr(input, "IronHorseFuel", 0), 0, this.kind.maxFuel);
+		this.fuel = Mth.clamp(NbtCompat.getIntOr(input, "IronHorseFuel", 0), 0, this.kind.maxFuel);
 		this.hasHeading = NbtCompat.getIntOr(input, "IronHorseHasHeading", 0) == 1;
 		this.headingX = NbtCompat.getIntOr(input, "IronHorseHeadingX", 0) / 10000.0;
 		this.headingZ = NbtCompat.getIntOr(input, "IronHorseHeadingZ", 10000) / 10000.0;
 		this.automatic = NbtCompat.getIntOr(input, "IronHorseAutomatic", 0) == 1;
-		this.cruiseNotch = Math.clamp(NbtCompat.getIntOr(input, "IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
+		this.cruiseNotch = Mth.clamp(NbtCompat.getIntOr(input, "IronHorseCruiseNotch", AUTO_CRUISE_NOTCH), MIN_NOTCH, MAX_NOTCH);
 		this.dwellTicks = Math.max(0, NbtCompat.getIntOr(input, "IronHorseDwell", 0));
 		this.reverseOnDeparture = NbtCompat.getIntOr(input, "IronHorseReverseOnDeparture", 0) == 1;
 	}

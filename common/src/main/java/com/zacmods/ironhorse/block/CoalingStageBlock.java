@@ -47,14 +47,14 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (!level.isClientSide()) {
 			level.scheduleTick(pos, this, INTERVAL);
 		}
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		level.scheduleTick(pos, this, INTERVAL);
 		level.updateNeighbourForOutputSignal(pos, this);
 		if (state.getValue(POWERED)) {
@@ -132,13 +132,13 @@ public class CoalingStageBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected boolean hasAnalogOutputSignal(BlockState state) {
+	public boolean hasAnalogOutputSignal(BlockState state) {
 		return true;
 	}
 
 	/** How full the engine under the chute is: 0 for none, 1 to 15 otherwise. */
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		LocomotiveEntity engine = engineUnderChute(level, pos, state);
 		if (engine == null) {
 			return 0;

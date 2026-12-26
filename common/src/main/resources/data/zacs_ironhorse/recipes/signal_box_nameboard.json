@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "D": {
+      "item": "minecraft:red_dye"
+    }
+  },
+  "pattern": [
+    "PPP",
+    " D "
+  ],
+  "result": {
+    "item": "zacs_ironhorse:signal_box_nameboard"
+  }
+}

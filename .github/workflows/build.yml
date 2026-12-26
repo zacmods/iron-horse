@@ -15,8 +15,11 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          java-version: '25'
-          distribution: 'microsoft'
+          # 17 for Minecraft 1.20.1 itself; 25 (listed last, so the default) runs Gradle.
+          java-version: |
+            17
+            25
+          distribution: 'temurin'
       - name: Cache Gradle downloads
         uses: gradle/actions/setup-gradle@v6
         with:
@@ -30,9 +33,9 @@ jobs:
           # Set in the repo settings, under Secrets and variables > Actions. Skipped when not set.
           PRIVATE_NAME: ${{ secrets.PRIVATE_NAME }}
         run: |
-          ls -la fabric/build/libs neoforge/build/libs
+          ls -la fabric/build/libs forge/build/libs
           fail=0
-          for L in fabric neoforge; do
+          for L in fabric forge; do
             JAR=$(ls $L/build/libs/iron-horse-$L-*.jar | grep -v sources | head -1)
             echo "==== $JAR"
             rm -rf jarcheck && mkdir -p jarcheck && (cd jarcheck && unzip -q -o "../$JAR")
@@ -40,18 +43,26 @@ jobs:
             if [ $L = fabric ]; then
               cat fabric.mod.json
               grep -q '"id": "zacs_ironhorse"' fabric.mod.json || { echo "FAIL mod id"; fail=1; }
-              grep -q '"version": "1.5.0+1.21.1"' fabric.mod.json || { echo "FAIL version"; fail=1; }
+              grep -q '"version": "1.5.0+1.20.1"' fabric.mod.json || { echo "FAIL version"; fail=1; }
               grep -q '"ZacMods"' fabric.mod.json || { echo "FAIL author"; fail=1; }
               [ -f META-INF/services/com.zacmods.ironhorse.platform.Platform ] && grep -q FabricPlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
-              if find . -path '*neoforge*' | grep -q .; then echo "FAIL NeoForge files in the Fabric jar"; fail=1; fi
+              if find . -path '*/forge/*' | grep -q .; then echo "FAIL Forge files in the Fabric jar"; fail=1; fi
+              grep -q '"minecraft": ">=1.20.1 <1.20.2"' fabric.mod.json || { echo "FAIL Minecraft range"; fail=1; }
             else
-              cat META-INF/neoforge.mods.toml
-              grep -q 'modId = "zacs_ironhorse"' META-INF/neoforge.mods.toml || { echo "FAIL mod id"; fail=1; }
-              grep -q 'version = "1.5.0+1.21.1"' META-INF/neoforge.mods.toml || { echo "FAIL version"; fail=1; }
-              grep -q 'authors = "ZacMods"' META-INF/neoforge.mods.toml || { echo "FAIL author"; fail=1; }
-              if grep -q '\${' META-INF/neoforge.mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
-              grep -q NeoForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
-              if [ -f fabric.mod.json ] || find . -path '*/fabric/*' | grep -q .; then echo "FAIL Fabric files in the NeoForge jar"; fail=1; fi
+              cat META-INF/mods.toml
+              grep -q 'modId = "zacs_ironhorse"' META-INF/mods.toml || { echo "FAIL mod id"; fail=1; }
+              grep -q 'version = "1.5.0+1.20.1"' META-INF/mods.toml || { echo "FAIL version"; fail=1; }
+              grep -q 'authors = "ZacMods"' META-INF/mods.toml || { echo "FAIL author"; fail=1; }
+              if grep -q '\${' META-INF/mods.toml; then echo "FAIL unfilled value in mods.toml"; fail=1; fi
+              grep -q ForgePlatform META-INF/services/com.zacmods.ironhorse.platform.Platform || { echo "FAIL platform"; fail=1; }
+              if [ -f fabric.mod.json ] || find . -path '*/fabric/*' | grep -q .; then echo "FAIL Fabric files in the Forge jar"; fail=1; fi
+              ls pack.mcmeta || fail=1
+              grep -q 'MixinConfigs: zacs_ironhorse.mixins.json' META-INF/MANIFEST.MF || { echo "FAIL mixin config not in the manifest"; fail=1; }
+              cat zacs_ironhorse.mixins.json
+              grep -q '"refmap": "zacs_ironhorse.refmap.json"' zacs_ironhorse.mixins.json && ls zacs_ironhorse.refmap.json || { echo "FAIL mixin refmap"; fail=1; }
+              # The real game runs on Minecraft's obfuscated names: the jar must have been remapped to them.
+              grep -q 'm_[0-9]*_' zacs_ironhorse.refmap.json || { echo "FAIL refmap has no obfuscated names"; fail=1; }
+              if unzip -p "../$JAR" com/zacmods/ironhorse/entity/LocomotiveEntity.class | grep -aq 'getDeltaMovement'; then echo "FAIL Forge jar was not remapped"; fail=1; fi
             fi
             ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
             if [ -n "$PRIVATE_NAME" ] && grep -rIilF -- "$PRIVATE_NAME" . >/dev/null; then echo "FAIL real name found"; fail=1; fi
@@ -70,4 +81,4 @@ jobs:
           name: iron-horse-jars
           path: |
             fabric/build/libs/
-            neoforge/build/libs/
+            forge/build/libs/

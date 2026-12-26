@@ -1,6 +1,5 @@
 package com.zacmods.ironhorse.block;
 
-import net.minecraft.world.ItemInteractionResult;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -75,14 +74,14 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		if (!level.isClientSide()) {
 			level.scheduleTick(pos, this, INTERVAL);
 		}
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		level.scheduleTick(pos, this, INTERVAL);
 		AbstractMinecart wagon = wagonUnderChute(level, pos, state);
 		updateComparators(level, pos, state, wagon);
@@ -193,7 +192,7 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
 			this.removed(state, serverLevel, pos);
 		}
@@ -277,13 +276,13 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 	}
 
 	@Override
-	protected boolean hasAnalogOutputSignal(BlockState state) {
+	public boolean hasAnalogOutputSignal(BlockState state) {
 		return true;
 	}
 
 	/** How full the wagon under the chute is, like a comparator reading a chest. */
 	@Override
-	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
 		return reading(wagonUnderChute(level, pos, state));
 	}
 

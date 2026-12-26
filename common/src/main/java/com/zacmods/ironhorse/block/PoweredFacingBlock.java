@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A lineside block with two looks, switched by redstone: railway signals (red / green),
  * crossing gates (arm up / down) and station stop boards (STOP / GO).
  */
-public class PoweredFacingBlock extends Block {
+public class PoweredFacingBlock extends ModBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
@@ -49,12 +49,12 @@ public class PoweredFacingBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return this.shapes.get(state.getValue(FACING));
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
 		if (level.isClientSide()) {
 			return;
 		}

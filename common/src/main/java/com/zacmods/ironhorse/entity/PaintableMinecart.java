@@ -23,9 +23,9 @@ public abstract class PaintableMinecart extends Minecart {
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
-		builder.define(DATA_PAINT, 0);
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_PAINT, 0);
 	}
 
 	/** 0 for the original livery, 1 to 16 for a dye colour. */
@@ -34,7 +34,7 @@ public abstract class PaintableMinecart extends Minecart {
 	}
 
 	public void setPaint(int paint) {
-		this.entityData.set(DATA_PAINT, Math.clamp(paint, 0, 16));
+		this.entityData.set(DATA_PAINT, Mth.clamp(paint, 0, 16));
 	}
 
 	/** Whether this vehicle's body takes paint (wagons for coal and logs don't). */
@@ -45,7 +45,7 @@ public abstract class PaintableMinecart extends Minecart {
 	/** The body in this vehicle's current paint. */
 	protected BlockState painted(BlockState body) {
 		return body.hasProperty(PaintableBodyBlock.PAINT)
-				? body.setValue(PaintableBodyBlock.PAINT, Math.clamp(this.getPaint(), 0, 16))
+				? body.setValue(PaintableBodyBlock.PAINT, Mth.clamp(this.getPaint(), 0, 16))
 				: body;
 	}
 

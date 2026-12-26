@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.block;
 
+import net.minecraft.world.Container;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
@@ -32,9 +34,12 @@ public class LuggageTrolleyBlock extends DecorativeFacingBlock implements Entity
 	}
 
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		// 1.21.1 block entities don't drop their own contents: the block does it here.
-		Containers.dropContentsOnDestroy(state, newState, level, pos);
+		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof Container contents) {
+			Containers.dropContents(level, pos, contents);
+			level.updateNeighbourForOutputSignal(pos, this);
+		}
 		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
 }

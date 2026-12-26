@@ -20,6 +20,7 @@ import com.zacmods.ironhorse.registry.ModBlockEntities;
 import com.zacmods.ironhorse.registry.ModBlocks;
 import com.zacmods.ironhorse.registry.ModEntities;
 import com.zacmods.ironhorse.registry.ModItems;
+import com.zacmods.ironhorse.registry.ModRecipes;
 import com.zacmods.ironhorse.registry.ModSounds;
 import com.zacmods.ironhorse.train.Couplings;
 import com.zacmods.ironhorse.train.GuideBook;
@@ -30,7 +31,7 @@ import com.zacmods.ironhorse.train.TrainInteractions;
 /**
  * Iron Horse: drivable steam locomotives, train couplings and railway decorations.
  *
- * <p>This is the part shared by the Fabric and NeoForge versions. Each loader calls
+ * <p>This is the part shared by the Fabric and Forge versions. Each loader calls
  * {@link #init()} once while the game registers its content, and passes its events to the
  * {@code on...} methods below.
  */
@@ -44,7 +45,7 @@ public final class IronHorse {
 	}
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	/** Registers every sound, block, item, vehicle, saved-data type, ticket and game rule. */
@@ -59,6 +60,7 @@ public final class IronHorse {
 		ModBlockEntities.init();
 		ModEntities.init();
 		ModItems.init();
+		ModRecipes.init();
 		ModAttachments.init();
 		TrainChunkLoading.init();
 		LOGGER.info("Iron Horse loaded on {}. All aboard!", Platform.INSTANCE.loaderName());

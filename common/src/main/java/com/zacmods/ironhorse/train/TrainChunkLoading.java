@@ -12,6 +12,7 @@ import net.minecraft.world.level.GameRules;
 
 
 import com.zacmods.ironhorse.entity.LocomotiveEntity;
+import com.zacmods.ironhorse.platform.Platform;
 import com.zacmods.ironhorse.registry.ModAttachments;
 
 /**
@@ -34,8 +35,8 @@ public final class TrainChunkLoading {
 			Comparator.comparingLong(ChunkPos::toLong), (int) TICKET_TICKS);
 
 	/** 1.21.1 game rules are named, not registered by id; the name matches the translation key. */
-	public static final GameRules.Key<GameRules.BooleanValue> KEEP_LOADED = GameRules.register(
-			"zacs_ironhorse.trains_keep_chunks_loaded", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+	public static final GameRules.Key<GameRules.BooleanValue> KEEP_LOADED = Platform.INSTANCE.booleanGameRule(
+			"zacs_ironhorse.trains_keep_chunks_loaded", GameRules.Category.UPDATES, true);
 
 	private TrainChunkLoading() {
 	}

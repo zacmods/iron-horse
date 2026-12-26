@@ -46,17 +46,17 @@ public class PointsLeverBlock extends PoweredFacingBlock {
 
 	// The lever is the power source; it doesn't react to redstone around it.
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
 			BlockPos fromPos, boolean movedByPiston) {
 	}
 
 	@Override
-	protected boolean isSignalSource(BlockState state) {
+	public boolean isSignalSource(BlockState state) {
 		return true;
 	}
 
 	@Override
-	protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+	public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
 		return state.getValue(POWERED) ? 15 : 0;
 	}
 

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * A square of platform canopy roof. Squares placed side by side join into one roof, with the
  * dagger-board valance hanging along every edge that has no more canopy beyond it.
  */
-public class PlatformCanopyBlock extends Block {
+public class PlatformCanopyBlock extends ModBlock {
 	/** True where that side is an open edge, so it gets a valance. */
 	public static final BooleanProperty NORTH = BooleanProperty.create("north");
 	public static final BooleanProperty EAST = BooleanProperty.create("east");
@@ -57,7 +57,7 @@ public class PlatformCanopyBlock extends Block {
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos,
+	public BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos,
 			BlockPos neighbourPos) {
 		if (side.getAxis().isHorizontal()) {
 			return state.setValue(edge(side), !neighbour.is(this));
@@ -66,7 +66,7 @@ public class PlatformCanopyBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return ROOF;
 	}
 }

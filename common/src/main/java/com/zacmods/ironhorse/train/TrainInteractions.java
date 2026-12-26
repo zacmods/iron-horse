@@ -1,5 +1,7 @@
 package com.zacmods.ironhorse.train;
 
+import com.zacmods.ironhorse.ItemCompat;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,7 +91,7 @@ public final class TrainInteractions {
 			return InteractionResult.SUCCESS;
 		}
 		if (engine.tryAddFuel(stack)) {
-			stack.consume(1, player);
+			ItemCompat.consume(stack, 1, player);
 			level.playSound(null, engine.getX(), engine.getY(), engine.getZ(),
 					SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.35F, 1.6F);
 		} else {
@@ -112,7 +114,7 @@ public final class TrainInteractions {
 		}
 		vehicle.setPaint(paint);
 		if (paint > 0) {
-			stack.consume(1, player);
+			ItemCompat.consume(stack, 1, player);
 			level.playSound(null, vehicle.getX(), vehicle.getY(), vehicle.getZ(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
 		} else {
 			level.playSound(null, vehicle.getX(), vehicle.getY(), vehicle.getZ(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.8F, 1.2F);

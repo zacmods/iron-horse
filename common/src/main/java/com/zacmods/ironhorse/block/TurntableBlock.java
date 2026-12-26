@@ -34,7 +34,7 @@ import com.zacmods.ironhorse.train.Couplings;
  * standing on it; sneak-click to turn it the other way. Turn an engine twice to send it back
  * the way it came, or once to switch it onto a line at right angles.
  */
-public class TurntableBlock extends Block {
+public class TurntableBlock extends ModBlock {
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	public TurntableBlock(Properties properties) {
@@ -65,7 +65,7 @@ public class TurntableBlock extends Block {
 
 	/** Turns on the rising edge of a redstone signal. */
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
 		if (level.isClientSide()) {
 			return;
 		}

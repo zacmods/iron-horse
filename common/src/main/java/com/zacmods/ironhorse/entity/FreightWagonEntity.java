@@ -43,9 +43,9 @@ public class FreightWagonEntity extends MinecartChest {
 	}
 
 	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder builder) {
-		super.defineSynchedData(builder);
-		builder.define(DATA_LOAD, 0);
+	protected void defineSynchedData() {
+		super.defineSynchedData();
+		this.entityData.define(DATA_LOAD, 0);
 	}
 
 	@Override
@@ -69,7 +69,7 @@ public class FreightWagonEntity extends MinecartChest {
 	/** 0 when empty, otherwise 1 to 4 by how full the wagon is (any goods at all show as 1). */
 	public static int loadLevel(Container container) {
 		float fill = fillFraction(container);
-		return fill <= 0.0F ? 0 : Math.clamp(Mth.ceil(fill * 4.0F), 1, 4);
+		return fill <= 0.0F ? 0 : Mth.clamp(Mth.ceil(fill * 4.0F), 1, 4);
 	}
 
 	/** How full a container is, 0 to 1, counting how full each stack is (as comparators do). */
@@ -109,7 +109,7 @@ public class FreightWagonEntity extends MinecartChest {
 
 	@Override
 	public BlockState getDefaultDisplayBlockState() {
-		return this.body().defaultBlockState().setValue(FreightBodyBlock.LOAD, Math.clamp(this.getLoad(), 0, 4));
+		return this.body().defaultBlockState().setValue(FreightBodyBlock.LOAD, Mth.clamp(this.getLoad(), 0, 4));
 	}
 
 	/** MinecartChest sits its chest higher; keep the plain minecart's offset. */

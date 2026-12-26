@@ -1,22 +1,24 @@
 package com.zacmods.ironhorse.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.zacmods.ironhorse.registry.ModBlockEntities;
 
-/** The luggage trolley's 9 slots. */
-public class LuggageTrolleyBlockEntity extends BaseContainerBlockEntity {
+/**
+ * The luggage trolley's 9 slots. On 1.20.1 vanilla's container block entity leaves the slot
+ * handling to each block, so this builds on the one chests and barrels use.
+ */
+public class LuggageTrolleyBlockEntity extends RandomizableContainerBlockEntity {
 	public static final int SIZE = 9;
 	private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
 
@@ -27,6 +29,16 @@ public class LuggageTrolleyBlockEntity extends BaseContainerBlockEntity {
 	@Override
 	public int getContainerSize() {
 		return SIZE;
+	}
+
+	@Override
+	public boolean isEmpty() {
+		for (ItemStack stack : this.items) {
+			if (!stack.isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override
@@ -50,15 +62,15 @@ public class LuggageTrolleyBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
+	public void load(CompoundTag tag) {
+		super.load(tag);
 		this.items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-		ContainerHelper.loadAllItems(tag, this.items, registries);
+		ContainerHelper.loadAllItems(tag, this.items);
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, this.items, registries);
+	protected void saveAdditional(CompoundTag tag) {
+		super.saveAdditional(tag);
+		ContainerHelper.saveAllItems(tag, this.items);
 	}
 }

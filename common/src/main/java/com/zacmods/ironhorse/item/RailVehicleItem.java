@@ -1,7 +1,8 @@
 package com.zacmods.ironhorse.item;
 
+import com.zacmods.ironhorse.ItemCompat;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -47,7 +48,7 @@ public class RailVehicleItem extends Item {
 			double lift = rail.getBlock() instanceof BaseRailBlock railBlock
 					&& rail.getValue(railBlock.getShapeProperty()).isAscending() ? 0.5 : 0.0;
 			vehicle.moveTo(pos.getX() + 0.5, pos.getY() + 0.0625 + lift, pos.getZ() + 0.5, 0.0F, 0.0F);
-			Component name = stack.get(DataComponents.CUSTOM_NAME);
+			Component name = ItemCompat.customName(stack);
 			if (name != null) {
 				vehicle.setCustomName(name);
 			}

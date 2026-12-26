@@ -1,9 +1,8 @@
 plugins {
-	id 'net.neoforged.moddev'
+	id 'net.neoforged.moddev.legacyforge'
 }
 
 repositories {
-	mavenCentral()
 	maven {
 		name = 'Fabric'
 		url = 'https://maven.fabricmc.net/'
@@ -11,12 +10,13 @@ repositories {
 	}
 }
 
-neoForge {
-	neoFormVersion = neo_form_version
+legacyForge {
+	// Plain Minecraft 1.20.1 with Mojang's names: no loader at all.
+	mcpVersion = mcp_version
 	accessTransformers.from(file('accesstransformer.cfg'))
 }
 
 dependencies {
-	// Both loaders ship Fabric's Mixin, so the shared code may use it.
+	// Both loaders ship Mixin, so the shared code may use it.
 	compileOnly 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'
 }

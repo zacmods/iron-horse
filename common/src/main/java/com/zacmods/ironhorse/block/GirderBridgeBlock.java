@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * sides. Place it looking along the line (the trusses run the way you face) and lay the rail on
  * top. Prop it up with bridge piers, or leave it spanning the gap.
  */
-public class GirderBridgeBlock extends Block {
+public class GirderBridgeBlock extends ModBlock {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
 
 	public GirderBridgeBlock(Properties properties) {

@@ -2,11 +2,10 @@ package com.zacmods.ironhorse.fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -20,9 +19,11 @@ public class IronHorseFabric implements ModInitializer {
 	public void onInitialize() {
 		IronHorse.init();
 
-		PayloadTypeRegistry.playC2S().register(DriverInputPayload.TYPE, DriverInputPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(DriverInputPayload.TYPE,
-				(payload, context) -> ModNetworking.handleDriverInput(context.player(), payload));
+		// The message is read on the network thread, then handled on the server thread.
+		ServerPlayNetworking.registerGlobalReceiver(DriverInputPayload.ID, (server, player, handler, buf, sender) -> {
+			DriverInputPayload payload = DriverInputPayload.read(buf);
+			server.execute(() -> ModNetworking.handleDriverInput(player, payload));
+		});
 
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> IronHorse.onUseEntity(player, level, hand, entity));
 		UseBlockCallback.EVENT.register(IronHorse::onUseBlock);

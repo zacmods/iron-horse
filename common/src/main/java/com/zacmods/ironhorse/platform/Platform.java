@@ -4,13 +4,15 @@ import java.util.ServiceLoader;
 
 import com.mojang.serialization.Codec;
 
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+
+import com.zacmods.ironhorse.network.DriverInputPayload;
 
 /**
- * The few things Fabric and NeoForge do differently. Each loader's part of the mod supplies one
+ * The few things Fabric and Forge do differently. Each loader's part of the mod supplies one
  * of these (listed in META-INF/services), and the shared code goes through {@link #INSTANCE}.
  */
 public interface Platform {
@@ -18,7 +20,7 @@ public interface Platform {
 			.findFirst()
 			.orElseThrow(() -> new IllegalStateException("No Iron Horse platform found"));
 
-	/** "Fabric" or "NeoForge". */
+	/** "Fabric" or "Forge". */
 	String loaderName();
 
 	/** Creates saved data under {@code id}, written with {@code codec}. Call while the mod registers its content. */
@@ -28,14 +30,20 @@ public interface Platform {
 	CreativeModeTab.Builder creativeTab();
 
 	/**
-	 * How long a furnace burns one of the stack (0 if it isn't fuel). On 1.21.1 each loader keeps
-	 * its own fuel list (Fabric's FuelRegistry, NeoForge's furnace fuel data map).
+	 * How long a furnace burns one of the stack (0 if it isn't fuel). On 1.20.1 each loader keeps
+	 * its own fuel list (Fabric's FuelRegistry, Forge's burn times).
 	 */
 	int burnTime(ItemStack stack);
 
-	/** Client only: whether the server understands this message. */
-	boolean canSendToServer(CustomPacketPayload.Type<?> type);
+	/**
+	 * Registers a true/false game rule. 1.20.1 keeps vanilla's registration method private:
+	 * Fabric API has its own, and Forge opens vanilla's.
+	 */
+	GameRules.Key<GameRules.BooleanValue> booleanGameRule(String name, GameRules.Category category, boolean defaultValue);
 
-	/** Client only: sends a message to the server. */
-	void sendToServer(CustomPacketPayload payload);
+	/** Whether the server the client is connected to has Iron Horse's channel (client only). */
+	boolean canSendDriverInput();
+
+	/** Sends the driver's keys to the server (client only). */
+	void sendDriverInput(DriverInputPayload payload);
 }

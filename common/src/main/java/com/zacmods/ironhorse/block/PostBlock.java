@@ -8,7 +8,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A plain upright block with a fixed shape, such as a length of telegraph pole. */
-public class PostBlock extends Block {
+public class PostBlock extends ModBlock {
 	private final VoxelShape shape;
 
 	public PostBlock(Properties properties, VoxelShape shape) {
@@ -17,7 +17,7 @@ public class PostBlock extends Block {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return this.shape;
 	}
 }

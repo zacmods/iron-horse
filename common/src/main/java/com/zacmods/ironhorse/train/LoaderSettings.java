@@ -117,7 +117,7 @@ public final class LoaderSettings {
 		String id = BuiltInRegistries.ITEM.getKey(settings.filter()).toString();
 		var server = level.getServer();
 		String command = String.format(Locale.ROOT,
-				"summon minecraft:item_display %.3f %.3f %.3f {Tags:[\"%s\"],billboard:\"vertical\",item:{id:\"%s\",count:1},"
+				"summon minecraft:item_display %.3f %.3f %.3f {Tags:[\"%s\"],billboard:\"vertical\",item:{id:\"%s\",Count:1b},"
 						+ "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f]}}",
 				pos.getX() + 0.5, pos.getY() + 2.3, pos.getZ() + 0.5, TAG, id);
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withSuppressedOutput(), command);
