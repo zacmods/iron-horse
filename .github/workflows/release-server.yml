@@ -1,0 +1,89 @@
+# Installs real dedicated servers (not the development setup), puts the finished jars from this build
+# in their mods folder and runs the same scenario as the dedicated-server test. Covers Fabric (newest
+# and oldest supported Loader and Fabric API), Forge (oldest supported and newest 47.x) and NeoForge
+# for 1.20.1, which loads the Forge jar.
+name: release jars on real servers
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/**']
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: chmod +x ./gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: |
+            fabric/build/libs/
+            forge/build/libs/
+
+  server:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: 'fabric newest', loader: fabric, version: '0.16.14', api: '0.92.6+1.20.1'}
+          - {name: 'fabric oldest', loader: fabric, version: 'oldest', api: '0.92.0+1.20.1'}
+          - {name: 'forge 47.1.3', loader: forge, version: '1.20.1-47.1.3', maven: 'https://maven.minecraftforge.net/net/minecraftforge/forge'}
+          - {name: 'forge 47.4.32', loader: forge, version: '1.20.1-47.4.32', maven: 'https://maven.minecraftforge.net/net/minecraftforge/forge'}
+          - {name: 'neoforge 47.1.106', loader: forge, version: '1.20.1-47.1.106', maven: 'https://maven.neoforged.net/releases/net/neoforged/forge'}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/download-artifact@v7
+        with:
+          name: jars
+          path: jars
+      - name: Install the server
+        run: |
+          set -e
+          mkdir -p srv/mods && cd srv
+          if [ "${{ matrix.loader }}" = fabric ]; then
+            API="${{ matrix.api }}"
+            curl -sSLf -o "mods/fabric-api-$API.jar" "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$API/fabric-api-$API.jar"
+            LOADER="${{ matrix.version }}"
+            if [ "$LOADER" = oldest ]; then
+              # the oldest Loader both Iron Horse and this Fabric API accept
+              OURS=$(unzip -p ../jars/fabric/build/libs/iron-horse-fabric-*[0-9].jar fabric.mod.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["depends"]["fabricloader"].lstrip(">="))')
+              THEIRS=$(unzip -p "mods/fabric-api-$API.jar" fabric.mod.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["depends"]["fabricloader"].lstrip(">="))')
+              LOADER=$(printf '%s\n%s\n' "$OURS" "$THEIRS" | sort -V | tail -1)
+              echo "Iron Horse needs Loader $OURS, Fabric API $API needs $THEIRS: using $LOADER"
+            fi
+            INSTALLER=$(curl -sSL https://meta.fabricmc.net/v2/versions/installer | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["version"])')
+            curl -sSLf -o fabric-server.jar "https://meta.fabricmc.net/v2/versions/loader/1.20.1/$LOADER/$INSTALLER/server/jar"
+            cp ../jars/fabric/build/libs/iron-horse-fabric-*[0-9].jar mods/
+            echo "java -Xmx2G -jar fabric-server.jar nogui" > start.txt
+          else
+            V="${{ matrix.version }}"
+            curl -sSLf -o installer.jar "${{ matrix.maven }}/$V/forge-$V-installer.jar"
+            java -jar installer.jar --installServer > install.log 2>&1 || { tail -40 install.log; exit 1; }
+            echo "-Xmx2G" >> user_jvm_args.txt
+            cp ../jars/forge/build/libs/iron-horse-forge-*[0-9].jar mods/
+            echo "./run.sh nogui" > start.txt
+          fi
+          ls mods
+      - name: Run the server
+        working-directory: srv
+        run: GAME_DIR=. ../tools/ci/server_test.sh $(cat start.txt)
+      - name: Check the log
+        if: always()
+        working-directory: srv
+        run: ../tools/ci/server_check.sh
