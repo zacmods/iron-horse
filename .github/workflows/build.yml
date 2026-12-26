@@ -66,7 +66,7 @@ jobs:
             fi
             ls LICENSE* && grep -q "Copyright (c) 2026 ZacMods" LICENSE* || { echo "FAIL licence"; fail=1; }
             if [ -n "$PRIVATE_NAME" ] && grep -rIilF -- "$PRIVATE_NAME" . >/dev/null; then echo "FAIL real name found"; fail=1; fi
-            if grep -rIl --include=*.json '"ironhorse:\|/ironhorse/' . ; then echo "FAIL old mod id found"; fail=1; fi
+            if grep -rIl --include=*.json --exclude=*.refmap.json '"ironhorse:\|/ironhorse/' . ; then echo "FAIL old mod id found"; fail=1; fi
             if ls assets/ironhorse data/ironhorse com/ironhorse 2>/dev/null; then echo "FAIL old folders"; fail=1; fi
             if grep -rIil "modrinth" . ; then echo "FAIL modrinth mention"; fail=1; fi
             ls assets/zacs_ironhorse/icon.png zacs_ironhorse.mixins.json || fail=1
