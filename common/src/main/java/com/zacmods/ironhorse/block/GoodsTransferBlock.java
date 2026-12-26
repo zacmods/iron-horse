@@ -28,8 +28,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -159,6 +161,13 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 		if (stack.isEmpty()) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
+		Direction face = hitResult.getDirection();
+		if ((face == Direction.UP || face == state.getValue(FACING).getOpposite())
+				&& stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof EntityBlock) {
+			// A chest, barrel or hopper clicked onto the top or back of the gantry: that is where
+			// its store goes, so put it there rather than making it the chute's filter.
+			return InteractionResult.PASS;
+		}
 		if (level instanceof ServerLevel server) {
 			LoaderSettings.Settings old = LoaderSettings.get(level, pos);
 			LoaderSettings.set(server, pos, new LoaderSettings.Settings(stack.getItem(), old.hold()));
@@ -202,19 +211,34 @@ public class GoodsTransferBlock extends PoweredFacingBlock {
 
 	/** The stopped wagon with an inventory nearest the point under the chute, if any. */
 	public static AbstractMinecart wagonUnderChute(Level level, BlockPos pos, BlockState state) {
-		return stoppedUnder(level, pos.relative(state.getValue(FACING)), AbstractMinecart.class, cart -> cart instanceof Container);
+		Direction facing = state.getValue(FACING);
+		return stoppedUnder(level, pos.relative(facing), facing, AbstractMinecart.class, cart -> cart instanceof Container);
 	}
 
 	/**
-	 * The stopped cart of the given kind nearest the middle of the track block {@code track}
-	 * (within about a block and a half along the line), if any. Shared by every lineside block
-	 * that works on a train standing next to it.
+	 * How far a cart may stand out from the middle of the track block, across the line: room for
+	 * a curve, but less than the block to the next track.
 	 */
-	public static <T extends AbstractMinecart> T stoppedUnder(Level level, BlockPos track, Class<T> type, Predicate<T> filter) {
+	private static final double MAX_OFF_LINE = 0.8;
+
+	/**
+	 * The stopped cart of the given kind nearest the middle of the track block {@code track}
+	 * (within about a block and a half along the line), if any. {@code facing} points from the
+	 * lineside block to that track block. Shared by every lineside block that works on a train
+	 * standing next to it.
+	 */
+	public static <T extends AbstractMinecart> T stoppedUnder(Level level, BlockPos track, Direction facing, Class<T> type, Predicate<T> filter) {
 		Vec3 centre = Vec3.atBottomCenterOf(track);
 		AABB box = new AABB(track).inflate(1.0, 0.75, 1.0);
 		List<T> carts = level.getEntitiesOfClass(type, box, cart -> {
 			if (!cart.isAlive() || !filter.test(cart)) {
+				return false;
+			}
+			// The block stands beside the line facing the track block, so the track runs across
+			// that way. The box reaches a block further out too, which on a double track is the
+			// other line: a cart there stands a whole block out, and belongs to that line.
+			double out = (cart.getX() - centre.x) * facing.getStepX() + (cart.getZ() - centre.z) * facing.getStepZ();
+			if (Math.abs(out) > MAX_OFF_LINE) {
 				return false;
 			}
 			Vec3 v = cart.getDeltaMovement();
