@@ -11,6 +11,12 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: |
           set +e
+          echo "== bisect neoforge getExistingDataOrNull"
+          VERS=$(curl -sSL https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml | grep -oE '<version>21\.1\.[0-9]+</version>' | sed -E 's#</?version>##g' | sort -t. -k3 -n)
+          arr=($VERS); lo=0; hi=$((${#arr[@]}-1))
+          has(){ curl -sSL -o n.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$1/neoforge-$1-universal.jar"; javap -cp n.jar net.neoforged.neoforge.attachment.IAttachmentHolder 2>/dev/null | grep -q getExistingDataOrNull; }
+          while [ $lo -lt $hi ]; do mid=$(( (lo+hi)/2 )); if has ${arr[$mid]}; then hi=$mid; else lo=$((mid+1)); fi; echo "  tried ${arr[$mid]} -> lo=${arr[$lo]} hi=${arr[$hi]}"; done
+          echo "FIRST_WITH_METHOD=${arr[$lo]}"
           md(){ curl -sSL "$1" | grep -oE '<version>[^<]+</version>' | sed -E 's#</?version>##g'; }
           jp(){ jar=$1; shift; for c in "$@"; do echo "---- $c"; javap -cp "$jar" "$c" 2>&1 | head -60; done; }
           curl -sSL -o mdg.jar https://maven.neoforged.net/releases/net/neoforged/moddev-gradle/2.0.151/moddev-gradle-2.0.151.jar
