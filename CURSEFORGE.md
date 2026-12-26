@@ -11,11 +11,11 @@
 | Logo | `docs/curseforge-logo.png` (512×512) |
 | License | MIT |
 | Distribution | Allow |
-| Game version | 1.21.1 only (the other Minecraft versions are separate files, each from its own branch) |
-| Mod loader | Fabric for the Fabric file, NeoForge for the NeoForge file (two files on the same project) |
-| Java | 21 |
+| Game version | 1.20.1 only (the other Minecraft versions are separate files, each from its own branch) |
+| Mod loader | Fabric for the Fabric file; Forge and NeoForge for the Forge file (two files on the same project) |
+| Java | 17 |
 | Environment | Client and Server (both needed) |
-| Relations | Fabric file: Fabric API, Required Dependency. NeoForge file: none |
+| Relations | Fabric file: Fabric API, Required Dependency. Forge file: none |
 | Gallery | the images in `docs/screenshots` |
 
 ## Summary
@@ -73,16 +73,17 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Requirements
 - **Fabric:** Fabric Loader and [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
-- **NeoForge:** NeoForge 21.1 for Minecraft 1.21.1 (nothing else needed)
-- Minecraft 1.21.1, Java 21
+- **Forge:** Forge 47.1 or newer for Minecraft 1.20.1 (nothing else needed)
+- **NeoForge:** the Forge file runs on NeoForge for 1.20.1 too
+- Minecraft 1.20.1, Java 17
 - Install on both the client and the server.
 ```
 
 ## Changelog
 
-### 1.5.0 for Minecraft 1.21.1
-- The first version for Minecraft 1.21.1, with everything in 1.5.0 (below): the same blocks, trains and features as the newer versions.
-- Worlds made with it can be opened on newer 1.21 versions of Iron Horse and keep their trains, couplings and station names.
+### 1.5.0 for Minecraft 1.20.1
+- The first version for Minecraft 1.20.1, with everything in 1.5.0 (below): the same blocks, trains and features as the newer versions.
+- One file for Forge, which also runs on NeoForge for 1.20.1, and one for Fabric.
 - The game rule is `zacs_ironhorse.trains_keep_chunks_loaded`.
 
 ### 1.5.0

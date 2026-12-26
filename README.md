@@ -2,8 +2,9 @@
 
 By **ZacMods**. Drivable steam, diesel and electric trains for vanilla rails: coupled coaches and
 freight, signals, stations, automatic running, and an in-game Railway Guide.
-For **Minecraft 1.21.1** (this is the 1.21.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **NeoForge** 21.1. Java 21. MIT licensed.
-The other Minecraft versions live on the `26.3`, `feature/26.2-1.4.0`, `feature/26.1-1.4.0`, `1.21.11`, `1.21.10`, `1.21.8` and `1.21.5` branches.
+For **Minecraft 1.20.1** (this is the 1.20.1 branch; `main` is 26.4), on **Fabric** (with Fabric API) or **Forge** 47.
+The Forge file also runs on **NeoForge** for 1.20.1. Java 17. MIT licensed.
+The other Minecraft versions live on the `26.3`, `feature/26.2-1.4.0`, `feature/26.1-1.4.0`, `1.21.11`, `1.21.10`, `1.21.8`, `1.21.5` and `1.21.1` branches.
 
 ![A train at the station platform](docs/screenshots/train-at-platform.jpg)
 
@@ -16,7 +17,7 @@ The other Minecraft versions live on the `26.3`, `feature/26.2-1.4.0`, `feature/
 | ![Diesel, electric and the new coaches](docs/screenshots/new-rolling-stock.jpg) | ![Engines and coaches repainted with dye](docs/screenshots/painted-stock.jpg) |
 | ![Girder bridge, pier and tunnel portal](docs/screenshots/bridge-and-tunnel.jpg) | ![Departure board: next train due in 5 seconds](docs/screenshots/departure-board.jpg) |
 
-*Screenshots from the automated in-game test.*
+*Screenshots from the automated in-game test (taken on a newer Minecraft version).*
 
 ## What it adds
 
@@ -143,7 +144,7 @@ things moving in the middle 5 x 5), so a train keeps working its line when nobod
 automatic trains pick up again after the world is reloaded. Turn it off with
 `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
 
-A 1.21.1 dedicated server keeps running with nobody online (the `pause-when-empty-seconds`
+A 1.20.1 dedicated server keeps running with nobody online (the `pause-when-empty-seconds`
 setting only arrived in 1.21.2), so automatic trains keep working their lines then too.
 
 Right-click it with the clock again to switch it off. If you're riding it, pressing W or S takes
@@ -313,86 +314,88 @@ of the road. Finish each end of the line with a buffer stop.
 builds on every push. Open the run under the **Actions** tab and download the `iron-horse-jars`
 artifact. It holds both versions (ignore the `-sources` files):
 
-- `fabric/build/libs/iron-horse-fabric-1.5.0+1.21.1.jar` for Fabric
-- `neoforge/build/libs/iron-horse-neoforge-1.5.0+1.21.1.jar` for NeoForge
+- `fabric/build/libs/iron-horse-fabric-1.5.0+1.20.1.jar` for Fabric
+- `forge/build/libs/iron-horse-forge-1.5.0+1.20.1.jar` for Forge and for NeoForge 1.20.1
 
-**Locally:** install a Java 25 JDK, then run `./gradlew build` (Windows: `gradlew.bat build`). The build tools need
-Java 25, but the mod itself is compiled for Java 21, which is what Minecraft 1.21.1 runs on.
-`./gradlew :fabric:runClient` or `./gradlew :neoforge:runClient` launches a test game with the mod loaded.
+**Locally:** install JDK 25 and JDK 17, then run `./gradlew build` (Windows: `gradlew.bat build`). The build
+tools run on Java 25; the mod and the test game use Java 17, which is what Minecraft 1.20.1 runs on.
+`./gradlew :fabric:runClient` or `./gradlew :forge:runClient` launches a test game with the mod loaded.
 
-### About the 1.21.1 version
+### About the 1.20.1 version
 
-This branch is the `1.21.11` branch moved back to Minecraft 1.21.1, which a lot of modpacks still use.
-What changed:
+This branch is the `1.21.1` branch moved back to Minecraft 1.20.1, which a lot of modpacks still use.
+It has every block, train and feature of 1.5.0. What changed:
 
-- **Build:** Fabric API 0.116 and NeoForge 21.1. As on 1.21.11, Fabric uses the remapping Loom plugin
-  with Mojang's names. The jspecify nullness annotations come from Maven Central, as 1.21.1 doesn't ship them.
-- **Drawing engines:** 1.21.1's minecart renderer has no render state, so `RailVehicleRenderer`
-  overrides `render()` for engines (other rail vehicles are left to vanilla) and does the same
-  front-first choice there.
-- **Placing rolling stock:** 1.21.1's minecart item can only make vanilla minecarts, so trains are
-  placed with the mod's own `RailVehicleItem`.
-- **Saving:** entities and the luggage trolley save to NBT (`CompoundTag`) rather than
-  `ValueInput`/`ValueOutput`.
-- **Blocks:** the 1.21.1 forms of `neighborChanged`, `updateShape`, `useItemOn` (which returns an
-  `ItemInteractionResult`), `onRemove` (in place of `affectNeighborsAfterRemoval`; the luggage
-  trolley drops its contents there) and the comparator output.
-- **Fuel:** each loader's own fuel list (Fabric's `FuelRegistry`, NeoForge's burn times), through `Platform.burnTime`.
-- **Chunk loading:** a 1.21.1 region ticket. A level with no players stops moving entities after
-  15 seconds on 1.21.1, so a running train also tells the level someone is there.
-- **Game rule:** 1.21.1 game rules have names, not ids: `/gamerule zacs_ironhorse.trains_keep_chunks_loaded false`.
-- **Station name signs:** a text display's text is a JSON string on 1.21.1, and its alignment is given
-  (1.21.1 logs an error for a text display without one).
-- **Container wagons** (tender, freight) are built on vanilla's `MinecartChest`: 1.21.1 declares
-  `getDropItem` package-private, so a minecart class outside vanilla can't provide it itself.
-- **Resources:** `tools/assetgen/to_1_21_1.py` converts the generated files: item models in
-  `models/item` (1.21.1 has no `items/` folder), recipe ingredients as `{"item": ...}` objects,
-  `chain` for `iron_chain`, and the guide's pages as JSON strings. Run it after the generators.
-- **Upgrading a world:** NeoForge changed how it stores a mod's extra data in 1.21.6. This version saves in
-  the newer shape, so couplings, station names, lever links, loader settings and automatic trains survive.
-  `.github/workflows/upgrade.yml` checks it: a 1.21.1 world is opened on 1.21.5, 1.21.8, 1.21.10 and 1.21.11.
-- **Testing:** Fabric's client game test framework only exists from 1.21.4, so the Fabric in-game test
-  (`fabric/src/gametest`) isn't built on this branch. The NeoForge client test and the dedicated-server
-  test still run. The server test ignores 1.21.1's "No data fixer registered" lines, which vanilla only
-  logs when it runs from a development setup.
+- **Loaders:** Fabric (Loader 0.15.6 or newer, Fabric API 0.92.0 or newer) and Forge (47.1 or newer).
+  NeoForge for 1.20.1 is a copy of Forge 47.1 that still loads as "forge", so the Forge jar runs on it
+  unchanged; the jar is built against Forge 47.1.3, from before the two split. The `forge/` module is
+  built with ModDevGradle's legacy plugin. Forge 1.20.1 runs on Minecraft's obfuscated names, so the
+  jar is remapped to them and the mixin ships with a refmap (`zacs_ironhorse.refmap.json`).
+- **Java 17**, which rules out a few newer methods (`Math.clamp` became `Mth.clamp`).
+- **Registering:** Forge 1.20.1 refuses vanilla's `Registry.register` for the registries it manages, so
+  the shared code registers everything through `Platform.register`.
+- **Blocks:** 1.20.1 has a single `use` method for right-clicks. `block/ModBlock` turns it into the newer
+  `useItemOn` / `useWithoutItem` pair (`block/ItemInteractionResult` stands in for the newer type), so the
+  blocks' own code is unchanged. 1.20.1's block methods are public, and `playerWillDestroy` returns nothing.
+- **Items:** names and the Railway Guide's pages are NBT on 1.20.1 (`ItemCompat` hides the difference),
+  and there's no `ItemStack.consume`.
+- **Railway Guide recipe:** a 1.20.1 recipe can't carry a book's pages in its result, so "book + rail" is
+  the mod's own recipe type (`train/GuideBookRecipe`, `zacs_ironhorse:railway_guide`). Being a special
+  recipe, it doesn't show in the recipe book; the guide lists it.
+- **Synced entity data** is defined on the entity itself, and the luggage trolley's slots build on
+  vanilla's `RandomizableContainerBlockEntity`.
+- **Networking:** no payload types on 1.20.1. The driver's keys are a plain record written to a buffer:
+  Fabric API's channel on Fabric, a `SimpleChannel` on Forge. Both are optional, so a player with the mod
+  can still join a server without it.
+- **Saved data:** Fabric uses Fabric API's data attachments (included in Fabric API for 1.20.1). Forge has
+  none, so as on the newer Forge versions the mod keeps its data in one capability on minecarts and levels;
+  what belongs to a chunk is kept by its level under the chunk's position.
+- **Game rule:** 1.20.1 keeps vanilla's registration method private, so Fabric uses Fabric API's game rule
+  registry and Forge the method Forge opens. The rule is `zacs_ironhorse.trains_keep_chunks_loaded`.
+- **Resources:** `tools/assetgen/to_1_20_1.py` converts the generated files: it makes the 1.21.1 changes,
+  then gives the data folders their older plural names (`recipes`, `loot_tables`, `tags/blocks`), names
+  recipe results with `item`, and turns the guide recipe into the mod's own type. Run it after the generators.
+  The goods loader's floating item uses 1.20.1's item NBT (`Count:1b`). The Forge jar has a `pack.mcmeta`.
+- **Moving a world** from this version to the 1.21.1 version isn't tested. From Forge to NeoForge 1.21.1
+  the mod's extra data (couplings, station names, lever links, loader settings) is stored differently,
+  so it won't carry over.
+- **Testing:** there is no Fabric in-game test framework on 1.20.1. `.github/workflows/client.yml` runs the
+  real client for both loaders instead: it opens a world with a small railway, boards an engine with the
+  mouse, drives it with the keyboard and checks it pulled its coach (`tools/ci/client_test.sh`; the
+  screenshots are attached to the run). The dedicated-server test runs the dev setup for both loaders,
+  and `.github/workflows/release-server.yml` puts the finished jars on real servers: Fabric (newest, and
+  the oldest Loader and Fabric API the mod accepts), Forge 47.1.3 and 47.4.32, and NeoForge 47.1.106.
 
 ### Project layout
 
 - `common/` holds the whole mod: blocks, trains, textures, the guide. It is compiled against plain
   Minecraft, so it can't use anything that only one loader has.
-- `fabric/` and `neoforge/` each hold a small layer that starts the mod on that loader and passes its
+- `fabric/` and `forge/` each hold a small layer that starts the mod on that loader and passes its
   events on to `common`. The few things the loaders do differently (saved data on chunks and carts,
-  the creative tab, client-to-server messages) go through `common/.../platform/Platform.java`.
+  the creative tab, registering, the game rule, client-to-server messages) go through
+  `common/.../platform/Platform.java`.
 
 ## Publishing on CurseForge
 
 The page text (summary, description, changelog and form settings) is in `CURSEFORGE.md`.
 Upload both jars from the latest **build** run (artifact `iron-horse-jars`) as separate files of
 the same project: the Fabric one tagged **Fabric** (Fabric API is a required dependency), the
-NeoForge one tagged **NeoForge**. The icon is `common/src/main/resources/assets/zacs_ironhorse/icon.png`
+Forge one tagged **Forge** and **NeoForge**. The icon is `common/src/main/resources/assets/zacs_ironhorse/icon.png`
 and the gallery images are in `docs/screenshots`.
 
-## Automated in-game test
+## Automated tests
 
-`fabric/src/gametest` holds a Fabric client game test that starts the real game, builds a small railway,
-couples a five-car train, drives it with real key presses and takes screenshots. It checks that:
+- **client test** (`.github/workflows/client.yml`, `tools/ci/client_test.sh`): the real Fabric and Forge
+  clients open a world with a small railway, board an engine, drive it and take screenshots; the saved
+  world must show the engine moved and pulled its coach.
+- **dedicated server** (`.github/workflows/server.yml`, `tools/ci/server_test.sh`): a server for each
+  loader, from the dev setup: every block and vehicle, trains running, telegraph wires and station
+  signs, a train running with nobody online, and carrying on after a restart.
+- **release jars on real servers** (`.github/workflows/release-server.yml`): the same scenario on
+  installed servers with the finished jars: Fabric, Forge 47.1.3 and 47.4.32, and NeoForge 47.1.106.
 
-- every mixin applies;
-- the train spawns, couples, and stays coupled while moving;
-- the throttle drives it, and it stops at a station stop board;
-- riders sit at vanilla minecart height in every vehicle, and the driver gets the cab view in first person.
-
-It runs on GitHub Actions on pull requests, on pushes to the `gametest` branch, and from the Actions
-tab (**in-game test**, then **Run workflow**). Results print in the log with an `IRONHORSE-TEST`
-prefix, and the screenshots are attached to the run. Locally: `./gradlew :fabric:runClientGameTest`.
-
-The NeoForge version has a shorter check, `neoforge/src/clienttest`: it makes a world, sets out every
-vehicle and checks Iron Horse draws them, checks the guide, creative tab and coupling data, and
-drives an engine with real key presses. Run it from the Actions tab (**neoforge client test**), or
-locally with `./gradlew :neoforge:runClientTest`. Results print with an `IRONHORSE-NEO` prefix.
-
-The **dedicated server** workflow runs a real server for both loaders: every block and vehicle, a
-train running with nobody online, and carrying on after a restart.
+The client and real-server tests run on pushes to this branch; all three can be started from the
+Actions tab.
 
 ## Regenerating the art
 
@@ -408,7 +411,7 @@ python3 structures.py ../.. && python3 lineside.py ../.. && python3 station.py .
 python3 sounds.py ../../common/src/main/resources/assets/zacs_ironhorse/sounds
 ```
 
-On this branch, finish with `python3 to_1_21_1.py ../..` to convert the files for Minecraft 1.21.1.
+On this branch, finish with `python3 to_1_20_1.py ../..` to convert the files for Minecraft 1.20.1.
 
 `preview.py` renders block models to PNG without starting the game.
 
@@ -442,12 +445,12 @@ common/src/main/java/com/zacmods/ironhorse/
   network/                    driver key input, client to server
   registry/                   blocks, items, entity, sounds, data attachment
   client/IronHorseClient      renderers, cab view, key forwarding
-  platform/                   the few things Fabric and NeoForge do differently
+  platform/                   the few things Fabric and Forge do differently
 common/src/main/resources/                              art, data, mixin config
 fabric/src/main/java/.../fabric/                        starts the mod on Fabric (fabric.mod.json)
-fabric/src/gametest/                                    automated in-game test (Fabric)
-neoforge/src/main/java/.../neoforge/                    starts the mod on NeoForge (neoforge.mods.toml)
-neoforge/src/clienttest/                                client check for NeoForge
+fabric/src/gametest/                                    in-game test for newer versions (not built on 1.20.1)
+forge/src/main/java/.../forge/                          starts the mod on Forge (META-INF/mods.toml)
+tools/ci/                                               scripts for the client and server tests
 tools/assetgen/                                         scripts that generate the art and data
 common/src/main/resources/assets/zacs_ironhorse/             models, textures, sounds, lang
 common/src/main/resources/data/                         recipes, loot tables, tags

@@ -21,6 +21,10 @@ legacyForge {
 		client {
 			client()
 			gameDirectory = file('run/client')
+			// -PquickPlay=NAME opens that saved world straight away (used by tools/ci/client_test.sh)
+			if (project.hasProperty('quickPlay')) {
+				programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+			}
 		}
 		server {
 			server()

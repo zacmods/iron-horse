@@ -59,7 +59,11 @@ rm -rf $CLIENT_DIR/saves/railway; cp -r $RUN/world $CLIENT_DIR/saves/railway
 
 printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nnarrator:0\nrenderDistance:6\nrawMouseInput:false\nfullscreen:false\nmenuBackgroundBlurriness:0\nsoundCategory_master:0.0\n' > $CLIENT_DIR/options.txt
 openbox & 
-timeout 20m ./gradlew :$LOADER:runClient --args="--quickPlaySingleplayer railway" > client.log 2>&1 &
+if [ "$LOADER" = fabric ]; then
+	timeout 20m ./gradlew :fabric:runClient --args="--quickPlaySingleplayer railway" > client.log 2>&1 &
+else
+	timeout 20m ./gradlew :forge:runClient -PquickPlay=railway > client.log 2>&1 &
+fi
 PID=$!
 for _ in $(seq 1 100); do
 	grep -q "joined the game" client.log && break; kill -0 $PID 2>/dev/null || break; sleep 6
@@ -74,7 +78,12 @@ done
 grep -q "joined the game" client.log || { import -window root shots/00_not_joined.png; tail -80 client.log; fail "the client did not get into the world"; }
 echo "PASS the client opens a world with the mod"
 sleep 25
+echo "---- client display ----"
+grep -aiE "Backend library|OpenGL|GLFW|LWJGL|GL_" client.log | head -10
+xwininfo -root -tree | grep -iE "minecraft|glfw|\"" | head -20
 W=$(xdotool search --onlyvisible --name Minecraft | tail -1)
+[ -n "$W" ] || W=$(xdotool search --name Minecraft | tail -1)
+[ -n "$W" ] || W=$(xdotool search --class Minecraft | tail -1)
 echo "window: $W"; xdotool windowactivate --sync "$W" windowsize "$W" 1280 720; sleep 5
 import -window root shots/01_spawn.png
 # put the guide book away, look down at the engine, get in, open the throttle three notches
@@ -93,8 +102,9 @@ import -window root shots/06_got_off.png
 wmctrl -c Minecraft
 for _ in $(seq 1 45); do kill -0 $PID 2>/dev/null || break; sleep 2; done
 echo "---- warnings and errors about the mod ----"
-grep -iE "(WARN|ERROR|Exception).*zacs_ironhorse|zacs_ironhorse.*(missing|unable|failed|couldn't|invalid)|at com\.zacmods" client.log | head -40
-if grep -qiE "ERROR\].*zacs_ironhorse|at com\.zacmods|has crashed|Crash Report" client.log; then fail "errors in the client log"; fi
+grep -aiE "(WARN|ERROR|Exception).*zacs_ironhorse|zacs_ironhorse.*(missing|unable|failed|couldn't|invalid)|at com\.zacmods" client.log | grep -v "No data fixer registered" | head -40
+# A development run logs "No data fixer registered" for every modded entity type (vanilla only checks in development).
+if grep -aiE "ERROR\].*zacs_ironhorse|at com\.zacmods|has crashed|Crash Report" client.log | grep -qv "No data fixer registered"; then fail "errors in the client log"; fi
 # the engine started at 8.5: read where the saved world has it now
 rm -rf $RUN/world; cp -r $CLIENT_DIR/saves/railway $RUN/world
 server

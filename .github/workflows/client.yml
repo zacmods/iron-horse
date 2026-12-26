@@ -31,11 +31,13 @@ jobs:
       - name: install virtual display, software OpenGL and input tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool wmctrl openbox
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool wmctrl openbox x11-utils
       - name: run the client
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-        run: ./gradlew --quiet :${{ matrix.loader }}:classes && xvfb-run -a -s "-screen 0 1280x720x24" bash tools/ci/client_test.sh ${{ matrix.loader }}
+        # Everything runs inside the virtual display, Gradle's daemon included, so the game it starts can
+        # find the display.
+        run: xvfb-run -a -s "-screen 0 1280x720x24" bash -c './gradlew --quiet :${{ matrix.loader }}:classes && bash tools/ci/client_test.sh ${{ matrix.loader }}'
       - name: print screenshots into the log
         if: ${{ !cancelled() }}
         run: |
