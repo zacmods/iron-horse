@@ -1496,7 +1496,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		server.runCommand("setblock %d %d %d minecraft:chest".formatted(x, y, line - 2));
 		server.runCommand("setblock %d %d %d zacs_ironhorse:goods_loader[facing=south]".formatted(x, y, line - 1));
 		server.computeOnServer(s -> {
-			fill(containerAt(singleplayer.getConnection().getServerLevel(), new BlockPos(x, y, line - 2)), Items.COAL, 3);
+			fill(containerAt(serverLevel(singleplayer), new BlockPos(x, y, line - 2)), Items.COAL, 3);
 			return true;
 		});
 		AbstractMinecart far = summonCart(singleplayer, "goods_wagon", x + 0.5, y, line + 1.5);
@@ -1515,23 +1515,23 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		clickOn(context, server, x + 2.5, y, line - 0.5, x + 0.5, y + 1.0, line - 0.5);
 		server.runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		boolean barrelOnTop = stateAt(singleplayer, loader.above()).is(net.minecraft.world.level.block.Blocks.BARREL);
-		boolean noFilter = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).filter() == null);
+		boolean noFilter = server.computeOnServer(s -> LoaderSettings.get(serverLevel(singleplayer), loader).filter() == null);
 		check(barrelOnTop && noFilter, "a barrel clicked onto a loader's top is placed there, not taken as its filter (placed %s, no filter %s)"
 				.formatted(barrelOnTop, noFilter));
 
 		// a piston can't push the loader away from its filter
 		server.computeOnServer(s -> {
-			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, new LoaderSettings.Settings(Items.COAL, false));
+			LoaderSettings.set(serverLevel(singleplayer), loader, new LoaderSettings.Settings(Items.COAL, false));
 			return true;
 		});
 		server.runCommand("setblock %d %d %d minecraft:piston[facing=east]".formatted(x - 1, y, line - 1));
 		server.runCommand("setblock %d %d %d minecraft:redstone_block".formatted(x - 2, y, line - 1));
 		context.waitTicks(10);
 		boolean stayed = stateAt(singleplayer, loader).is(ModBlocks.GOODS_LOADER);
-		boolean kept = server.computeOnServer(s -> LoaderSettings.get(singleplayer.getConnection().getServerLevel(), loader).filter() == Items.COAL);
+		boolean kept = server.computeOnServer(s -> LoaderSettings.get(serverLevel(singleplayer), loader).filter() == Items.COAL);
 		check(stayed && kept, "a piston can't push a goods loader, so it keeps its filter (stayed %s, filter kept %s)".formatted(stayed, kept));
 		server.computeOnServer(s -> {
-			LoaderSettings.set(singleplayer.getConnection().getServerLevel(), loader, LoaderSettings.Settings.DEFAULT);
+			LoaderSettings.set(serverLevel(singleplayer), loader, LoaderSettings.Settings.DEFAULT);
 			return true;
 		});
 	}
@@ -1598,7 +1598,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 		log("after reloading: " + after + " (front before " + before[4] + ")");
 		check(back && after.equals("fuel=12345 paint=15 front=%.0f wagon=true goods=320 coach=true caboose=true".formatted(Float.parseFloat(before[4]))),
 				"a train comes back from disk coupled, with its fuel, paint, front and goods (" + after + ")");
-		int cruise = server.computeOnServer(s -> singleplayer.getConnection().getServerLevel()
+		int cruise = server.computeOnServer(s -> serverLevel(singleplayer)
 				.getEntity(java.util.UUID.fromString(before[0])) instanceof LocomotiveEntity e ? e.getCruiseNotch() : 0);
 		check(cruise == -LocomotiveEntity.AUTO_CRUISE_NOTCH,
 				"an engine set to run automatically backwards keeps its full cruising speed after reloading (notch %d, want %d)"
@@ -1980,7 +1980,7 @@ public class IronHorseClientGameTest implements FabricClientGameTest {
 
 		// a group of four milk churns breaks into four churns
 		int churns = server.computeOnServer(s -> {
-			ServerLevel level = singleplayer.getConnection().getServerLevel();
+			ServerLevel level = serverLevel(singleplayer);
 			level.setBlock(trolley, ModBlocks.MILK_CHURNS.defaultBlockState().setValue(MilkChurnsBlock.CHURNS, 4), Block.UPDATE_ALL);
 			level.destroyBlock(trolley, true);
 			return level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(trolley).inflate(3),
