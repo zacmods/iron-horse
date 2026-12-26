@@ -80,6 +80,13 @@ Every recipe is listed in the Railway Guide. Lost it? A book and a rail make ano
 
 ## Changelog
 
+### 1.5.2
+- Fixed: automatic trains running backwards slowed down for good after a reload. Trains already saved that way get their speed back.
+- Fixed: a train saved while stopping at a station could stop there twice, or run into the buffer stop.
+- Fixed: on a double track, goods loaders, unloaders, coaling stages and water towers no longer work trains on the other line.
+- Fixed: clicking a chest, barrel or hopper onto the top or back of a loader now places it, instead of setting the loader's filter.
+- Fixed: pistons can no longer push goods loaders and unloaders (they lost their settings).
+
 ### 1.5.0
 - Villagers and pets ride in coaches and the caboose. A villager who walks into an empty coach gets in; a tame pet follows you aboard when you're riding the train; right-click an empty coach while leading an animal and it gets in (you get the lead back). Sneak-right-click the coach to let it off.
 - Station stop boards set their own wait: right-click one with an empty hand to choose 5, 8, 10, 15, 20, 30, 45 or 60 seconds for automatic trains. Existing boards keep 8 seconds.
