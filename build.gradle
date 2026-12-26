@@ -10,7 +10,9 @@ subprojects {
 	group = rootProject.group
 
 	java {
-		toolchain.languageVersion = JavaLanguageVersion.of(25)
+		// JDK 25 by default (Loom needs it). -Pjava_toolchain=21 runs the dev game on Java 21 instead,
+		// which the oldest Fabric Loader the mod accepts needs (the old-loader test in server.yml uses it).
+		toolchain.languageVersion = JavaLanguageVersion.of((rootProject.findProperty('java_toolchain') ?: '25') as int)
 	}
 
 	repositories {
